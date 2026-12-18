@@ -1,0 +1,15 @@
+/bin/
+/.local/
+/.cache/
+/store/
+*.zip
+*.7z
+*.csv
+*.test
+.env*
+.DS_Store
+/inputs.json
+/coverage.json
+/receipt.json
+**/hours.json
+**/manifest.json

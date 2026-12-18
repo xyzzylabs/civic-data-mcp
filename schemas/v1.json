@@ -1,0 +1,588 @@
+[
+  {
+    "name": "get_coverage",
+    "description": "Count reporting installations and occupied hours within one verified snapshot. Use whole hours in the source timezone.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "description": "SHA-256 ID from local import",
+          "maxLength": 160,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "start": {
+          "type": "string",
+          "description": "Inclusive whole hour in RFC3339 with the named zone's offset",
+          "maxLength": 160
+        },
+        "end": {
+          "type": "string",
+          "description": "Exclusive whole hour in RFC3339 with the named zone's offset",
+          "maxLength": 160
+        },
+        "timezone": {
+          "type": "string",
+          "description": "Source IANA time zone",
+          "maxLength": 160
+        },
+        "grain": {
+          "type": "string",
+          "description": "hour",
+          "enum": [
+            "hour"
+          ],
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "start",
+        "end",
+        "timezone",
+        "grain"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "snapshot_id": {
+          "type": "string"
+        },
+        "evidence_id": {
+          "type": "string"
+        },
+        "request": {
+          "type": "object",
+          "properties": {
+            "snapshot_id": {
+              "type": "string",
+              "description": "SHA-256 ID from local import"
+            },
+            "start": {
+              "type": "string",
+              "description": "Inclusive whole hour in RFC3339 with the named zone's offset"
+            },
+            "end": {
+              "type": "string",
+              "description": "Exclusive whole hour in RFC3339 with the named zone's offset"
+            },
+            "timezone": {
+              "type": "string",
+              "description": "Source IANA time zone"
+            },
+            "grain": {
+              "type": "string",
+              "description": "hour"
+            }
+          },
+          "required": [
+            "snapshot_id",
+            "start",
+            "end",
+            "timezone",
+            "grain"
+          ],
+          "additionalProperties": false
+        },
+        "rows": {
+          "type": "integer"
+        },
+        "reporting_ids": {
+          "type": "integer"
+        },
+        "occupied_hours": {
+          "type": "integer"
+        },
+        "hours": {
+          "type": "integer"
+        },
+        "occupied_id_hours": {
+          "type": "integer"
+        },
+        "possible_id_hours": {
+          "type": "integer"
+        },
+        "missing_id_hours": {
+          "type": "integer"
+        },
+        "duplicate_rows": {
+          "type": "integer"
+        },
+        "excluded": {
+          "type": "object",
+          "properties": {
+            "outside_window": {
+              "type": "integer"
+            },
+            "missing_id": {
+              "type": "integer"
+            },
+            "missing_value": {
+              "type": "integer"
+            },
+            "invalid_value": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "outside_window",
+            "missing_id",
+            "missing_value",
+            "invalid_value"
+          ],
+          "additionalProperties": false
+        },
+        "clock": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "integer"
+            },
+            "local_z_rows": {
+              "type": "integer"
+            },
+            "local_z_ids": {
+              "type": "integer"
+            },
+            "unequal_instants": {
+              "type": "integer"
+            }
+          },
+          "description": "Full source clock diagnostics before request filters",
+          "required": [
+            "total",
+            "local_z_rows",
+            "local_z_ids",
+            "unequal_instants"
+          ],
+          "additionalProperties": false
+        },
+        "freshness": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "coverage_rule": {
+          "type": "string"
+        },
+        "denominator": {
+          "type": "string"
+        },
+        "warnings": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "version",
+        "snapshot_id",
+        "evidence_id",
+        "request",
+        "rows",
+        "reporting_ids",
+        "occupied_hours",
+        "hours",
+        "occupied_id_hours",
+        "possible_id_hours",
+        "missing_id_hours",
+        "duplicate_rows",
+        "excluded",
+        "clock",
+        "freshness",
+        "unit",
+        "coverage_rule",
+        "denominator",
+        "warnings"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_evidence",
+    "description": "Verify and reconstruct a coverage receipt from its evidence ID, including source, exclusions and processing versions.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "description": "Opaque ID returned by get_coverage",
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "evidence_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "snapshot_id": {
+          "type": "string"
+        },
+        "evidence_id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "publisher": {
+              "type": "string"
+            },
+            "dataset_id": {
+              "type": "string"
+            },
+            "distribution_id": {
+              "type": "string"
+            },
+            "input": {
+              "type": "object",
+              "properties": {
+                "synthetic": {
+                  "type": "boolean"
+                },
+                "file": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "catalogue": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "file",
+                "url",
+                "catalogue",
+                "sha256"
+              ],
+              "additionalProperties": false
+            },
+            "final_url": {
+              "type": "string"
+            },
+            "access_date": {
+              "type": "string"
+            },
+            "rights": {
+              "type": "string"
+            },
+            "member": {
+              "type": "string"
+            },
+            "bytes": {
+              "type": "integer"
+            },
+            "csv_bytes": {
+              "type": "integer"
+            },
+            "columns": {
+              "type": "string"
+            },
+            "encoding": {
+              "type": "string"
+            },
+            "measurement": {
+              "type": "string"
+            },
+            "timezone": {
+              "type": "string"
+            },
+            "declared_month": {
+              "type": "string"
+            },
+            "observed_first_utc": {
+              "type": "string"
+            },
+            "observed_last_utc": {
+              "type": "string"
+            },
+            "clock": {
+              "type": "object",
+              "properties": {
+                "total": {
+                  "type": "integer"
+                },
+                "local_z_rows": {
+                  "type": "integer"
+                },
+                "local_z_ids": {
+                  "type": "integer"
+                },
+                "unequal_instants": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "total",
+                "local_z_rows",
+                "local_z_ids",
+                "unequal_instants"
+              ],
+              "additionalProperties": false
+            },
+            "counts": {
+              "type": "object",
+              "properties": {
+                "rows": {
+                  "type": "integer"
+                },
+                "missing_id": {
+                  "type": "integer"
+                },
+                "missing_value": {
+                  "type": "integer"
+                },
+                "invalid_value": {
+                  "type": "integer"
+                },
+                "duplicate_rows": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "rows",
+                "missing_id",
+                "missing_value",
+                "invalid_value",
+                "duplicate_rows"
+              ],
+              "additionalProperties": false
+            },
+            "parser": {
+              "type": "string"
+            },
+            "transform": {
+              "type": "string"
+            },
+            "index_schema": {
+              "type": "string"
+            },
+            "index_sha256": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "publisher",
+            "dataset_id",
+            "distribution_id",
+            "input",
+            "final_url",
+            "access_date",
+            "rights",
+            "member",
+            "bytes",
+            "csv_bytes",
+            "columns",
+            "encoding",
+            "measurement",
+            "timezone",
+            "declared_month",
+            "observed_first_utc",
+            "observed_last_utc",
+            "clock",
+            "counts",
+            "parser",
+            "transform",
+            "index_schema",
+            "index_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "result_sha256": {
+          "type": "string"
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "string"
+            },
+            "snapshot_id": {
+              "type": "string"
+            },
+            "evidence_id": {
+              "type": "string"
+            },
+            "request": {
+              "type": "object",
+              "properties": {
+                "snapshot_id": {
+                  "type": "string",
+                  "description": "SHA-256 ID from local import"
+                },
+                "start": {
+                  "type": "string",
+                  "description": "Inclusive whole hour in RFC3339 with the named zone's offset"
+                },
+                "end": {
+                  "type": "string",
+                  "description": "Exclusive whole hour in RFC3339 with the named zone's offset"
+                },
+                "timezone": {
+                  "type": "string",
+                  "description": "Source IANA time zone"
+                },
+                "grain": {
+                  "type": "string",
+                  "description": "hour"
+                }
+              },
+              "required": [
+                "snapshot_id",
+                "start",
+                "end",
+                "timezone",
+                "grain"
+              ],
+              "additionalProperties": false
+            },
+            "rows": {
+              "type": "integer"
+            },
+            "reporting_ids": {
+              "type": "integer"
+            },
+            "occupied_hours": {
+              "type": "integer"
+            },
+            "hours": {
+              "type": "integer"
+            },
+            "occupied_id_hours": {
+              "type": "integer"
+            },
+            "possible_id_hours": {
+              "type": "integer"
+            },
+            "missing_id_hours": {
+              "type": "integer"
+            },
+            "duplicate_rows": {
+              "type": "integer"
+            },
+            "excluded": {
+              "type": "object",
+              "properties": {
+                "outside_window": {
+                  "type": "integer"
+                },
+                "missing_id": {
+                  "type": "integer"
+                },
+                "missing_value": {
+                  "type": "integer"
+                },
+                "invalid_value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "outside_window",
+                "missing_id",
+                "missing_value",
+                "invalid_value"
+              ],
+              "additionalProperties": false
+            },
+            "clock": {
+              "type": "object",
+              "properties": {
+                "total": {
+                  "type": "integer"
+                },
+                "local_z_rows": {
+                  "type": "integer"
+                },
+                "local_z_ids": {
+                  "type": "integer"
+                },
+                "unequal_instants": {
+                  "type": "integer"
+                }
+              },
+              "description": "Full source clock diagnostics before request filters",
+              "required": [
+                "total",
+                "local_z_rows",
+                "local_z_ids",
+                "unequal_instants"
+              ],
+              "additionalProperties": false
+            },
+            "freshness": {
+              "type": "string"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "coverage_rule": {
+              "type": "string"
+            },
+            "denominator": {
+              "type": "string"
+            },
+            "warnings": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "version",
+            "snapshot_id",
+            "evidence_id",
+            "request",
+            "rows",
+            "reporting_ids",
+            "occupied_hours",
+            "hours",
+            "occupied_id_hours",
+            "possible_id_hours",
+            "missing_id_hours",
+            "duplicate_rows",
+            "excluded",
+            "clock",
+            "freshness",
+            "unit",
+            "coverage_rule",
+            "denominator",
+            "warnings"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "version",
+        "snapshot_id",
+        "evidence_id",
+        "source",
+        "result_sha256",
+        "result"
+      ],
+      "additionalProperties": false
+    }
+  }
+]
