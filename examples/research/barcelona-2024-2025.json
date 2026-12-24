@@ -1,0 +1,659 @@
+{
+  "schema": "civic-research/v1",
+  "boundary": {
+    "file": "BarcelonaCiutat_Districtes.json",
+    "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/808daafa-d9ce-48c0-925a-fa5afdb1ed41/resource/5f8974a7-7937-4b50-acbc-89204d570df9/download",
+    "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=808daafa-d9ce-48c0-925a-fa5afdb1ed41",
+    "sha256": "af77999dcfcc336a22ff51c25bb3d4e76c6435eeffee4280307469d347682e12",
+    "bytes": 535291,
+    "access_date": "2026-12-18"
+  },
+  "equipment": {
+    "file": "XarxaSoroll_EquipsMonitor_Soroll.csv",
+    "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/cbecfbef-c925-4838-94ff-0c88e7a7b5f5/resource/f4562942-1fd8-48fb-9e9d-d41088f97a03/download",
+    "bytes": 112516,
+    "sha256": "b0bc66d75c8f628b433886cf28e925d872e0d6a3951a1399519561c451c0d8ed",
+    "access_date": "2026-12-18",
+    "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=cbecfbef-c925-4838-94ff-0c88e7a7b5f5"
+  },
+  "months": [
+    {
+      "month": "2024-01",
+      "noise": {
+        "file": "2024_01Gen_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/36e6453d-d7c1-4622-b8e4-26100950feb4/download",
+        "bytes": 47869321,
+        "sha256": "68ba2fbc7c03d8f3ed8502a39e8c7ac19e15537d9dd4da9f999594a3a32399a9",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2024_01_Gener_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/229fdebf-daa8-4f22-9b0c-cf03ab0279ca/download",
+        "bytes": 22079528,
+        "sha256": "1eaded11c5cd177e97768e6205dfb2ef4e846300d0df72d1fd3941a0f301ccf2",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2024_01_Gener_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/d7386e16-a7db-4f98-8934-fe27950012b5/download",
+        "bytes": 7388354,
+        "sha256": "b79619c55d0e0b7d0217a480550e6745e3ef7b9bd9bad4e3a42daf525159f208",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2024-02",
+      "noise": {
+        "file": "2024_02Feb_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/0346c4e2-8f48-4057-9c9e-acfd73f9f9a0/download",
+        "bytes": 45598048,
+        "sha256": "870bc84a762cf9105c42e170f56b3cf7ff4c1cecd2d0c5dcd32ba68c6442f7ce",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2024_02_Febrer_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/f482f76c-0aed-4c06-9abd-f90b3ea64d69/download",
+        "bytes": 22072701,
+        "sha256": "86d383de349e328415d7f30a6e61ff042640c18ead626371b50fcf7a55f713c7",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2024_02_Febrer_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/c5572012-8a09-4761-83c7-ec89a5a2cc23/download",
+        "bytes": 7285932,
+        "sha256": "f23ef431678acd4bd4513cceb17a442f6fdd6ec25370333393f80c875f4fa669",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2024-03",
+      "noise": {
+        "file": "2024_03Mar_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/f8796992-226b-4f81-8013-a1f27938c7d9/download",
+        "bytes": 49338682,
+        "sha256": "acb0e53a3c3af28071d7070a74eaead34511bacf63a5ad1571908f27a9a97f67",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2024_03_Marc_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/869e5799-621d-497d-8364-1cb23b718da2/download",
+        "bytes": 23281723,
+        "sha256": "4bcc15728cb3c881bcfc35567aff2c9bcc13bc71691f04bcb678a4fb1b0a811e",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2024_03_Marc_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/22766134-be6b-438a-a472-b93df4919091/download",
+        "bytes": 7875354,
+        "sha256": "2580b9d44b19596dcb63b6d48a68c47f37b882eceeb938b67753d90ee35b6910",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2024-04",
+      "noise": {
+        "file": "2024_04Abr_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/7b956444-3c6a-43e8-b9ea-d24dd0160341/download",
+        "bytes": 46537996,
+        "sha256": "08d71280db38437e72db196e0638d0d054955cd232bb9f5fc97af1cce5581c3e",
+        "access_date": "2026-12-18",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2024_04_Abril_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/03816585-7818-41ca-bc18-fdf56f839fb6/download",
+        "bytes": 22935950,
+        "sha256": "497e6b9cb6b6f969438f6edc4d23c8b1802d6ec3f4fff0f8067e460221b6c72c",
+        "access_date": "2026-12-18",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2024_04_Abril_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/b2beec06-8954-44bc-8177-cfaa5b8fc25c/download",
+        "bytes": 7675295,
+        "sha256": "66f0e9ec598dca624911e7f7bc108b0bf87bd753b197db17d0e30611738fc926",
+        "access_date": "2026-12-18",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2024-05",
+      "noise": {
+        "file": "2024_05Mai_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/4b08c32a-2a7c-4475-8f59-00b2e24edc2d/download",
+        "bytes": 49223386,
+        "sha256": "bd3d35160859d57a8232b9f7df8c4b64e4551303e5127e84fee594fc13ab9dea",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2024_05_Maig_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/f8d0e63f-1c89-4bfc-bfe2-c180bdfbba70/download",
+        "bytes": 23825133,
+        "sha256": "2f16dfb313fc2fa743df6028783893ee2a16e56a456caa7746c0c05430cefff2",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2024_05_Maig_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/f71f397e-4560-415c-be19-185646bff4b5/download",
+        "bytes": 7859730,
+        "sha256": "4e6b1dc07d9534ae26fb203086b5bd9a140d448cc17770f0e8dd4c707cde80e3",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2024-06",
+      "noise": {
+        "file": "2024_06Jun_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/bdf42ec5-87de-40ab-93e4-9728fb6445ab/download",
+        "bytes": 46751742,
+        "sha256": "500bbfc40db385b9eaf21debb4ebd14fb73328f2c3cafada0488d9b37f06300e",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2024_06_Juny_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/e69daa68-0096-43e8-8e69-8219b9a13a4c/download",
+        "bytes": 23043480,
+        "sha256": "0fc3e05cced010c6c04b0b4f044371ab910aaab92de22513ebc0c4c881632953",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2024_06_Juny_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/7e01a4c8-6e74-4386-a094-5f87451d859a/download",
+        "bytes": 7570659,
+        "sha256": "1d138a294ece5e970f9008a7af886175916499593000443be3c9214c40a6bb6d",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2024-07",
+      "noise": {
+        "file": "2024_07Jul_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/fb0f0271-b48f-426d-a7b8-6169acfbbc93/download",
+        "bytes": 49316977,
+        "sha256": "3e355f9774c3a5834dfe82f81abe83650a41c008916adbc838cd8f8529b13cfe",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2024_07_Juliol_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/dc17e68c-6faf-4210-b93c-864e993e9d70/download",
+        "bytes": 23882415,
+        "sha256": "903cb6453e52cb80a1ef8968eb11e398c05aae63b3620ebe3adfc7208cc51f4d",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2024_07_Juliol_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/9b7bf292-110d-4d2f-a064-3a164d786de2/download",
+        "bytes": 7986929,
+        "sha256": "2553c2ac6b7ad7ac4c0772d66c13f1114a0356fb75e611c66a9dcb008f7716bc",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2024-08",
+      "noise": {
+        "file": "2024_08Ago_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/3ba39a03-3042-4974-8c4d-cb206223370a/download",
+        "bytes": 50529682,
+        "sha256": "3a05b807b628eb19b8c499aee3285a6b0e89b5c96039b40fecd881319a32f743",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2024_08_Agost_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/f0043c1f-38db-4e34-aaf8-8cd71174613b/download",
+        "bytes": 22931912,
+        "sha256": "930e64d7ddceb9a6820e66c7c421e7974dd6f9e3762688814d3c3f4d21a7c9d9",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2024_08_Agost_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/4acf302f-d582-422b-a49f-799679b02a65/download",
+        "bytes": 7819356,
+        "sha256": "3d2ea3d84e2821574b26542b63792488304e0038584e7a9efffbad9845b2b71e",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2024-09",
+      "noise": {
+        "file": "2024_09Set_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/ed8cc06d-2ed5-48f0-9e3f-22d82ffc8f55/download",
+        "bytes": 47284684,
+        "sha256": "09811d7aeec2ac4351cdf58aed1d462e3315e20aaa72ec4acc66f84dd072a6e9",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2024_09_Setembre_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/727dbd48-9348-4f43-a672-b79f73f1f8af/download",
+        "bytes": 23441065,
+        "sha256": "934e57d5bb3a22b49701765d687b188ec2409d55d267c6edebbb8d58c17ee89b",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2024_09_Setembre_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/e776b0de-c69c-4393-a400-804b15fcef66/download",
+        "bytes": 8398378,
+        "sha256": "62d3e54052cc714a7493245af841652d121b50c7874a86abf8b940050f9767d9",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2024-10",
+      "noise": {
+        "file": "2024_10Oct_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/a02bf3f8-950d-4247-8cec-b2495d573f90/download",
+        "bytes": 48852796,
+        "sha256": "69a268473f87651e362ab9c8fde5a6d50b1d13956cb2c76fd008f1061ffeb726",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2024_10_Octubre_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/e5ed1e52-b205-49ff-b99c-a2307a8ce9a3/download",
+        "bytes": 23626816,
+        "sha256": "c0e5bd2143187f7ac72380589620e3f99d8e4f9d4413dfe59fed214b6d8b8d0e",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2024_10_Octubre_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/3f62b0e8-dcb7-4d75-88ef-0f936fb4b36d/download",
+        "bytes": 8113475,
+        "sha256": "9a5eebaeca53d6453c91f3a8cdf1b789d642188c9cb77506879df56d9c3c90ee",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2024-11",
+      "noise": {
+        "file": "2024_11Nov_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/85588a64-1e42-4a4b-be02-82953d50079a/download",
+        "bytes": 49049137,
+        "sha256": "ead191252d8def9d38274c1a15932ce6ad845cbe4d0a223bca70e4bc135ec9dc",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2024_11_Novembre_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/dec7d860-dcb9-46ac-b241-4d7e711c39d6/download",
+        "bytes": 23346656,
+        "sha256": "338f402ebc92584471e8a96a8bb34ba54ad94598da75ba2edb347bfce36ff964",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2024_11_Novembre_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/7a1b3ba2-a4ff-4226-841a-e7f27137ceec/download",
+        "bytes": 8159617,
+        "sha256": "0997c40772a68ff8592bc98bb5bdcfe770d030cc2d92216e2bc69b06ea7c3ecd",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2024-12",
+      "noise": {
+        "file": "2024_12Des_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/9061073e-bf5e-4f51-baa5-f115317b1d54/download",
+        "bytes": 51317104,
+        "sha256": "8d607b4aac659022cffea474fe197b0e2dbe6bf9afe0376a1be6a2613da8cb78",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2024_12_Desembre_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/29b46066-dc16-422d-85dd-6799baa7e839/download",
+        "bytes": 22817691,
+        "sha256": "190a9cf8b8e3888c865ed31e06d70407c1a926264a933bf13cca0bfaa18138a9",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2024_12_Desembre_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/47978364-06bd-401f-99d8-034439c89f8e/download",
+        "bytes": 8545162,
+        "sha256": "b304df843eaf1439644dd63f2d4084829fc8cac841666e263e0d546628291d9f",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2025-01",
+      "noise": {
+        "file": "2025_01Gen_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/46d63276-b349-47b8-aae1-61b846fd63a8/download",
+        "bytes": 53181888,
+        "sha256": "e3fcd9fb284451b018093ca47c5a7a3dcf34709647bb5f8ade998961dcee2600",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2025_01_Gener_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/6bfc06e2-ad96-4059-a57d-ce9334452c0f/download",
+        "bytes": 22613553,
+        "sha256": "5255c545449e0e62dd8509248c9de36ded98563dc62bc286b66e9752ca10e967",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2025_01_Gener_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/5823459d-c58c-4a34-874f-633b0362349f/download",
+        "bytes": 8559007,
+        "sha256": "feed734040d6a2986b1450696b196347622ceb927a67f2c706d1710d668baa94",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2025-02",
+      "noise": {
+        "file": "2025_02Feb_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/7e008e93-00c4-4cd1-ac93-ab2eee94c534/download",
+        "bytes": 49554367,
+        "sha256": "1a4f9705e4faf915f9efcafdf61f223333729ea851f429603332402b1043bce9",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2025_02_Febrer_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/af6f7cc4-3193-4b35-8e30-38f95df921cf/download",
+        "bytes": 20456525,
+        "sha256": "203f67d810e246911543b3b60b363a820edd889952e2ae46763a2fa5f5ea9347",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2025_02_Febrer_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/949154d6-ad85-41a7-986a-13c1648437b5/download",
+        "bytes": 7718898,
+        "sha256": "1377491477ef011740321b335fbb47ae0f33660821ad0194fcbdec244dd184f1",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2025-03",
+      "noise": {
+        "file": "2025_03Mar_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/47976da9-e640-42e6-b78b-4df880ba1e51/download",
+        "bytes": 54831814,
+        "sha256": "5569e0556297a710151a7888cb3866f7e192d6c12210b128c868f5509193cf43",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2025_03_Marc_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/0e904458-8d7a-42ac-b7c2-e41627a4577c/download",
+        "bytes": 21853386,
+        "sha256": "f09789ae0843522b6e0c4bc26389014f811d98a9783a56fec995c24b89ea923a",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2025_03_Marc_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/0819263a-066c-4fa0-813e-18aeaa1f91f0/download",
+        "bytes": 8534387,
+        "sha256": "edd847c897b6847d97e67695c639f8cd18652339de200cf5f2919a4cdc782779",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2025-04",
+      "noise": {
+        "file": "2025_04Abr_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/78c79eb4-d558-48f3-a436-1ccb12962ade/download",
+        "bytes": 53497038,
+        "sha256": "3353bfdfece3ff8975e8425044c60b17bc2cee5c01d02dd8200fbb2c714b89d2",
+        "access_date": "2026-12-18",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2025_04_Abril_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/885bbac5-a0d8-425e-919a-a4a855808785/download",
+        "bytes": 21090055,
+        "sha256": "a4f854e4236725123375139dd673121f349a7c9e674681cf34d0e1bc8343623e",
+        "access_date": "2026-12-18",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2025_04_Abril_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/7fd52223-09fa-434b-bae2-4bf44a3d059d/download",
+        "bytes": 8204499,
+        "sha256": "5040adf8de72c26ebeffd2cb25b77731af7d429c4edf8c1b3d7d6aad8daaae5c",
+        "access_date": "2026-12-18",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2025-05",
+      "noise": {
+        "file": "2025_05Mai_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/eb8afdeb-6a0c-48d9-9ef4-e6d95ca2361c/download",
+        "bytes": 55382100,
+        "sha256": "21b2c89e0b10010277f198bcf76052f5e981498fa8c192e22f1fe9b355fcf5f8",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2025_05_Maig_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/c14e7b54-87c8-4ea8-aa1a-a8b5828989fe/download",
+        "bytes": 22434283,
+        "sha256": "758a4acbb357c3ed65a5b8d05e43c9f1338b6e79af3cbdd85652e2ea79ea2c02",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2025_05_Maig_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/70c76ece-c279-47b7-bcdc-bab2420ef8a6/download",
+        "bytes": 8529910,
+        "sha256": "5d60d9a65707d0209ac14cd0caa1f0db900d0131c933545439cf57a5fae53e9f",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2025-06",
+      "noise": {
+        "file": "2025_06Jun_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/3ed92e08-9ae8-4663-9f62-6860f6e37dda/download",
+        "bytes": 54097325,
+        "sha256": "a5d35ca361532934feeece89c06969c014cb4e4dff26828643875d2fa7866992",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2025_06_Juny_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/1b47f8e6-db40-4835-8d65-7f4349efb8f5/download",
+        "bytes": 22464277,
+        "sha256": "7b48a67848d7b27ae7ecee7f3967f2eb9ba98f6e90b31f9ba123286a58d9c2ac",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2025_06_Juny_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/10fdca43-b7a3-43f9-82f0-278986e5d068/download",
+        "bytes": 8533490,
+        "sha256": "93fd9bacb42a9597c842ea36876c160476470fd8e8968676ee76488ebbed58ff",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2025-07",
+      "noise": {
+        "file": "2025_07Jul_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/9fce1f8f-4a35-4c9a-acb6-4aa607b3ce92/download",
+        "bytes": 57165395,
+        "sha256": "a75116da8ab57602803f22bfb37239903287f32cbeac4d3cf70c65d937652a64",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2025_07_Juliol_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/aba91b60-68f1-4a79-ba6b-c3ac87dc8c4e/download",
+        "bytes": 23462220,
+        "sha256": "6bcc05bd1c72b3f467a0ac94040cd39078e0f9a11dff1bc4bbd854752f0a2a8d",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2025_07_Juliol_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/3acae66b-b1c5-4a3c-ba38-abd4fe5c2cc1/download",
+        "bytes": 8638904,
+        "sha256": "7a1fe74c177bc1da70dceb8826e1b156b4499bad32f14470e3a87560dc4a5c60",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2025-08",
+      "noise": {
+        "file": "2025_08Ago_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/12f6c129-ab6b-420d-abf8-7dd4e1437a5f/download",
+        "bytes": 57282216,
+        "sha256": "c54173af7348d649fbb9c4c21342dda8de2d2bfdc2dbe406f1e02518ba858820",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2025_08_Agost_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/02d2975f-ce3c-4215-b1b2-eb6a2b4d019e/download",
+        "bytes": 23068751,
+        "sha256": "2d2e9ca1e7311c1071cde44c65861194fcaf67d8c608188ac78023f8f5a07755",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2025_08_Agost_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/eb39af20-5071-4aa0-a6d6-f86196b204d9/download",
+        "bytes": 8719439,
+        "sha256": "ed68dfed31224da457e34e914f1c091e3222cfed19d29672695f24f00ba39ca2",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2025-09",
+      "noise": {
+        "file": "2025_09Set_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/6a5bf51f-5777-4082-9efe-a2349c990616/download",
+        "bytes": 54844855,
+        "sha256": "b7645a2f933f41233a2914dbb0f7dd812437050c06041d9fe902c4349111aa51",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2025_09_Setembre_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/fb3e741b-299b-487d-98b4-11a8eb0634d1/download",
+        "bytes": 23133770,
+        "sha256": "860074e122e9712c2bb76fb7e71ae9276bd78a997d9eecad601a2ea21b9fa2bf",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2025_09_Setembre_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/4a6d6f26-699d-46a6-a888-34af986949ee/download",
+        "bytes": 8554134,
+        "sha256": "2122fa365942dbcfac04f5c2efb48b99948d8741c270a844cd80b898d2d40f8f",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2025-10",
+      "noise": {
+        "file": "2025_10Oct_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/bd69b05a-a77e-42b4-843d-47816849f318/download",
+        "bytes": 59007066,
+        "sha256": "632f2124e7a1f50ae3b42f7d9ff79a7c095936e4d3993a8eda1d2b154b7b0593",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2025_10_Octubre_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/efcfa487-708e-4766-aa2c-5d63451d11b2/download",
+        "bytes": 22263474,
+        "sha256": "cc836d1fbb7b70cb31d7ff0e6f7deb08eae7ad83a007c6113f6fadac54e641de",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2025_10_Octubre_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/d1b63e19-ec55-4c94-abb6-0615dd0fecd4/download",
+        "bytes": 8187733,
+        "sha256": "7e60bf4d63c083a723b3023c801979fa9cc1993f0dfcbd67aaba19c4c65114a0",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    },
+    {
+      "month": "2025-11",
+      "noise": {
+        "file": "2025_11Nov_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/5a6b9cef-748d-4e48-b2a7-b35ef5c99bb3/download",
+        "bytes": 56519946,
+        "sha256": "21f5038ce20f96db10ba162cd144f10624c8ab4fb194015ec22b21208e88dcc8",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": null,
+      "missing": {
+        "bicing_status": "not_listed_in_publisher_catalogue_2026-12-23",
+        "bicing_info": "not_listed_in_publisher_catalogue_2026-12-23"
+      },
+      "bicing_info": null
+    },
+    {
+      "month": "2025-12",
+      "noise": {
+        "file": "2025_12Des_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/b019b523-70f0-4831-881b-3b430acfd9d5/download",
+        "bytes": 58353871,
+        "sha256": "55bd0c524abec6ebc52619513d022c98cef454a0bde02d814f1e46ef1c864d3b",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c"
+      },
+      "bicing_status": {
+        "file": "2025_12_Desembre_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/fe880433-8468-4e85-a851-31036ab86af9/download",
+        "bytes": 15153880,
+        "sha256": "bf656fba8c22a6dfe2b87d935f349b1a62f8c8651e18625f26233d1df9e8827b",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600"
+      },
+      "bicing_info": {
+        "file": "2025_12_Desembre_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/ad6eeb14-7361-4714-ad11-e733c740f488/download",
+        "bytes": 5929973,
+        "sha256": "8d33a49e1b202e10483bb1a09a2a5a22b9de33c4a93400ab1f18e50e79985190",
+        "access_date": "2026-12-23",
+        "catalogue": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84"
+      }
+    }
+  ]
+}

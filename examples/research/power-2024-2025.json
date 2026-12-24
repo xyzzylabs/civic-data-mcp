@@ -1,0 +1,146 @@
+[
+  {
+    "month": "2024-01",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20240131&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20231231&time-standard=UTC",
+    "sha256": "310a66889629f7d98d4452afb65bdf688c97a3a66cec0bef21849a1c45c39dfb"
+  },
+  {
+    "month": "2024-02",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20240229&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20240131&time-standard=UTC",
+    "sha256": "7d658c6312a0aee9ae29861b7447ebeb9a75aad381b1bc60863b45ca79e4d5d9"
+  },
+  {
+    "month": "2024-03",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20240331&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20240229&time-standard=UTC",
+    "sha256": "6adb4230f06b657900e0e399466592509975c39b37b6009dfcc307855bcbd230"
+  },
+  {
+    "month": "2024-04",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20240430&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20240331&time-standard=UTC",
+    "sha256": "727327feae08e0ad734f13c788a2ea8e4b9fde1ae394af3555f26a3c31568aa2"
+  },
+  {
+    "month": "2024-05",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20240531&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20240430&time-standard=UTC",
+    "sha256": "b5cf9427a08452393084554b7ffce369a7cbc400702b5d8f2c7d7363f5ddd8ff"
+  },
+  {
+    "month": "2024-06",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20240630&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20240531&time-standard=UTC",
+    "sha256": "b536f49eead5b6f9c24c9911764354de785283c775c77514118e129c49767a61"
+  },
+  {
+    "month": "2024-07",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20240731&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20240630&time-standard=UTC",
+    "sha256": "44d540927a77499defff7bb550c0227770363bfe85169efe46c642fd2a56a856"
+  },
+  {
+    "month": "2024-08",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20240831&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20240731&time-standard=UTC",
+    "sha256": "280e3d9df72a6928ea1bf3eaafaeab2c8f6c2044c17acd95f43097c36adad5b1"
+  },
+  {
+    "month": "2024-09",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20240930&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20240831&time-standard=UTC",
+    "sha256": "86fbea4988c89c8efff2a4ced3e2590594c0c757c78737f997a1ff2984eb8bfa"
+  },
+  {
+    "month": "2024-10",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20241031&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20240930&time-standard=UTC",
+    "sha256": "f29dd7bca23580bc8a604c12d271e4fc8b0dd3aad65eb75c9c3a652179f4c5c6"
+  },
+  {
+    "month": "2024-11",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20241130&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20241031&time-standard=UTC",
+    "sha256": "1829f212866e6107ee12d4d98c5728cdf44847e20cdb820ca25c6168a929e3e3"
+  },
+  {
+    "month": "2024-12",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20241231&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20241130&time-standard=UTC",
+    "sha256": "9757ce93bf0aa776b8ec0d828713a55cd21157c222efa560518ad318d93c9897"
+  },
+  {
+    "month": "2025-01",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250131&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20241231&time-standard=UTC",
+    "sha256": "c9e6eb547d988ca0c53ade25a3244b57b1672ce2a41144f318a5fd24ff5042c5"
+  },
+  {
+    "month": "2025-02",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250228&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20250131&time-standard=UTC",
+    "sha256": "003fb048c86c248f5828297f28ee2f1f6b37be65e87180e869c480f7637e9a1e"
+  },
+  {
+    "month": "2025-03",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250331&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20250228&time-standard=UTC",
+    "sha256": "cfbb4c2d71873e541fff2209485fe641c10e6ed1817d081aa90229ea7ac53590"
+  },
+  {
+    "month": "2025-04",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+    "sha256": "01bde7a4b6ab4caf7a5c3d93e334acf86f03834a04837e051524a2a0df6e6156"
+  },
+  {
+    "month": "2025-05",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250531&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20250430&time-standard=UTC",
+    "sha256": "bbea235b20d0da63af202f4ff36258721ff9002b5f659a3761c5010fa5f35e4b"
+  },
+  {
+    "month": "2025-06",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250630&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20250531&time-standard=UTC",
+    "sha256": "f33176c1435504c4a2e30d967e841b98ca3f5f6db0bcefed6d3a428bc77f2346"
+  },
+  {
+    "month": "2025-07",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250731&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20250630&time-standard=UTC",
+    "sha256": "47579279864f68e15f65c1c9446d14afb161392e3a00c9f949905a5b7600a500"
+  },
+  {
+    "month": "2025-08",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250831&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20250731&time-standard=UTC",
+    "sha256": "7e98068c1787684080ce1ffbb6c9db88dfd0c114c9236d7fd05e8b9ed69978d6"
+  },
+  {
+    "month": "2025-09",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250930&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20250831&time-standard=UTC",
+    "sha256": "df04cdbc04278f0cdc4f625a1aa79666a20af6ecacf567fddbed5fd92e54d97f"
+  },
+  {
+    "month": "2025-10",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20251031&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20250930&time-standard=UTC",
+    "sha256": "e75eaf7cfe047b500d5b51ebdab5e1b48c410e8ece42b4698edf43c14287eb7d"
+  },
+  {
+    "month": "2025-11",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20251130&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20251031&time-standard=UTC",
+    "sha256": "63719e404ea04fd4607f3380d1706250464cb53be6010befcb06a036a3ff020b"
+  },
+  {
+    "month": "2025-12",
+    "access_date": "2026-12-23",
+    "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20251231&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20251130&time-standard=UTC",
+    "sha256": "9b8f6c04b50ac10fd371e4e37752b2cb09a8d077d71e1b449d2cd854008b158b"
+  }
+]

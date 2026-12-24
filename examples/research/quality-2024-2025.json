@@ -1,0 +1,12 @@
+{
+  "schema": "quality-inputs/v1",
+  "dataset_sha256": "cbd3c7721b8b472e87cbf0d65c075846f047bf36a1e950bfc0198c705a776eb2",
+  "sha256": {
+    "weather/summary.json": "eb1fd4cc3f467c0042dd94e546894bd33120baafc1acadd6c160697357661beb",
+    "bicing/summary.json": "7dcb0c855582515cf4d13fc84c1fc44585c79182e563d6daa80f3625db186ce0",
+    "secondary/summary.json": "44f1f007307374b8dfd15c1c621b493ec401a5290108d9fa51be9c64a29ce851",
+    "districts/receipt.json": "c5349ee85fba991dcbf38ac31969dd5eab8c1ea22d9091e647f3c012d3a79a2e",
+    "power/hourly.csv": "d82a4efa29377025c8ef4259563a5da5fdc6d56fdd34df8ff3b890b397a41a13"
+  },
+  "power_plan_sha256": "e82b3c431630da88720450b5f22621e859e4c2d3e57f29919fa0f99e750727a6"
+}

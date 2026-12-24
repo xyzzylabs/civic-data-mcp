@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Barcelona · Research coverage</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f2;color:#182f39;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1220px;margin:auto;padding:36px 4vw}header,nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,label,nav{font-size:13px;font-weight:600;letter-spacing:.02em}h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.05em;line-height:1.12;margin:12px 0}
+h2{font-size:20px;letter-spacing:-.025em;margin:0 0 16px}select{font:inherit;padding:9px 14px;border:1px solid #9faea8;border-radius:6px;color:inherit;background:white}
+.grid,.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}.stats{grid-template-columns:repeat(3,1fr)}
+section,article{background:white;border:1px solid #dfe5df;border-radius:13px;padding:22px;min-width:0}article strong{display:block;font-size:clamp(22px,3vw,34px);letter-spacing:-.045em;color:#006658}
+p{font-size:14px;color:#465b62;margin:8px 0}article p{margin:0}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;border-bottom:1px solid #e8ede7;padding:8px 4px;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-size:12px;color:#48616b}tr.focus{background:#e2f4ee}a{color:#006557}.scroll{overflow:auto}svg{width:100%;height:auto;max-height:400px;object-fit:contain;display:block;margin:auto}
+.key{display:inline-block;width:90px;height:10px;background:linear-gradient(to right,#e3ebe6 0 5%,#85c8b7 5% 25%,#48ac98 25% 55%,#248780 55% 80%,#08394b 80%)}.meter{height:8px;background:#edf2f0;border-radius:8px;margin:6px 0 16px;overflow:hidden}.meter div{background:#027868;height:100%}.meter .other{background:#b8511f}.meter .model{background:#516795}.bar{font-size:14px}.note{border-left:3px solid #bd5f32;padding-left:12px}nav{padding:14px 0}nav span{display:flex;gap:14px}footer{margin-top:24px}#summary{margin-top:16px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.stats{gap:7px}article{padding:12px}.bar{gap:3px}}@media(max-width:565px){.stats{grid-template-columns:1fr}section{padding:15px}main{padding-top:18px}}
+</style>
+<main>
+<nav><small>xyzzy_labs &nbsp; / &nbsp; CIVIC DATA &nbsp; / &nbsp; RESEARCH EDITION</small><span><a href="coverage.csv">District CSV</a><a href="hourly.csv">Hourly CSV</a></span></nav>
+<header><div><h1>Barcelona coverage</h1><p>2024–2025 · Europe/Madrid · Local operator report</p></div><label>Period &nbsp;<select id="period"></select></label></header>
+<div id="summary" class="stats" aria-live="polite"></div>
+<div class="grid">
+<section><h2>Municipal bicycle reports</h2><div id="bike"></div>
+<p class="note">CityBikes records changes at stations. Missing capacity, device timestamps and regular polls prevent us from computing the municipal fraction-change measure. These events stay separate.</p></section>
+<section><h2>Weather availability</h2><div id="weather"></div>
+<p>Each row requires both temperature and rain. Daily consistency can support retrospective comparisons. It cannot verify the hour of rain. POWER is regional reanalysis. Rows overlap.</p></section>
+</div>
+<section><header><h2>Local coverage by district</h2><label>Highlight &nbsp;<select id="area"></select></label></header>
+<div class="scroll"><table><thead><tr><th>District</th><th>Cells</th><th>Noise</th><th>Bicing</th><th>Both</th><th>Both + strict</th><th>Both + checked</th><th>Events + noise¹</th></tr></thead><tbody id="district"></tbody></table></div>
+<p>Percentages use every cell-hour in the selected period, including empty windows. “Both” requires usable features within 500 m of the same centre. Strict and checked add concurrent three-station XEMA availability citywide.</p>
+<p>¹ Separate count of cell-hours with usable noise and CityBikes changes during municipal gaps. A zero counts qualifying records only. It cannot establish zero activity.</p>
+</section>
+<div class="grid"><section><h2>Two-year map · fixed period</h2><svg viewBox="0 0 720 580" id="map" role="img" aria-label="Barcelona grid by share of hours with usable municipal features in both channels"></svg>
+<div class="bar"><span>0% &nbsp;<span class="key"></span>&nbsp; 100% joint coverage</span><span>250 m squares · north up</span></div>
+<p id="never"></p></section>
+<section><h2>What can be compared?</h2><div id="overlap"></div>
+<p>Use local coverage to compare the same place and hour. Counts of reporting hours anywhere in the city answer a different question. Neighbouring cells can share instruments.</p>
+<p>The grid uses a fixed district edition and assigns boundary squares by the largest overlap. Complete historical eligibility for the bicycle network is unknown.</p>
+<p class="note">Keep this operator report outside the isolated measurement reader. Dates, geography and the hourly file can identify the original period.</p></section></div>
+<footer><p>Bike-share data by CityBikes contributors and available from <a href="https://data.citybik.es/">https://data.citybik.es</a>. Other inputs include Open Data BCN, Meteocat XEMA, Port de Barcelona and NASA POWER / GMAO MERRA-2.</p></footer>
+</main>
+<script>
+"use strict";
+const data=/*DATA*/, $=id=>document.getElementById(id), num=v=>v.toLocaleString("en-US"), pct=(v,n)=>(100*v/n).toFixed(1)+"%";
+const all=data.periods[0],pts=data.points, xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),left=Math.min(...xs),topY=Math.max(...ys);
+const w=Math.max(...xs)-left+250,h=topY-Math.min(...ys)+250,scale=Math.min(712/w,572/h);
+function chart(k,v,n,cls=""){return '<div class="bar"><span>'+k+'</span><b>'+num(v)+' · '+pct(v,n)+'</b></div><div class="meter"><div class="'+cls+'" style="width:'+100*v/n+'%"></div></div>'}
+function stat(label,v,hint){return '<article><small>'+label+'</small><strong>'+v+'</strong><p>'+hint+'</p></article>'}
+function map(){
+ const a=$("area").value,c=document.createDocumentFragment(),ns="http://www.w3.org/2000/svg";
+ let total=0,never=0;
+ for(const [x,y,code,v] of pts){
+  const show=!a||a===code, t=v/all.hours;
+  const color=!show?"#f2f4f3":t===0?"#e3ebe6":t<.25?"#85c8b7":t<.55?"#48ac98":t<.8?"#248780":"#08394b";
+  const tile=document.createElementNS(ns,"rect"),title=document.createElementNS(ns,"title");
+  for(const [k,v] of Object.entries({x:(720-w*scale)/2+(x-left)*scale,y:(580-h*scale)/2+(topY-y)*scale,width:250*scale-.6,height:250*scale-.6,fill:color}))tile.setAttribute(k,v);
+  title.textContent=all.districts.find(d=>d.code===code).name+" · "+num(v)+" hours · "+pct(v,all.hours);
+  tile.append(title);c.append(tile);
+  if(show){total++;never+=Number(!v)}
+ }
+ $("map").replaceChildren(c);
+ $("never").textContent=num(never)+" of "+num(total)+" highlighted cells never had usable features from both municipal channels in the same hour.";
+}
+function render(){
+ const p=data.periods[$("period").selectedIndex],n=p.hours,d=p.districts, sum=k=>d.reduce((v,r)=>v+r[k],0),base=sum("cell_hours"),both=sum("both_usable");
+ $("summary").innerHTML=stat("Elapsed hours",num(n),num(base)+" cell-hours")+stat("Both local measures",pct(both,base),num(both)+" cell-hours")+stat("No bicycle source",num(p.unresolved_bike_hours),"hours without either archive signal");
+ $("bike").innerHTML=chart("Municipal · any report",p.bicing_hours,n)+chart("CityBikes · gap only",p.citybikes_hours,n,"other")+chart("Neither source",p.unresolved_bike_hours,n,"other");
+ $("weather").innerHTML=chart("All three XEMA · validated",p.xema_strict_hours,n)+chart("All three · incl. daily checks",p.xema_checked_hours,n)+chart("Any checked station or port",p.observed_or_port_hours,n)+chart("NASA POWER · model",p.power_hours,n,"model");
+ $("overlap").innerHTML=chart("Usable noise and Bicing",both,base)+chart("Also strict XEMA",sum("both_strict_weather"),base)+chart("Also checked XEMA",sum("both_checked_weather"),base)+chart("Separate events and noise",sum("secondary_with_noise"),base,"other");
+ const body=$("district");body.replaceChildren();
+ for(const r of [...d].sort((a,b)=>b.both_usable/b.cell_hours-a.both_usable/a.cell_hours)){
+  const tr=body.insertRow();if(r.code===$("area").value)tr.className="focus";
+  for(const v of [r.name,num(r.cells),...["noise_usable","bicing_usable","both_usable","both_strict_weather","both_checked_weather"].map(k=>pct(r[k],r.cell_hours)),num(r.secondary_with_noise)])tr.insertCell().textContent=v;
+ }
+ map();
+}
+for(const p of data.periods)$("period").add(new Option(p.period==="all"?"All 24 months":p.period,p.period));
+$("area").add(new Option("All districts",""));
+for(const a of all.districts)$("area").add(new Option(a.name,a.code));
+$("period").onchange=$("area").onchange=render;render();
+</script></html>
