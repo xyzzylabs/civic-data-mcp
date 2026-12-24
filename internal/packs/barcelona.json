@@ -1,0 +1,732 @@
+{
+  "version": "civic-pack/v1",
+  "city": "barcelona",
+  "timezone": "Europe/Madrid",
+  "sources": [
+    {
+      "key": "addresses",
+      "dataset_id": "25752522-3528-4c14-b68d-5f09a3e393bd",
+      "access_date": "2026-12-23",
+      "input": {
+        "file": "llista_adreces_edificis.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/25752522-3528-4c14-b68d-5f09a3e393bd/resource/661fe190-67c8-423a-b8eb-8140f547fde2/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-listado-de-direcciones-de-edificios-de-la-ciudad-de-barcelona",
+        "sha256": "de4dd1b6b8c0307d33d1e2c871f235bfa54c75b03256d72d8728954a725136f5"
+      }
+    },
+    {
+      "key": "agenda-culture",
+      "dataset_id": "2767159c-1c98-46b8-a686-2b25b40cb053",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "opendatabcn_agenda-cultural-csv.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/2767159c-1c98-46b8-a686-2b25b40cb053/resource/3abb2414-1ee0-446e-9c25-380e938adb73/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-agenda-cultural-de-la-ciudad-de-barcelona",
+        "sha256": "3b1d8f6566d7bb1140a187b8e0673a0328860de0941a2e6e35579f4d8c45f102"
+      }
+    },
+    {
+      "key": "agenda-sports",
+      "dataset_id": "286de6ac-00db-47ae-9a8e-18c579cbfc2f",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "opendatabcn_agenda-esportiva-csv.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/286de6ac-00db-47ae-9a8e-18c579cbfc2f/resource/ab2d47b7-8493-4ed5-9f63-49ed116135f9/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-agenda-de-activitades-deportivas-de-la-ciudad-de-barcelona",
+        "sha256": "8f04dd3a54040d266dcfaea4873acd7e1d4f5ba16fecfe699ce880b3bc7368ce"
+      }
+    },
+    {
+      "key": "air-summary-2024-04",
+      "dataset_id": "tasf-thgu",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "air.json",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/tasf-thgu.json?$select=codi_eoi%2Cnom_estacio%2Cmunicipi%2Ccontaminant%2Cmagnitud%2Cunitats%2Ccount(*)%20as%20rows_count&$where=municipi%3D%27Barcelona%27%20AND%20data%20%3E%3D%20%272024-04-01%27%20AND%20data%20%3C%20%272024-05-01%27&$group=codi_eoi%2Cnom_estacio%2Cmunicipi%2Ccontaminant%2Cmagnitud%2Cunitats&$order=codi_eoi%2Cmagnitud&$limit=400",
+        "catalogue": "",
+        "sha256": "149d6f8e7da30bfb19bf793ec3539f74340ae4765569e41bf57a61e0a67a16b9"
+      },
+      "month": "2024-04"
+    },
+    {
+      "key": "auditoriums-2024",
+      "dataset_id": "5b3109b3-531a-4805-8f61-fcda32fca015",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2024_dades_grans_auditoris.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/5b3109b3-531a-4805-8f61-fcda32fca015/resource/f32059ba-39ca-4b6c-8248-3b7888c19524/download",
+        "catalogue": "",
+        "sha256": "ec9401c5dc5073343fe74f18262df614e528edfa44fed8c7b9f1e98314681fc8"
+      }
+    },
+    {
+      "key": "bicing-info-2024-04",
+      "dataset_id": "bd2462df-6e1e-4e37-8205-a4b8e7313b84",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2024_04_Abril_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/b2beec06-8954-44bc-8177-cfaa5b8fc25c/download",
+        "catalogue": "",
+        "sha256": "66f0e9ec598dca624911e7f7bc108b0bf87bd753b197db17d0e30611738fc926"
+      },
+      "month": "2024-04"
+    },
+    {
+      "key": "bicing-info-2025-04",
+      "dataset_id": "bd2462df-6e1e-4e37-8205-a4b8e7313b84",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2025_04_Abril_BicingNou_INFORMACIO.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bd2462df-6e1e-4e37-8205-a4b8e7313b84/resource/7fd52223-09fa-434b-bae2-4bf44a3d059d/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-informacion-de-las-estaciones-del-nuevo-bicing-de-la-ciudad-de-barcelona1",
+        "sha256": "5040adf8de72c26ebeffd2cb25b77731af7d429c4edf8c1b3d7d6aad8daaae5c"
+      },
+      "month": "2025-04"
+    },
+    {
+      "key": "bicing-status-2024-04",
+      "dataset_id": "6aa3416d-ce1a-494d-861b-7bd07f069600",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2024_04_Abril_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/03816585-7818-41ca-bc18-fdf56f839fb6/download",
+        "catalogue": "",
+        "sha256": "497e6b9cb6b6f969438f6edc4d23c8b1802d6ec3f4fff0f8067e460221b6c72c"
+      },
+      "month": "2024-04"
+    },
+    {
+      "key": "bicing-status-2025-04",
+      "dataset_id": "6aa3416d-ce1a-494d-861b-7bd07f069600",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2025_04_Abril_BicingNou_ESTACIONS.7z",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/6aa3416d-ce1a-494d-861b-7bd07f069600/resource/885bbac5-a0d8-425e-919a-a4a855808785/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-estado-de-las-estaciones-del-nuevo-bicing-de-la-ciudad-de-barcelona1",
+        "sha256": "a4f854e4236725123375139dd673121f349a7c9e674681cf34d0e1bc8343623e"
+      },
+      "month": "2025-04"
+    },
+    {
+      "key": "city-air-2024-04",
+      "dataset_id": "0582a266-ea06-4cc5-a219-913b22484e40",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2024_04_Abril_qualitat_aire_BCN.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/0582a266-ea06-4cc5-a219-913b22484e40/resource/27b618a6-3dad-41d7-b130-8bbdfa9b4e6d/download",
+        "catalogue": "",
+        "sha256": "534d2a74e8e09fac29538757f102bd228efdccd9a3e9893b4a2c66424d5f26b2"
+      },
+      "month": "2024-04"
+    },
+    {
+      "key": "city-air-2025-04",
+      "dataset_id": "0582a266-ea06-4cc5-a219-913b22484e40",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2025_04_Abril_qualitat_aire_BCN.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/0582a266-ea06-4cc5-a219-913b22484e40/resource/99830447-f31f-4cbc-8c51-9c861596f644/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-datos-de-las-estaciones-de-medida-de-la-calidad-del-aire-de-la-ciudad-de-barcelona",
+        "sha256": "dd87a6712d3f19b9a700a312b83014cba99ca12e4d5b941df4554f1352e705b6"
+      },
+      "month": "2025-04"
+    },
+    {
+      "key": "ckan-1dffc2aa-882e-4765-bb98-9f77e1b21d4a",
+      "dataset_id": "1dffc2aa-882e-4765-bb98-9f77e1b21d4a",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "traffic553.json",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=1dffc2aa-882e-4765-bb98-9f77e1b21d4a",
+        "catalogue": "",
+        "sha256": "3714d6a1f25af04a864107d19a1c7032bcd667a7b1b3af3f9e295b5c1dfe23f7"
+      }
+    },
+    {
+      "key": "ckan-2cdafd00-e37a-424e-a524-b551cd09052d",
+      "dataset_id": "2cdafd00-e37a-424e-a524-b551cd09052d",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "gauging289.json",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=2cdafd00-e37a-424e-a524-b551cd09052d",
+        "catalogue": "",
+        "sha256": "8598f49acd2847d2c0b861915ed42a6fe029e2d8ecd61d64d6954e71c6c183d1"
+      }
+    },
+    {
+      "key": "ckan-8319c2b1-4c21-4962-9acd-6db4c5ff1148",
+      "dataset_id": "8319c2b1-4c21-4962-9acd-6db4c5ff1148",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "traffic554.json",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=8319c2b1-4c21-4962-9acd-6db4c5ff1148",
+        "catalogue": "",
+        "sha256": "822f777dc343f0cedbd38db7771a0ac91257f55f79f3bcb7765642a0c1ec4a46"
+      }
+    },
+    {
+      "key": "ckan-a7a093f1-56ea-4766-a4ba-d6abad68d41d",
+      "dataset_id": "a7a093f1-56ea-4766-a4ba-d6abad68d41d",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "gauging290.json",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=a7a093f1-56ea-4766-a4ba-d6abad68d41d",
+        "catalogue": "",
+        "sha256": "ddf737177c660ec737d1c1b8ffd37aeddfd590e039a85d79c1489b5df5f1d1ef"
+      }
+    },
+    {
+      "key": "concerts-2024",
+      "dataset_id": "eicub-concerts",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2024_dades_recintes_concerts_gran_aforament.csv",
+        "url": "https://dades.eicub.net/api/1/dades_recintes_concerts_gran_aforament?&format=csv&delimiter=,&encoding=UTF-8&data_format=long&Any=2024",
+        "catalogue": "",
+        "sha256": "32f050ecbe3a3618938ff106494de781f7fd754ac96a127f7c839e9e132220a8"
+      }
+    },
+    {
+      "key": "culture-2024",
+      "dataset_id": "rhpv-yr4f",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "culture_2024_design.json",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/rhpv-yr4f.json?$select=codi%2Cdata_inici%2Cdata_fi%2Clatitud%2Clongitud%2Chorari&$where=municipi%3D%27agenda%3Aubicacions%2Fbarcelona%2Fbarcelones%2Fbarcelona%27%20AND%20data_inici%20%3E%3D%20%272024-01-01%27%20AND%20data_inici%20%3C%20%272025-01-01%27&$order=data_inici%2Ccodi%2Clatitud%2Clongitud%2Chorari%2Cdata_fi&$limit=10000",
+        "catalogue": "",
+        "sha256": "b21d15f849fb7c15c3d892c8bf2afd2f6a9a1cb342e0bbd3c667769066c16832"
+      }
+    },
+    {
+      "key": "culture-2025-04",
+      "dataset_id": "rhpv-yr4f",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "culture_locations.json",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/rhpv-yr4f.json?$select=codi%2Cdata_inici%2Cdata_fi%2Clatitud%2Clongitud%2Chorari&$where=municipi%3D%27agenda%3Aubicacions%2Fbarcelona%2Fbarcelones%2Fbarcelona%27%20AND%20data_inici%20%3E%3D%20%272025-04-01%27%20AND%20data_inici%20%3C%20%272025-05-01%27&$order=data_inici%2Ccodi%2Clatitud%2Clongitud%2Chorari&$limit=1000",
+        "catalogue": "https://analisi.transparenciacatalunya.cat/d/rhpv-yr4f",
+        "sha256": "26a3655e3489dc26e230efd48019dd9ef6b9ac9cdf832c9f0e969a4c1cd722b1"
+      },
+      "month": "2025-04"
+    },
+    {
+      "key": "districts",
+      "dataset_id": "808daafa-d9ce-48c0-925a-fa5afdb1ed41",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "BarcelonaCiutat_Districtes.json",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/808daafa-d9ce-48c0-925a-fa5afdb1ed41/resource/5f8974a7-7937-4b50-acbc-89204d570df9/download",
+        "catalogue": "",
+        "sha256": "af77999dcfcc336a22ff51c25bb3d4e76c6435eeffee4280307469d347682e12"
+      }
+    },
+    {
+      "key": "electricity-2024",
+      "dataset_id": "d9479057-781f-42b4-85e6-721bd0284130",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2024_consum_electricitat_bcn.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/d9479057-781f-42b4-85e6-721bd0284130/resource/6f3a256a-dba6-46ac-88a4-546b93cb46da/download",
+        "catalogue": "",
+        "sha256": "d45968258065f5928d6b5730f5aafddc0c3d19568074a6bc7a79648a2cac107e"
+      }
+    },
+    {
+      "key": "electricity-2025",
+      "dataset_id": "d9479057-781f-42b4-85e6-721bd0284130",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2025_consum_electricitat_BCN.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/d9479057-781f-42b4-85e6-721bd0284130/resource/635923fe-9e3b-40d3-857d-aaa9a6913531/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-consumo-de-electricidad-mwh-por-codigo-postal-sector-economico-y-tramo-horario",
+        "sha256": "e451d236985ab415e5281a2e13545e35e33d34765eef33bb8721428b92cbda35"
+      }
+    },
+    {
+      "key": "festivals-2024",
+      "dataset_id": "d35087c8-e863-4b07-bb65-f08ee67d0af7",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2024_festivals-assistents-order-name.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/d35087c8-e863-4b07-bb65-f08ee67d0af7/resource/9fd7c58f-7167-4a9e-9d00-fbf95ef2d7ea/download",
+        "catalogue": "",
+        "sha256": "e0ac5f5d1c726e58b980fd1d44d5cd075b0dfc33a7f33d2fdd9e2468ac17aef8"
+      }
+    },
+    {
+      "key": "festivities-2024",
+      "dataset_id": "5a8ea22e-6e37-4867-99c0-ce2febe665b4",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2024_festes-festesciutat-order-name.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/5a8ea22e-6e37-4867-99c0-ce2febe665b4/resource/b65b2774-804d-4792-b0da-a29797afe652/download",
+        "catalogue": "",
+        "sha256": "46b5eed9894943904748569a198affaf0e02c0f9e679a5ed83fe40c1f3f56540"
+      }
+    },
+    {
+      "key": "gauge-sites-2024",
+      "dataset_id": "2cdafd00-e37a-424e-a524-b551cd09052d",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2024_aforament_descripcio.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/2cdafd00-e37a-424e-a524-b551cd09052d/resource/f24b813b-f7ca-44fa-98e8-62efb35e72c5/download/2024_aforament_descripcio.csv",
+        "catalogue": "",
+        "sha256": "c4e086f988fa31582156a4f31dff5f60cd07be937eedfcd54e225da7c9e7e73b"
+      }
+    },
+    {
+      "key": "gauge-sites-2025",
+      "dataset_id": "2cdafd00-e37a-424e-a524-b551cd09052d",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2025_aforament_descripcio.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/2cdafd00-e37a-424e-a524-b551cd09052d/resource/36d41387-a4e5-48fa-801d-698257e3a106/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-equipamientos-de-medida-de-aforos-de-movilidadde-la-ciudad-de-barcelona",
+        "sha256": "3a8e42aec696d31e022d2783af62704ed782372fb455cdfbe6c2ac3d058932cb"
+      }
+    },
+    {
+      "key": "gauge-values-2024",
+      "dataset_id": "a7a093f1-56ea-4766-a4ba-d6abad68d41d",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2024_aforament_detall_valor.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/a7a093f1-56ea-4766-a4ba-d6abad68d41d/resource/5b2c39d8-2f51-4fc5-9478-a479b77f9a48/download/2024_aforament_detall_valor.csv",
+        "catalogue": "",
+        "sha256": "44bde20ed8e49ff9b19642d3a005012f045c8eef3150a5475bcb8384a3370e1b"
+      }
+    },
+    {
+      "key": "gauge-values-2025",
+      "dataset_id": "a7a093f1-56ea-4766-a4ba-d6abad68d41d",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2025_aforament_detall_valor.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/a7a093f1-56ea-4766-a4ba-d6abad68d41d/resource/45fc3faa-cdc6-4ac3-83e9-d019c8a629b9/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-detalle-de-los-aforos-de-movilidad-de-la-ciudad-de-barcelona",
+        "sha256": "1c3da4839ccbfabafc8460e570bab4f411da7e2521e2dc044fc58a4ae9350c38"
+      }
+    },
+    {
+      "key": "grec-2024",
+      "dataset_id": "2af2db52-9069-4365-ac25-3f659d525d4a",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2024_grec_dades.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/2af2db52-9069-4365-ac25-3f659d525d4a/resource/4e09f348-c620-41e5-b1ba-8f7be6f34316/download",
+        "catalogue": "",
+        "sha256": "505b18003dbe3c141305bcce8a004e46e6a8744732ebc04796116e402a30a76d"
+      }
+    },
+    {
+      "key": "holidays",
+      "dataset_id": "bef03e00-942b-443d-b2e6-d060f5b03cc3",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "calendarifestius_ca.ics",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/bef03e00-942b-443d-b2e6-d060f5b03cc3/resource/a012bbcd-e88a-4415-8981-48267a55b4a2/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-calendario-de-fiestas-laborales-de-la-ciudad-de-barcelona",
+        "sha256": "c1ed871b4a42bbe84736ad0809fd30e1e91080d80b3d9b4f14739c12b7f1dc67"
+      }
+    },
+    {
+      "key": "incidents-2024",
+      "dataset_id": "8181e647-083e-48ec-b8a3-68b25b91ab83",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2024_incidents_gestionats_gub.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/8181e647-083e-48ec-b8a3-68b25b91ab83/resource/0a7c67f7-fe8c-4b95-9e71-68c26fafc3db/download",
+        "catalogue": "",
+        "sha256": "903a3dc0666a199c943fa5b33b7218d5c80f5a0f0768285c791c972996ac683d"
+      }
+    },
+    {
+      "key": "landmarks",
+      "dataset_id": "462e7ea8-aa84-4892-b93f-3bc9ab8e5b4b",
+      "access_date": "2026-12-23",
+      "input": {
+        "file": "opendatabcn_pics-csv.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/462e7ea8-aa84-4892-b93f-3bc9ab8e5b4b/resource/31431b23-d5b9-42b8-bcd0-a84da9d8c7fa/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-puntos-de-interes-turistico-dela-ciudad-de-barcelona",
+        "sha256": "ea66313662e29f74ad22f9d093fbec23a4b7896a414bdc2a3d52fd0845bb21c4"
+      }
+    },
+    {
+      "key": "league-2023",
+      "dataset_id": "fixture-laliga-barcelona",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "liga2023.json",
+        "url": "https://fixturedownload.com/view/json/la-liga-2023/fc-barcelona",
+        "catalogue": "",
+        "sha256": "f91d21e8d4b9f4ed72053f30d20d3098957563704c494c0669ca36f21b1b55ac"
+      }
+    },
+    {
+      "key": "league-2024",
+      "dataset_id": "fixture-laliga-barcelona",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "liga2024.json",
+        "url": "https://fixturedownload.com/view/json/la-liga-2024/fc-barcelona",
+        "catalogue": "",
+        "sha256": "857793563dc8bf92c38b0ddaab81e2f17f8ec515108494fcc8fd7144ac0fafd6"
+      }
+    },
+    {
+      "key": "local",
+      "dataset_id": "b4eh-r8up",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "local.json",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/b4eh-r8up.json?$where=any_calendari%3D2024%20AND%20(ajuntament_o_nucli_municipal%3D%27Barcelona%27%20OR%20codi_municipi_ine%3D%2708019%27)&$order=data&$limit=100",
+        "catalogue": "",
+        "sha256": "ad120e2b3737580f8783b00e125737f804441622d8163eb96a17c2574784722f"
+      }
+    },
+    {
+      "key": "merce-2024",
+      "dataset_id": "f3510ae4-5399-464e-9442-da24c11f3576",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2024_festes-assistentsmerce.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/f3510ae4-5399-464e-9442-da24c11f3576/resource/bdd3f9df-dde7-4625-809d-56f465625aeb/download",
+        "catalogue": "",
+        "sha256": "ee06985b9e152bb4fc72a2b10e98e82985062dfba715b09af6cdfd5e490d6f45"
+      }
+    },
+    {
+      "key": "meteo-daily-2025-04",
+      "dataset_id": "cf1de5ca-9d1c-424c-9543-8ab23e7f478e",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2025_MeteoCat_Detall_Estacions.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/cf1de5ca-9d1c-424c-9543-8ab23e7f478e/resource/00904de2-8660-4c41-92e3-66e7c87265be/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-medidas-de-las-estaciones-meteorologicas-de-la-ciudad-de-barcelona1",
+        "sha256": "742baf3877c8f378ebfd08f9be7c019ae88ef8b76aac017ed995f80b684be711"
+      },
+      "month": "2025-04"
+    },
+    {
+      "key": "noise-2024-04",
+      "dataset_id": "919d1ce6-6d42-4feb-b2db-3a68ff065b7c",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2024_04Abr_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/7b956444-3c6a-43e8-b9ea-d24dd0160341/download",
+        "catalogue": "",
+        "sha256": "08d71280db38437e72db196e0638d0d054955cd232bb9f5fc97af1cce5581c3e"
+      },
+      "month": "2024-04",
+      "energy": true
+    },
+    {
+      "key": "noise-2025-04",
+      "dataset_id": "919d1ce6-6d42-4feb-b2db-3a68ff065b7c",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2025_04Abr_XarxaSoroll_EqMonitor_Dades_1Min.zip",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/919d1ce6-6d42-4feb-b2db-3a68ff065b7c/resource/78c79eb4-d558-48f3-a436-1ccb12962ade/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-datos-de-la-red-de-monitorizacion-del-ruido-ambiental-de-la-ciudad-de-barcelona",
+        "sha256": "3353bfdfece3ff8975e8425044c60b17bc2cee5c01d02dd8200fbb2c714b89d2"
+      },
+      "month": "2025-04",
+      "energy": true
+    },
+    {
+      "key": "noise-equipment-2024-04",
+      "dataset_id": "cbecfbef-c925-4838-94ff-0c88e7a7b5f5",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "XarxaSoroll_EquipsMonitor_Soroll.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/cbecfbef-c925-4838-94ff-0c88e7a7b5f5/resource/f4562942-1fd8-48fb-9e9d-d41088f97a03/download",
+        "catalogue": "",
+        "sha256": "b0bc66d75c8f628b433886cf28e925d872e0d6a3951a1399519561c451c0d8ed"
+      },
+      "month": "2024-04"
+    },
+    {
+      "key": "noise-equipment-2025-04",
+      "dataset_id": "cbecfbef-c925-4838-94ff-0c88e7a7b5f5",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "XarxaSoroll_EquipsMonitor_Soroll.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/cbecfbef-c925-4838-94ff-0c88e7a7b5f5/resource/f4562942-1fd8-48fb-9e9d-d41088f97a03/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-instalaciones-de-la-red-de-monitorizacion-del-ruido-ambiental-de-la-ciudad-de-barcelona",
+        "sha256": "b0bc66d75c8f628b433886cf28e925d872e0d6a3951a1399519561c451c0d8ed"
+      },
+      "month": "2025-04"
+    },
+    {
+      "key": "passengers-2024",
+      "dataset_id": "4165236c-3275-402e-9d98-593e36fb0ef6",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "trafic_passatgers_2024.csv",
+        "url": "https://opendata.portdebarcelona.cat/dataset/4165236c-3275-402e-9d98-593e36fb0ef6/resource/7c1e8abb-afb2-48ed-902e-6ca8276c496e/download/trafic_passatgers_2024.csv",
+        "catalogue": "",
+        "sha256": "a78df49befa75b87ad4eb0d8ec57b7ce58ef1e009bbfebb89088fc18b31b4c08"
+      }
+    },
+    {
+      "key": "port-weather-2025-04",
+      "dataset_id": "65312eb7-4435-4675-b2ac-854db48c44a1",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2025_01-dispensari_opd_10m.csv",
+        "url": "https://opendata.portdebarcelona.cat/dataset/65312eb7-4435-4675-b2ac-854db48c44a1/resource/bad65a6a-5e3a-476d-92fc-39d4c1cfc0db/download/2025_01-dispensari_opd_10m.csv",
+        "catalogue": "https://opendata.portdebarcelona.cat/es/dataset/estacio-meteorolgica-dispensari-bosch-i-alsina/resource/bad65a6a-5e3a-476d-92fc-39d4c1cfc0db",
+        "sha256": "c45e144af4a8f4145ec119bed174b1c6ce8c578ab8a6d0bf51f208357b7afaa5"
+      },
+      "month": "2025-04"
+    },
+    {
+      "key": "region",
+      "dataset_id": "yf2b-mjr6",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "region.json",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/yf2b-mjr6.json?$where=any_calendari%3D2024&$order=data%2Clocalitzaci&$limit=200",
+        "catalogue": "",
+        "sha256": "8c4d696c2b63cc32d89fe8ba8e477eebfb8ecba913c98cce444edb0ecd1d7429"
+      }
+    },
+    {
+      "key": "road-map",
+      "dataset_id": "1090983a-1c40-4609-8620-14ad49aae3ab",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "transit_relacio_trams.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/1090983a-1c40-4609-8620-14ad49aae3ab/resource/1d6c814c-70ef-4147-aa16-a49ddb952f72/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-relacion-de-tramos-de-la-via-publica-de-la-ciudad-de-barcelona",
+        "sha256": "fb7ea1179f40fc7f173868a53a4fd519e447a328266767219726c7b7679bd045"
+      }
+    },
+    {
+      "key": "socrata-4fb2-n3yi",
+      "dataset_id": "4fb2-n3yi",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "4fb2-n3yi_meta.json",
+        "url": "https://analisi.transparenciacatalunya.cat/api/views/4fb2-n3yi",
+        "catalogue": "",
+        "sha256": "d53888b285cf418f3b0530bf31a887e8fa2e0091589f01e9248bb7efc29db7f3"
+      }
+    },
+    {
+      "key": "socrata-b4eh-r8up",
+      "dataset_id": "b4eh-r8up",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "b4eh-r8up_meta.json",
+        "url": "https://analisi.transparenciacatalunya.cat/api/views/b4eh-r8up",
+        "catalogue": "",
+        "sha256": "57a48afeb1f334fde299595c34ebcf12574734594a985ecb8d8d79984b7aa66a"
+      }
+    },
+    {
+      "key": "socrata-nzvn-apee",
+      "dataset_id": "nzvn-apee",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "nzvn-apee_meta.json",
+        "url": "https://analisi.transparenciacatalunya.cat/api/views/nzvn-apee",
+        "catalogue": "",
+        "sha256": "92edf9d0abcd5c0e6f78ba3b0907d9f22e103b7beddc69a33f4ea0e541f167bf"
+      }
+    },
+    {
+      "key": "socrata-tasf-thgu",
+      "dataset_id": "tasf-thgu",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "tasf-thgu_meta.json",
+        "url": "https://analisi.transparenciacatalunya.cat/api/views/tasf-thgu",
+        "catalogue": "",
+        "sha256": "a68a13f2e4b5501ec189a9dcacea531ef6c04d9c82a942bf92636155ab6fd263"
+      }
+    },
+    {
+      "key": "socrata-yf2b-mjr6",
+      "dataset_id": "yf2b-mjr6",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "yf2b-mjr6_meta.json",
+        "url": "https://analisi.transparenciacatalunya.cat/api/views/yf2b-mjr6",
+        "catalogue": "",
+        "sha256": "1053c5dcfebd83cd311853c4d706c992e2a120643a5bcbaa6295c68e247b3f7a"
+      }
+    },
+    {
+      "key": "socrata-yqwd-vj5e",
+      "dataset_id": "yqwd-vj5e",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "yqwd-vj5e_meta.json",
+        "url": "https://analisi.transparenciacatalunya.cat/api/views/yqwd-vj5e",
+        "catalogue": "",
+        "sha256": "215aeb06c63a5ba997a1042287ac5ae2a1d5c702270bfbc0a1141f2bcf9f8bbb"
+      }
+    },
+    {
+      "key": "stations",
+      "dataset_id": "yqwd-vj5e",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "stations.json",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/yqwd-vj5e.json?$select=codi_estacio%2Cnom_estacio%2Clatitud%2Clongitud%2Cnom_municipi&$where=nom_municipi%3D%27Barcelona%27&$order=codi_estacio",
+        "catalogue": "",
+        "sha256": "40d518761f4704e6eff05f45c45aa6b7adcb53f7c8f0bc2f2ce8e04e5f0ee485"
+      }
+    },
+    {
+      "key": "streets",
+      "dataset_id": "d7802fd1-cdfb-4562-9148-d18722d7e2d8",
+      "access_date": "2026-12-23",
+      "input": {
+        "file": "carrerer.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/d7802fd1-cdfb-4562-9148-d18722d7e2d8/resource/2b010e59-6952-4b27-9c4e-47fcaf64c916/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-callejero-de-la-ciudad-de-barcelona",
+        "sha256": "f99f43f2f50fae0719f57481269ffeca36a0ef99dbb45d699fc1328d8c59f0d2"
+      }
+    },
+    {
+      "key": "traffic-2024-04",
+      "dataset_id": "8319c2b1-4c21-4962-9acd-6db4c5ff1148",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2024_04_Abril_TRAMS_TRAMS.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/8319c2b1-4c21-4962-9acd-6db4c5ff1148/resource/ebd1208f-1a33-4376-90a0-cf33b91aa257/download",
+        "catalogue": "",
+        "sha256": "978e649ed013c97c264c0787b5d7915bc3d2d2120b58b650daef53529f8066f8"
+      },
+      "month": "2024-04"
+    },
+    {
+      "key": "traffic-2025-04",
+      "dataset_id": "8319c2b1-4c21-4962-9acd-6db4c5ff1148",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2025_04_Abril_TRAMS_TRAMS.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/8319c2b1-4c21-4962-9acd-6db4c5ff1148/resource/d18a6f9e-cd22-4a21-af28-99aa23af1fb2/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-informacion-del-estado-del-transito-en-los-tramos-de-la-ciudad-de-barcelona",
+        "sha256": "daabf4a650122d16e2b2326e7fa51838056e2573ff1f33e73993a7fcda791ddc"
+      },
+      "month": "2025-04"
+    },
+    {
+      "key": "travel-2024-04",
+      "dataset_id": "1dffc2aa-882e-4765-bb98-9f77e1b21d4a",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2024_04_Abril_ITINERARIS_ITINERARIS.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/1dffc2aa-882e-4765-bb98-9f77e1b21d4a/resource/7da75b0b-4b46-4a92-a98b-94ae1e486b8f/download",
+        "catalogue": "",
+        "sha256": "e66f0d370bf6bca62c43a21ef88fcc8f35e8a620f8fe7d01c1a66cd578c4a096"
+      },
+      "month": "2024-04"
+    },
+    {
+      "key": "travel-2025-04",
+      "dataset_id": "1dffc2aa-882e-4765-bb98-9f77e1b21d4a",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "2025_04_Abril_ITINERARIS_ITINERARIS.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/1dffc2aa-882e-4765-bb98-9f77e1b21d4a/resource/a4e50899-ec7b-46a2-b834-5f842b315b9e/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-informacion-sobre-el-estado-del-transito-en-la-ciudad-de-barcelona-por-tramos-datos-en-tiempo-real-en-relacion-al-tiempo-medio-y-prevision-en-15-minutos",
+        "sha256": "e698413681fd207f15755d66f378f2857fa0499d0460ac1884bd49b896d09a36"
+      },
+      "month": "2025-04"
+    },
+    {
+      "key": "variables",
+      "dataset_id": "4fb2-n3yi",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "variables.json",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/4fb2-n3yi.json?$where=codi_variable%20in%20(%2732%27%2C%2735%27)&$order=codi_variable",
+        "catalogue": "",
+        "sha256": "da058f5b0c93b7ed57484753c965a579fa4cb385e600eea23f335944887c6d08"
+      }
+    },
+    {
+      "key": "vessels-2024",
+      "dataset_id": "5b8c4bdd-94c0-4273-83b0-bac1e2ee4334",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "trafic_vaixells_2024.csv",
+        "url": "https://opendata.portdebarcelona.cat/dataset/5b8c4bdd-94c0-4273-83b0-bac1e2ee4334/resource/ea7f7e3d-7170-4e61-bf6a-e59088c222a1/download/trafic_vaixells_2024.csv",
+        "catalogue": "",
+        "sha256": "bd573172811ec4b9b77d428ab9a5bf22b3aefa9301ea2ae12c7d579c084c2a7d"
+      }
+    },
+    {
+      "key": "xema-2024-04",
+      "dataset_id": "nzvn-apee",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "weather.json",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/nzvn-apee.json?%24limit=15000&%24order=data_lectura%2Ccodi_estacio%2Ccodi_variable&%24select=codi_estacio%2Ccodi_variable%2Cdata_lectura%2Cvalor_lectura%2Ccodi_estat%2Ccodi_base&%24where=codi_estacio+in+%28%27D5%27%2C%27X4%27%2C%27X8%27%29+AND+codi_variable+in+%28%2732%27%2C%2735%27%29+AND+data_lectura+%3E%3D+%272024-03-31T22%3A00%3A00%27+AND+data_lectura+%3C+%272024-04-30T22%3A00%3A00%27",
+        "catalogue": "",
+        "sha256": "d1cd28ad3b9616fc6b1e2b1a286f2407f81a62827c9234034a42a95eb789efc9"
+      },
+      "month": "2024-04"
+    },
+    {
+      "key": "xema-2025-04",
+      "dataset_id": "nzvn-apee",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "xema-2025-04.json",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/nzvn-apee.json?%24limit=10000&%24order=data_lectura%2Ccodi_estacio%2Ccodi_variable&%24select=codi_estacio%2Ccodi_variable%2Cdata_lectura%2Ccodi_base%2Ccodi_estat%2Cvalor_lectura&%24where=codi_estacio+in+%28%27D5%27%2C%27X4%27%2C%27X8%27%29+AND+codi_variable+in+%28%2732%27%2C%2735%27%29+AND+data_lectura+%3E%3D+%272025-03-31T22%3A00%3A00%27+AND+data_lectura+%3C+%272025-04-30T22%3A00%3A00%27",
+        "catalogue": "https://analisi.transparenciacatalunya.cat/d/nzvn-apee",
+        "sha256": "dff5f5a3356b0de5c9a5ae7dd58a70a3607c0457e7102034ac99735a8d0a2bd6"
+      },
+      "month": "2025-04"
+    },
+    {
+      "key": "barcelona-power-2025-04",
+      "dataset_id": "pack:barcelona:power",
+      "access_date": "2026-12-23",
+      "publisher": "NASA POWER",
+      "input": {
+        "file": "barcelona-power-2025-04.csv",
+        "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=41.38272&longitude=2.17703&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+        "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+        "sha256": "01bde7a4b6ab4caf7a5c3d93e334acf86f03834a04837e051524a2a0df6e6156"
+      },
+      "month": "2025-04",
+      "profile": {
+        "power_point": {
+          "lat": 41.38272,
+          "lon": 2.17703
+        },
+        "title": "Barcelona NASA POWER MERRA-2 hourly reanalysis",
+        "aliases": {
+          "en": [
+            "NASA POWER",
+            "POWER",
+            "MERRA-2",
+            "NASA weather",
+            "weather reanalysis"
+          ],
+          "ca": [
+            "NASA POWER",
+            "POWER",
+            "MERRA-2",
+            "temps NASA",
+            "reanàlisi meteorològica"
+          ],
+          "es": [
+            "NASA POWER",
+            "POWER",
+            "MERRA-2",
+            "tiempo NASA",
+            "reanálisis meteorológico"
+          ]
+        }
+      }
+    }
+  ]
+}

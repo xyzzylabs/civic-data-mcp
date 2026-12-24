@@ -1,0 +1,8 @@
+{
+  "city": "Vic",
+  "datasets": ["air", "weather"],
+  "month": "2025-04",
+  "place": "08031034",
+  "radius_m": 500,
+  "pair_radius_m": 1000
+}

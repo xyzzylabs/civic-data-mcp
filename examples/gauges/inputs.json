@@ -1,0 +1,15 @@
+{
+  "access_date": "2026-12-18",
+  "inputs": [
+    {
+      "file": "2024_aforament_descripcio.csv",
+      "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/2cdafd00-e37a-424e-a524-b551cd09052d/resource/f24b813b-f7ca-44fa-98e8-62efb35e72c5/download/2024_aforament_descripcio.csv",
+      "sha256": "c4e086f988fa31582156a4f31dff5f60cd07be937eedfcd54e225da7c9e7e73b"
+    },
+    {
+      "file": "2024_aforament_detall_valor.csv",
+      "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/a7a093f1-56ea-4766-a4ba-d6abad68d41d/resource/5b2c39d8-2f51-4fc5-9478-a479b77f9a48/download/2024_aforament_detall_valor.csv",
+      "sha256": "44bde20ed8e49ff9b19642d3a005012f045c8eef3150a5475bcb8384a3370e1b"
+    }
+  ]
+}

@@ -7,21 +7,85 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"runtime"
+	"time"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/noise"
+	"github.com/xyzzylabs/civic-data-mcp/internal/bundle"
+	"github.com/xyzzylabs/civic-data-mcp/internal/packs"
+	"github.com/xyzzylabs/civic-data-mcp/internal/portaljoin"
+	"github.com/xyzzylabs/civic-data-mcp/internal/rail"
+	"github.com/xyzzylabs/civic-data-mcp/internal/railbike"
 	"github.com/xyzzylabs/civic-data-mcp/internal/service"
 	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/weather"
 )
 
 const usage = `Usage:
   civic version
-  civic schemas
-  civic -store DIR import -manifest FILE -archive ZIP -month YYYY-MM
+  civic [-pack FILE] [-online] schemas
+  civic -store DIR [-pack FILE] list_cities < empty-object.json
+  civic -store DIR [-pack FILE] discover_sources < search.json
+  civic -store DIR -online list_portals < empty-object.json
+  civic -store DIR -online browse_portal < keywords.json
+  civic -store DIR -online describe_portal_dataset < dataset.json
+  civic -store DIR -online query_portal < request.json
+  civic -store DIR -online capture_portal < request.json
+  civic -store DIR replay_portal < lookup.json
+  civic -store DIR list_gtfs_schedules < empty-object.json
+  civic -store DIR -online prepare_gtfs < source.json
+  civic -store DIR import_gtfs -archive FILE < verified-source.json
+  civic -store DIR read_gtfs_schedule < timetable.json
+  civic -store DIR match_gtfs_rt < match.json
+  civic -store DIR index_gtfs < match-ids.json
+  civic -store DIR -online capture_gtfs < schedules.json
+  civic -store DIR -online watch_gtfs -count 2 -interval 60s < schedules.json
+  civic -store DIR get_gtfs_history < history.json
+  civic -store DIR gtfs_route_reliability < route.json
+  civic -store DIR [-context-store DIR] join_gtfs_context < context.json
+  civic -store DIR prepare_research -inputs DIR (-manifest FILE | -index ID) -key FILE [-workers N]
+  civic -store DIR read_mobility_flows < flows.json
+  civic -store DIR read_traffic < traffic.json
+  civic -store DIR read_mobility_gauges < gauges.json
+  civic -store DIR get_research_coverage < dataset.json
+  civic -store DIR get_research_quality < quality.json
+  civic -store DIR read_research_panel < query.json
+  civic -store DIR index_research -inputs DIR -manifest FILE [-workers N]
+  civic -store DIR [-context-store DIR] export_replay -tool NAME -out NEW.zip < request.json
+  civic -store NEW_DIR import_replay -archive FILE.zip -sha256 HEX
+  civic -store DIR import_gbfs -information FILE -status FILE < pins.json
+  civic -store DIR import_table -archive FILE < table-pin.json
+  civic -store DIR export_join -out NEW_FILE.ndjson < join.json
+  civic -store DIR search_portal_catalog < catalog-query.json
+  civic -store DIR get_portal_history < history.json
+  civic -store DIR plan_portal_join < plan.json
+  civic -store DIR search_idescat < search.json
+  civic -store DIR read_idescat < page.json
+  civic -store DIR plan_idescat_join < plan.json
+  civic -store DIR profile_portal < profile.json
+  civic -store DIR join_portals < join.json
+  civic -store DIR -online search_portal < keywords.json
+  civic -store DIR [-pack FILE] -online prepare_dataset < source.json
+  civic -store DIR resolve_place < place.json
+  civic -store DIR plan_query < question.json
+  civic -store DIR diff_versions < versions.json
+  civic -store DIR get_geojson < map.json
+  civic -store DIR export_evidence -out FILE < lookup.json
+  civic -store NEW_DIR import_evidence -archive FILE
+  civic xema-source YYYY-MM
+  civic -store DIR import -manifest FILE -archive FILE [-month YYYY-MM] [-levels | -energy]
+  civic -store DIR describe_dataset < snapshot.json
+  civic -store DIR query_data < rows.json
+  civic -store DIR compare_periods < comparison.json
+  civic -store DIR join_sources < layers.json
+  civic -store DIR query_spatial < area.json
+  civic -store DIR search_datasets < search.json
+  civic -store DIR get_station_history < history.json
   civic -store DIR get_coverage < question.json
+  civic -store DIR get_weather_coverage < weather.json
   civic -store DIR get_evidence < lookup.json
 
-Only import writes to the store. Run civic schemas for JSON arguments.`
+Offline by default. Imports, captures, index_gtfs, watch_gtfs and preparation commands write to the store. Run civic schemas for JSON arguments.`
 
 func main() {
 	if len(os.Args) == 2 && (os.Args[1] == "-h" || os.Args[1] == "--help" || os.Args[1] == "help") {
@@ -46,6 +110,9 @@ func run(args []string, in io.Reader) (any, error) {
 	f := flag.NewFlagSet("civic", flag.ContinueOnError)
 	f.SetOutput(io.Discard)
 	store := f.String("store", "", "private local store")
+	measurements := f.String("context-store", "", "optional read-only measurement store for join_gtfs_context")
+	pack := f.String("pack", "", "operator source pack")
+	online := f.Bool("online", false, "allow public catalogue search and local installation")
 	if err := f.Parse(args); err != nil {
 		return nil, err
 	}
@@ -54,27 +121,128 @@ func run(args []string, in io.Reader) (any, error) {
 		case "version":
 			return map[string]string{"version": service.Version, "go": runtime.Version(), "os": runtime.GOOS, "arch": runtime.GOARCH}, nil
 		case "schemas":
-			return service.Tools, nil
+			return service.ConfiguredWithContext(*pack, *online, *measurements)
 		}
 	}
+	// Describe an exact public export without performing an HTTP request.
+	if f.NArg() == 2 && f.Arg(0) == "xema-source" {
+		start, end, err := snapshot.Month(f.Arg(1), weather.Adapter.Zone)
+		if err != nil {
+			return nil, err
+		}
+		return snapshot.Pin{File: "xema-" + f.Arg(1) + ".json", URL: weather.URL(start, end), Catalogue: weather.Catalogue}, nil
+	}
 	if *store == "" || f.NArg() == 0 {
-		return nil, errors.New("usage: civic [-store DIR] version|schemas|import|get_coverage|get_evidence")
+		return nil, errors.New("expected -store DIR and a command. Run civic help")
+	}
+	if f.Arg(0) == "export_replay" || f.Arg(0) == "import_replay" {
+		return replayCommand(*store, *measurements, *pack, *online, f.Args(), in)
+	}
+	if f.Arg(0) == "index_research" || f.Arg(0) == "prepare_research" {
+		if *online || *pack != "" || *measurements != "" {
+			return nil, errors.New("research preparation requires the offline store only")
+		}
+		return researchCommand(*store, f.Args())
+	}
+	if f.Arg(0) == "import_gbfs" && f.NArg() == 5 && f.Arg(1) == "-information" && f.Arg(3) == "-status" {
+		var pins struct {
+			Info   string `json:"information_sha256"`
+			Status string `json:"status_sha256"`
+		}
+		b, err := io.ReadAll(io.LimitReader(in, service.MaxRequest+1))
+		if err != nil || len(b) > service.MaxRequest || json.Unmarshal(b, &pins) != nil {
+			return nil, errors.New("expected information_sha256 and status_sha256")
+		}
+		return railbike.Import(*store, f.Arg(2), f.Arg(4), pins.Info, pins.Status)
+	}
+	if f.Arg(0) == "import_gtfs" && f.NArg() == 3 && f.Arg(1) == "-archive" {
+		return rail.Import(*store, f.Arg(2), in)
+	}
+	if f.Arg(0) == "index_gtfs" && f.NArg() == 1 {
+		var ids rail.IndexRequest
+		b, err := io.ReadAll(io.LimitReader(in, service.MaxRequest+1))
+		if err != nil || len(b) > service.MaxRequest || json.Unmarshal(b, &ids) != nil {
+			return nil, errors.New("expected schedule_id and capture_id")
+		}
+		return rail.Index(*store, ids)
+	}
+	if f.Arg(0) == "watch_gtfs" {
+		if !*online || *pack != "" {
+			return nil, errors.New("watch_gtfs requires -online and the built-in registry")
+		}
+		return watch(*store, f.Args()[1:], in)
+	}
+	if f.Arg(0) == "import_table" && f.NArg() == 3 && f.Arg(1) == "-archive" {
+		return portaljoin.ImportTable(*store, f.Arg(2), in)
+	}
+	if f.Arg(0) == "export_join" && f.NArg() == 3 && f.Arg(1) == "-out" {
+		b, err := io.ReadAll(io.LimitReader(in, service.MaxRequest+1))
+		if err != nil {
+			return nil, err
+		}
+		return service.ExportJoin(*store, f.Arg(2), b)
 	}
 	if f.Arg(0) == "import" {
 		flags := flag.NewFlagSet("import", flag.ContinueOnError)
 		flags.SetOutput(io.Discard)
 		manifest := flags.String("manifest", "", "pin manifest")
-		archive := flags.String("archive", "", "input ZIP")
+		archive := flags.String("archive", "", "registered source file or archive")
+		energy := flags.Bool("energy", false, "retain hourly LAeq for complete monitor-hours and minute extrema")
+		levels := flags.Bool("levels", false, "retain minute LAeq extrema for spatial queries")
 		month := flags.String("month", "", "YYYY-MM")
 		if err := flags.Parse(f.Args()[1:]); err != nil {
 			return nil, err
 		}
-		if flags.NArg() != 0 || *archive == "" || *manifest == "" || *month == "" {
-			return nil, errors.New("usage: civic -store DIR import -manifest FILE -archive ZIP -month YYYY-MM")
+		if flags.NArg() != 0 || *archive == "" || *manifest == "" {
+			return nil, errors.New("usage: civic -store DIR import -manifest FILE -archive FILE [-month YYYY-MM]")
 		}
-		return snapshot.Import(*store, *manifest, *archive, *month, noise.Profile)
+		if *energy && *levels {
+			return nil, errors.New("-energy already includes minute extrema. Select one profile")
+		}
+		profile := packs.Native(filepath.Base(*archive), *energy, *levels)
+		if *pack != "" {
+			p, err := packs.Load(*pack)
+			if err != nil {
+				return nil, err
+			}
+			matches := 0
+			for _, s := range p.Sources {
+				if s.Input.File == filepath.Base(*archive) && s.Month == *month {
+					matches++
+					profile = s.Adapter()
+					describe := profile.Describe
+					profile.Describe = func(pin snapshot.Pin, t time.Time) (snapshot.Manifest, error) {
+						if pin != s.Input {
+							return snapshot.Manifest{}, &snapshot.Error{Code: "invalid_manifest", Message: "operator pins differ from the pack"}
+						}
+						return describe(pin, t)
+					}
+				}
+			}
+			if matches != 1 || *energy || *levels {
+				return nil, errors.New("use a unique pack edition, without profile flags")
+			}
+		}
+		return snapshot.Import(*store, *manifest, *archive, *month, profile)
 	}
-	for _, t := range service.Tools {
+	if f.Arg(0) == "import_evidence" && f.NArg() == 3 && f.Arg(1) == "-archive" {
+		return bundle.Restore(*store, f.Arg(2))
+	}
+	if f.Arg(0) == "export_evidence" && f.NArg() == 3 && f.Arg(1) == "-out" {
+		var q struct {
+			ID string `json:"evidence_id"`
+		}
+		b, err := io.ReadAll(io.LimitReader(in, service.MaxRequest+1))
+		if err != nil || len(b) > service.MaxRequest || json.Unmarshal(b, &q) != nil || q.ID == "" || len(q.ID) > 2048 {
+			return nil, errors.New("expected evidence_id")
+		}
+		return bundle.Export(*store, q.ID, f.Arg(2))
+	}
+	tools, err := service.ConfiguredWithContext(*pack, *online, *measurements)
+	if err != nil {
+		return nil, err
+	}
+	for _, t := range tools {
 		if f.NArg() == 1 && f.Arg(0) == t.Name {
 			b, err := io.ReadAll(io.LimitReader(in, service.MaxRequest+1))
 			if err != nil {

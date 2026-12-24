@@ -1,0 +1,37 @@
+{
+  "date": "2024-04-01",
+  "access_date": "2026-12-24",
+  "municipality_ine": "08019",
+  "trips": {
+    "url": "https://movilidad-opendata.mitma.es/estudios_basicos/por-distritos/viajes/ficheros-diarios/2024-04/20240401_Viajes_distritos.csv.gz",
+    "modified": "2024-06-27T12:20:34.000Z",
+    "etag": "dc69d35a87627caf011c523f2089c63d-23",
+    "object_bytes": 188391631,
+    "bytes": 4194304,
+    "sha256": "fb069e558e3ebee0013bb7bafd1479f6f4358ccefa93062dcd9cbc09f674aabf"
+  },
+  "crosswalk": {
+    "url": "https://movilidad-opendata.mitma.es/zonificacion/relacion_ine_zonificacionMitma.csv",
+    "modified": "2023-04-19T09:57:13.000Z",
+    "etag": "67d419692dba5c73ec6d0c162cf73a87",
+    "object_bytes": 1919214,
+    "bytes": 1919214,
+    "sha256": "7c95e27e6ef4d314749423928173451eefd8fdc618996ca40e1f90a776ce46b9"
+  },
+  "names": {
+    "url": "https://movilidad-opendata.mitma.es/zonificacion/zonificacion_distritos/nombres_distritos.csv",
+    "modified": "2023-04-19T09:57:02.000Z",
+    "etag": "979149df0a61b870d6c01f7f0ac8c166",
+    "object_bytes": 124729,
+    "bytes": 124729,
+    "sha256": "42cbb4cb0fc7ade30be42157302562163cb301eee5a73037339533b22c122446"
+  },
+  "discarded": {
+    "url": "https://movilidad-opendata.mitma.es/estudios_basicos/calidad/ficheros-diarios/2024-04/20240401_distritos_descartados.csv",
+    "modified": "2024-06-17T14:59:02.000Z",
+    "etag": "e5175b9d0388fa3b33205873f676d835",
+    "object_bytes": 64,
+    "bytes": 64,
+    "sha256": "1dbe44d60e24bc9e627f5c413da323d04cb303e09bba48bf0e11ff215cbf9469"
+  }
+}

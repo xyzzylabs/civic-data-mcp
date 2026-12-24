@@ -1,0 +1,244 @@
+{
+  "version": "civic-pack/v1",
+  "city": "l-hospitalet-de-llobregat",
+  "name": "L'Hospitalet de Llobregat",
+  "municipality_code": "08101",
+  "timezone": "Europe/Madrid",
+  "sources": [
+    {
+      "key": "l-hospitalet-de-llobregat-schools-2024",
+      "dataset_id": "pack:l-hospitalet-de-llobregat:schools",
+      "publisher": "Departament d'Educació i Formació Professional",
+      "access_date": "2026-12-23",
+      "input": {
+        "file": "l-hospitalet-de-llobregat-schools-2024.json",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/kvmv-ahh4.json?$select=curs%2Ccodi_centre%2Cdenominaci_completa%2Cnom_naturalesa%2Ccodi_municipi%2Cnom_municipi%2Ccoordenades_geo_x%2Ccoordenades_geo_y&$where=curs%3D%272024%2F2025%27%20AND%20codi_municipi%3D%2708101%27&$order=codi_centre&$limit=10000",
+        "catalogue": "https://analisi.transparenciacatalunya.cat/d/kvmv-ahh4",
+        "sha256": "97c1e81099e5a2090766f8c371645a823d23f56676738741bc87631d7bb24b0d"
+      },
+      "profile": {
+        "title": "L'Hospitalet de Llobregat School directory",
+        "aliases": {
+          "en": [
+            "schools",
+            "school directory",
+            "education centres",
+            "education"
+          ],
+          "ca": [
+            "escoles",
+            "centres educatius",
+            "centres docents",
+            "educació"
+          ],
+          "es": [
+            "escuelas",
+            "colegios",
+            "centros educativos",
+            "educación"
+          ]
+        },
+        "columns": [
+          "curs",
+          "codi_centre",
+          "denominaci_completa",
+          "nom_naturalesa",
+          "codi_municipi",
+          "nom_municipi",
+          "coordenades_geo_x",
+          "coordenades_geo_y"
+        ],
+        "key_columns": [
+          "codi_centre"
+        ],
+        "latitude": "coordenades_geo_y",
+        "longitude": "coordenades_geo_x",
+        "label": "denominaci_completa",
+        "edition_year": "2024",
+        "required_values": {
+          "codi_municipi": "08101",
+          "curs": "2024/2025"
+        }
+      }
+    },
+    {
+      "key": "l-hospitalet-de-llobregat-schools-2026",
+      "dataset_id": "pack:l-hospitalet-de-llobregat:schools",
+      "publisher": "Departament d'Educació i Formació Professional",
+      "access_date": "2026-12-23",
+      "input": {
+        "file": "l-hospitalet-de-llobregat-schools-2026.json",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/kvmv-ahh4.json?$select=curs%2Ccodi_centre%2Cdenominaci_completa%2Cnom_naturalesa%2Ccodi_municipi%2Cnom_municipi%2Ccoordenades_geo_x%2Ccoordenades_geo_y&$where=curs%3D%272026%2F2027%27%20AND%20codi_municipi%3D%2708101%27&$order=codi_centre&$limit=10000",
+        "catalogue": "https://analisi.transparenciacatalunya.cat/d/kvmv-ahh4",
+        "sha256": "311e7586361a11ab198919405e66143960142b7a842ca2e4c422ea8f1adad645"
+      },
+      "profile": {
+        "title": "L'Hospitalet de Llobregat School directory",
+        "aliases": {
+          "en": [
+            "schools",
+            "school directory",
+            "education centres",
+            "education"
+          ],
+          "ca": [
+            "escoles",
+            "centres educatius",
+            "centres docents",
+            "educació"
+          ],
+          "es": [
+            "escuelas",
+            "colegios",
+            "centros educativos",
+            "educación"
+          ]
+        },
+        "columns": [
+          "curs",
+          "codi_centre",
+          "denominaci_completa",
+          "nom_naturalesa",
+          "codi_municipi",
+          "nom_municipi",
+          "coordenades_geo_x",
+          "coordenades_geo_y"
+        ],
+        "key_columns": [
+          "codi_centre"
+        ],
+        "latitude": "coordenades_geo_y",
+        "longitude": "coordenades_geo_x",
+        "label": "denominaci_completa",
+        "edition_year": "2026",
+        "required_values": {
+          "codi_municipi": "08101",
+          "curs": "2026/2027"
+        }
+      }
+    },
+    {
+      "key": "l-hospitalet-de-llobregat-air-2025-04",
+      "dataset_id": "pack:l-hospitalet-de-llobregat:air",
+      "publisher": "Departament de Territori, Habitatge i Transició Ecològica",
+      "access_date": "2026-12-23",
+      "input": {
+        "file": "l-hospitalet-de-llobregat-air-2025-04.csv",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/tasf-thgu.csv?%24select=codi_ine%2Cmunicipi%2Ccodi_eoi%2Cnom_estacio%2Cdata%2Cmagnitud%2Ccontaminant%2Cunitats%2Clatitud%2Clongitud%2Ch01%2Ch02%2Ch03%2Ch04%2Ch05%2Ch06%2Ch07%2Ch08%2Ch09%2Ch10%2Ch11%2Ch12%2Ch13%2Ch14%2Ch15%2Ch16%2Ch17%2Ch18%2Ch19%2Ch20%2Ch21%2Ch22%2Ch23%2Ch24&%24where=codi_ine%3D%2708101%27+AND+data+%3E%3D+%272025-04-01%27+AND+data+%3C+%272025-05-01%27&%24order=codi_eoi%2Cdata%2Cmagnitud&%24limit=5000",
+        "catalogue": "https://analisi.transparenciacatalunya.cat/d/tasf-thgu",
+        "sha256": "58cfef408455b177cfed75cd4a1219a95360e9b94ee735f62b3573615021f451"
+      },
+      "profile": {
+        "title": "L'Hospitalet de Llobregat XVPCA air quality",
+        "aliases": {
+          "en": [
+            "air",
+            "air quality",
+            "air pollution",
+            "XVPCA"
+          ],
+          "ca": [
+            "qualitat de l'aire",
+            "qualitat aire",
+            "contaminació",
+            "XVPCA"
+          ],
+          "es": [
+            "calidad del aire",
+            "contaminación",
+            "XVPCA"
+          ]
+        },
+        "columns": [
+          "codi_ine",
+          "municipi",
+          "codi_eoi",
+          "nom_estacio",
+          "data",
+          "magnitud",
+          "contaminant",
+          "unitats",
+          "latitud",
+          "longitud",
+          "h01",
+          "h02",
+          "h03",
+          "h04",
+          "h05",
+          "h06",
+          "h07",
+          "h08",
+          "h09",
+          "h10",
+          "h11",
+          "h12",
+          "h13",
+          "h14",
+          "h15",
+          "h16",
+          "h17",
+          "h18",
+          "h19",
+          "h20",
+          "h21",
+          "h22",
+          "h23",
+          "h24"
+        ],
+        "key_columns": [
+          "codi_eoi",
+          "data",
+          "magnitud"
+        ],
+        "date_column": "data",
+        "required_values": {
+          "codi_ine": "08101"
+        }
+      },
+      "month": "2025-04"
+    },
+    {
+      "key": "l-hospitalet-de-llobregat-power-2025-04",
+      "dataset_id": "pack:l-hospitalet-de-llobregat:power",
+      "access_date": "2026-12-23",
+      "publisher": "NASA POWER",
+      "input": {
+        "file": "l-hospitalet-de-llobregat-power-2025-04.csv",
+        "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=41.35970&longitude=2.09973&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+        "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+        "sha256": "dd835fa76ff6cc383b255e3e2e57f4b01ce4f88ca44ea1bcd82a26fe52ae736b"
+      },
+      "month": "2025-04",
+      "profile": {
+        "power_point": {
+          "lat": 41.3597,
+          "lon": 2.09973
+        },
+        "title": "L'Hospitalet de Llobregat NASA POWER MERRA-2 hourly reanalysis",
+        "aliases": {
+          "en": [
+            "NASA POWER",
+            "POWER",
+            "MERRA-2",
+            "NASA weather",
+            "weather reanalysis"
+          ],
+          "ca": [
+            "NASA POWER",
+            "POWER",
+            "MERRA-2",
+            "temps NASA",
+            "reanàlisi meteorològica"
+          ],
+          "es": [
+            "NASA POWER",
+            "POWER",
+            "MERRA-2",
+            "tiempo NASA",
+            "reanálisis meteorológico"
+          ]
+        }
+      }
+    }
+  ]
+}

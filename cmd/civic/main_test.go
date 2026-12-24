@@ -84,3 +84,17 @@ func TestArguments(t *testing.T) {
 		}
 	}
 }
+
+func TestWeatherSourceDescription(t *testing.T) {
+	got, err := run([]string{"xema-source", "2026-03"}, strings.NewReader(""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := got.(snapshot.Pin)
+	if p.SHA256 != "" || p.File != "xema-2026-03.json" || !strings.Contains(p.URL, "2026-02-28T23") || !strings.Contains(p.URL, "2026-03-31T22") {
+		t.Fatal(p)
+	}
+	if _, err := run([]string{"xema-source", "March"}, strings.NewReader("")); err == nil {
+		t.Fatal("expected invalid month")
+	}
+}

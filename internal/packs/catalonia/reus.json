@@ -1,0 +1,244 @@
+{
+  "version": "civic-pack/v1",
+  "city": "reus",
+  "name": "Reus",
+  "municipality_code": "43123",
+  "timezone": "Europe/Madrid",
+  "sources": [
+    {
+      "key": "reus-schools-2024",
+      "dataset_id": "pack:reus:schools",
+      "publisher": "Departament d'Educació i Formació Professional",
+      "access_date": "2026-12-23",
+      "input": {
+        "file": "reus-schools-2024.json",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/kvmv-ahh4.json?$select=curs%2Ccodi_centre%2Cdenominaci_completa%2Cnom_naturalesa%2Ccodi_municipi%2Cnom_municipi%2Ccoordenades_geo_x%2Ccoordenades_geo_y&$where=curs%3D%272024%2F2025%27%20AND%20codi_municipi%3D%2743123%27&$order=codi_centre&$limit=10000",
+        "catalogue": "https://analisi.transparenciacatalunya.cat/d/kvmv-ahh4",
+        "sha256": "151fecc4ea474b6bb672f15ea73f446fb28211e4aebbe2ad19c5967ae1542659"
+      },
+      "profile": {
+        "title": "Reus School directory",
+        "aliases": {
+          "en": [
+            "schools",
+            "school directory",
+            "education centres",
+            "education"
+          ],
+          "ca": [
+            "escoles",
+            "centres educatius",
+            "centres docents",
+            "educació"
+          ],
+          "es": [
+            "escuelas",
+            "colegios",
+            "centros educativos",
+            "educación"
+          ]
+        },
+        "columns": [
+          "curs",
+          "codi_centre",
+          "denominaci_completa",
+          "nom_naturalesa",
+          "codi_municipi",
+          "nom_municipi",
+          "coordenades_geo_x",
+          "coordenades_geo_y"
+        ],
+        "key_columns": [
+          "codi_centre"
+        ],
+        "latitude": "coordenades_geo_y",
+        "longitude": "coordenades_geo_x",
+        "label": "denominaci_completa",
+        "edition_year": "2024",
+        "required_values": {
+          "codi_municipi": "43123",
+          "curs": "2024/2025"
+        }
+      }
+    },
+    {
+      "key": "reus-schools-2026",
+      "dataset_id": "pack:reus:schools",
+      "publisher": "Departament d'Educació i Formació Professional",
+      "access_date": "2026-12-23",
+      "input": {
+        "file": "reus-schools-2026.json",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/kvmv-ahh4.json?$select=curs%2Ccodi_centre%2Cdenominaci_completa%2Cnom_naturalesa%2Ccodi_municipi%2Cnom_municipi%2Ccoordenades_geo_x%2Ccoordenades_geo_y&$where=curs%3D%272026%2F2027%27%20AND%20codi_municipi%3D%2743123%27&$order=codi_centre&$limit=10000",
+        "catalogue": "https://analisi.transparenciacatalunya.cat/d/kvmv-ahh4",
+        "sha256": "5c2241c4418a62c065ef8457a57645f2362dad0cab77f6eb887ea0068226c944"
+      },
+      "profile": {
+        "title": "Reus School directory",
+        "aliases": {
+          "en": [
+            "schools",
+            "school directory",
+            "education centres",
+            "education"
+          ],
+          "ca": [
+            "escoles",
+            "centres educatius",
+            "centres docents",
+            "educació"
+          ],
+          "es": [
+            "escuelas",
+            "colegios",
+            "centros educativos",
+            "educación"
+          ]
+        },
+        "columns": [
+          "curs",
+          "codi_centre",
+          "denominaci_completa",
+          "nom_naturalesa",
+          "codi_municipi",
+          "nom_municipi",
+          "coordenades_geo_x",
+          "coordenades_geo_y"
+        ],
+        "key_columns": [
+          "codi_centre"
+        ],
+        "latitude": "coordenades_geo_y",
+        "longitude": "coordenades_geo_x",
+        "label": "denominaci_completa",
+        "edition_year": "2026",
+        "required_values": {
+          "codi_municipi": "43123",
+          "curs": "2026/2027"
+        }
+      }
+    },
+    {
+      "key": "reus-air-2025-04",
+      "dataset_id": "pack:reus:air",
+      "publisher": "Departament de Territori, Habitatge i Transició Ecològica",
+      "access_date": "2026-12-23",
+      "input": {
+        "file": "reus-air-2025-04.csv",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/tasf-thgu.csv?%24select=codi_ine%2Cmunicipi%2Ccodi_eoi%2Cnom_estacio%2Cdata%2Cmagnitud%2Ccontaminant%2Cunitats%2Clatitud%2Clongitud%2Ch01%2Ch02%2Ch03%2Ch04%2Ch05%2Ch06%2Ch07%2Ch08%2Ch09%2Ch10%2Ch11%2Ch12%2Ch13%2Ch14%2Ch15%2Ch16%2Ch17%2Ch18%2Ch19%2Ch20%2Ch21%2Ch22%2Ch23%2Ch24&%24where=codi_ine%3D%2743123%27+AND+data+%3E%3D+%272025-04-01%27+AND+data+%3C+%272025-05-01%27&%24order=codi_eoi%2Cdata%2Cmagnitud&%24limit=5000",
+        "catalogue": "https://analisi.transparenciacatalunya.cat/d/tasf-thgu",
+        "sha256": "85e2f1ce369b4a7d15cc6e5f41fe863349ac151e6f00d67a1b97be8590babfb9"
+      },
+      "profile": {
+        "title": "Reus XVPCA air quality",
+        "aliases": {
+          "en": [
+            "air",
+            "air quality",
+            "air pollution",
+            "XVPCA"
+          ],
+          "ca": [
+            "qualitat de l'aire",
+            "qualitat aire",
+            "contaminació",
+            "XVPCA"
+          ],
+          "es": [
+            "calidad del aire",
+            "contaminación",
+            "XVPCA"
+          ]
+        },
+        "columns": [
+          "codi_ine",
+          "municipi",
+          "codi_eoi",
+          "nom_estacio",
+          "data",
+          "magnitud",
+          "contaminant",
+          "unitats",
+          "latitud",
+          "longitud",
+          "h01",
+          "h02",
+          "h03",
+          "h04",
+          "h05",
+          "h06",
+          "h07",
+          "h08",
+          "h09",
+          "h10",
+          "h11",
+          "h12",
+          "h13",
+          "h14",
+          "h15",
+          "h16",
+          "h17",
+          "h18",
+          "h19",
+          "h20",
+          "h21",
+          "h22",
+          "h23",
+          "h24"
+        ],
+        "key_columns": [
+          "codi_eoi",
+          "data",
+          "magnitud"
+        ],
+        "date_column": "data",
+        "required_values": {
+          "codi_ine": "43123"
+        }
+      },
+      "month": "2025-04"
+    },
+    {
+      "key": "reus-power-2025-04",
+      "dataset_id": "pack:reus:power",
+      "access_date": "2026-12-23",
+      "publisher": "NASA POWER",
+      "input": {
+        "file": "reus-power-2025-04.csv",
+        "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=41.15511&longitude=1.10876&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+        "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+        "sha256": "a22d0d62df56aeb9a42f67b0a1d20e5d18a8f159d0783e6ffebee3915293bfd3"
+      },
+      "month": "2025-04",
+      "profile": {
+        "power_point": {
+          "lat": 41.15511,
+          "lon": 1.10876
+        },
+        "title": "Reus NASA POWER MERRA-2 hourly reanalysis",
+        "aliases": {
+          "en": [
+            "NASA POWER",
+            "POWER",
+            "MERRA-2",
+            "NASA weather",
+            "weather reanalysis"
+          ],
+          "ca": [
+            "NASA POWER",
+            "POWER",
+            "MERRA-2",
+            "temps NASA",
+            "reanàlisi meteorològica"
+          ],
+          "es": [
+            "NASA POWER",
+            "POWER",
+            "MERRA-2",
+            "tiempo NASA",
+            "reanálisis meteorológico"
+          ]
+        }
+      }
+    }
+  ]
+}

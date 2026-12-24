@@ -1,0 +1,255 @@
+{
+  "version": "civic-pack/v1",
+  "city": "olot",
+  "name": "Olot",
+  "municipality_code": "17114",
+  "timezone": "Europe/Madrid",
+  "sources": [
+    {
+      "key": "olot-schools-2024",
+      "dataset_id": "pack:olot:schools",
+      "publisher": "Departament d'Educació i Formació Professional",
+      "access_date": "2026-12-23",
+      "input": {
+        "file": "olot-schools-2024.json",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/kvmv-ahh4.json?$select=curs%2Ccodi_centre%2Cdenominaci_completa%2Cnom_naturalesa%2Ccodi_municipi%2Cnom_municipi%2Ccoordenades_geo_x%2Ccoordenades_geo_y&$where=curs%3D%272024%2F2025%27%20AND%20codi_municipi%3D%2717114%27&$order=codi_centre&$limit=10000",
+        "catalogue": "https://analisi.transparenciacatalunya.cat/d/kvmv-ahh4",
+        "sha256": "72c7d0bae95d2386b1b035a4a2ca57e62303ad1e2e6f35430e231f047595b617"
+      },
+      "profile": {
+        "title": "Olot School directory",
+        "aliases": {
+          "en": [
+            "schools",
+            "school directory",
+            "education centres",
+            "education"
+          ],
+          "ca": [
+            "escoles",
+            "centres educatius",
+            "centres docents",
+            "educació"
+          ],
+          "es": [
+            "escuelas",
+            "colegios",
+            "centros educativos",
+            "educación"
+          ]
+        },
+        "columns": [
+          "curs",
+          "codi_centre",
+          "denominaci_completa",
+          "nom_naturalesa",
+          "codi_municipi",
+          "nom_municipi",
+          "coordenades_geo_x",
+          "coordenades_geo_y"
+        ],
+        "key_columns": [
+          "codi_centre"
+        ],
+        "latitude": "coordenades_geo_y",
+        "longitude": "coordenades_geo_x",
+        "label": "denominaci_completa",
+        "edition_year": "2024",
+        "required_values": {
+          "codi_municipi": "17114",
+          "curs": "2024/2025"
+        }
+      }
+    },
+    {
+      "key": "olot-schools-2026",
+      "dataset_id": "pack:olot:schools",
+      "publisher": "Departament d'Educació i Formació Professional",
+      "access_date": "2026-12-23",
+      "input": {
+        "file": "olot-schools-2026.json",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/kvmv-ahh4.json?$select=curs%2Ccodi_centre%2Cdenominaci_completa%2Cnom_naturalesa%2Ccodi_municipi%2Cnom_municipi%2Ccoordenades_geo_x%2Ccoordenades_geo_y&$where=curs%3D%272026%2F2027%27%20AND%20codi_municipi%3D%2717114%27&$order=codi_centre&$limit=10000",
+        "catalogue": "https://analisi.transparenciacatalunya.cat/d/kvmv-ahh4",
+        "sha256": "dc5f64c95fbfc6b72f4ab70965525f6d5d9039e15e45d047dba976a3cf7be4a0"
+      },
+      "profile": {
+        "title": "Olot School directory",
+        "aliases": {
+          "en": [
+            "schools",
+            "school directory",
+            "education centres",
+            "education"
+          ],
+          "ca": [
+            "escoles",
+            "centres educatius",
+            "centres docents",
+            "educació"
+          ],
+          "es": [
+            "escuelas",
+            "colegios",
+            "centros educativos",
+            "educación"
+          ]
+        },
+        "columns": [
+          "curs",
+          "codi_centre",
+          "denominaci_completa",
+          "nom_naturalesa",
+          "codi_municipi",
+          "nom_municipi",
+          "coordenades_geo_x",
+          "coordenades_geo_y"
+        ],
+        "key_columns": [
+          "codi_centre"
+        ],
+        "latitude": "coordenades_geo_y",
+        "longitude": "coordenades_geo_x",
+        "label": "denominaci_completa",
+        "edition_year": "2026",
+        "required_values": {
+          "codi_municipi": "17114",
+          "curs": "2026/2027"
+        }
+      }
+    },
+    {
+      "key": "olot-xema-stations",
+      "dataset_id": "pack:olot:xema-stations",
+      "publisher": "Servei Meteorològic de Catalunya",
+      "access_date": "2026-12-23",
+      "input": {
+        "file": "olot-xema-stations.json",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/yqwd-vj5e.json?%24select=codi_estacio%2Cnom_estacio%2Clatitud%2Clongitud%2Ccodi_municipi%2Cnom_municipi%2Cnom_estat_ema&%24where=codi_municipi%3D%27171143%27&%24order=codi_estacio&%24limit=500",
+        "catalogue": "https://analisi.transparenciacatalunya.cat/d/yqwd-vj5e",
+        "sha256": "6c160f470680ad7a6063ae6918e87271365defcbfc0bd1fbb5a60bee531178a5"
+      },
+      "profile": {
+        "title": "Olot XEMA weather station directory",
+        "aliases": {
+          "en": [
+            "weather stations",
+            "XEMA stations",
+            "weather station directory"
+          ],
+          "ca": [
+            "estacions meteorològiques",
+            "estacions XEMA"
+          ],
+          "es": [
+            "estaciones meteorológicas",
+            "estaciones XEMA"
+          ]
+        },
+        "columns": [
+          "codi_estacio",
+          "nom_estacio",
+          "latitud",
+          "longitud",
+          "codi_municipi",
+          "nom_municipi",
+          "nom_estat_ema"
+        ],
+        "key_columns": [
+          "codi_estacio"
+        ],
+        "latitude": "latitud",
+        "longitude": "longitud",
+        "label": "nom_estacio",
+        "required_values": {
+          "codi_municipi": "171143"
+        }
+      }
+    },
+    {
+      "key": "olot-xema-2025-04",
+      "dataset_id": "pack:olot:xema",
+      "publisher": "Servei Meteorològic de Catalunya",
+      "access_date": "2026-12-23",
+      "input": {
+        "file": "olot-xema-2025-04.json",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/nzvn-apee.json?%24limit=10000&%24order=data_lectura%2Ccodi_estacio%2Ccodi_variable&%24select=codi_estacio%2Ccodi_variable%2Cdata_lectura%2Ccodi_base%2Ccodi_estat%2Cvalor_lectura&%24where=codi_estacio+in+%28%27YB%27%29+AND+codi_variable+in+%28%2732%27%2C%2735%27%29+AND+data_lectura+%3E%3D+%272025-03-31T22%3A00%3A00%27+AND+data_lectura+%3C+%272025-04-30T22%3A00%3A00%27",
+        "catalogue": "https://analisi.transparenciacatalunya.cat/d/nzvn-apee",
+        "sha256": "1e69b44220308ac07b428d8858766e7da2ca49cabf5f88d109dd308d6d7c9ad1"
+      },
+      "profile": {
+        "title": "Olot XEMA weather observations",
+        "aliases": {
+          "en": [
+            "weather",
+            "XEMA",
+            "temperature",
+            "rain",
+            "precipitation"
+          ],
+          "ca": [
+            "temps",
+            "XEMA",
+            "pluja",
+            "temperatura",
+            "precipitació"
+          ],
+          "es": [
+            "meteorología",
+            "tiempo",
+            "XEMA",
+            "temperatura",
+            "lluvia",
+            "precipitación"
+          ]
+        },
+        "xema_stations": [
+          "YB"
+        ]
+      },
+      "month": "2025-04"
+    },
+    {
+      "key": "olot-power-2025-04",
+      "dataset_id": "pack:olot:power",
+      "access_date": "2026-12-23",
+      "publisher": "NASA POWER",
+      "input": {
+        "file": "olot-power-2025-04.csv",
+        "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=42.18258&longitude=2.48974&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+        "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+        "sha256": "90fc372ca010cb35ba0429ffe1bb126b7725cade6ec8e26e56311a88b63bcec7"
+      },
+      "month": "2025-04",
+      "profile": {
+        "power_point": {
+          "lat": 42.18258,
+          "lon": 2.48974
+        },
+        "title": "Olot NASA POWER MERRA-2 hourly reanalysis",
+        "aliases": {
+          "en": [
+            "NASA POWER",
+            "POWER",
+            "MERRA-2",
+            "NASA weather",
+            "weather reanalysis"
+          ],
+          "ca": [
+            "NASA POWER",
+            "POWER",
+            "MERRA-2",
+            "temps NASA",
+            "reanàlisi meteorològica"
+          ],
+          "es": [
+            "NASA POWER",
+            "POWER",
+            "MERRA-2",
+            "tiempo NASA",
+            "reanálisis meteorológico"
+          ]
+        }
+      }
+    }
+  ]
+}

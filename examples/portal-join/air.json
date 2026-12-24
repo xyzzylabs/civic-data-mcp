@@ -1,0 +1,18 @@
+{
+  "portal": "generalitat",
+  "dataset_id": "tasf-thgu",
+  "columns": [
+    "codi_eoi",
+    "municipi",
+    "codi_ine",
+    "data",
+    "latitud",
+    "longitud",
+    "contaminant"
+  ],
+  "filters": {
+    "municipi": "Barcelona",
+    "data": "2026-12-02T00:00:00.000"
+  },
+  "limit": 20
+}

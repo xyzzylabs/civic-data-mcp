@@ -1,0 +1,46 @@
+{
+  "version": "civic-pack/v1",
+  "city": "barcelona",
+  "timezone": "Europe/Madrid",
+  "sources": [
+    {
+      "key": "xema-points",
+      "dataset_id": "pack:barcelona:xema-points",
+      "publisher": "Servei Meteorològic de Catalunya",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "xema-points.json",
+        "url": "https://analisi.transparenciacatalunya.cat/resource/yqwd-vj5e.json?$select=codi_estacio%2Cnom_estacio%2Clatitud%2Clongitud%2Cnom_municipi&$where=nom_municipi%3D%27Barcelona%27&$order=codi_estacio",
+        "catalogue": "https://analisi.transparenciacatalunya.cat/d/yqwd-vj5e",
+        "sha256": "40d518761f4704e6eff05f45c45aa6b7adcb53f7c8f0bc2f2ce8e04e5f0ee485"
+      },
+      "profile": {
+        "title": "Barcelona XEMA points",
+        "aliases": {
+          "ca": [
+            "punts XEMA"
+          ],
+          "en": [
+            "XEMA points"
+          ],
+          "es": [
+            "puntos XEMA"
+          ]
+        },
+        "columns": [
+          "codi_estacio",
+          "nom_estacio",
+          "latitud",
+          "longitud",
+          "nom_municipi"
+        ],
+        "latitude": "latitud",
+        "longitude": "longitud",
+        "label": "nom_estacio",
+        "key_columns": [
+          "codi_estacio"
+        ]
+      }
+    }
+  ]
+}

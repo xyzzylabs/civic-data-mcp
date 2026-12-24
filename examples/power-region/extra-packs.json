@@ -1,0 +1,782 @@
+[
+  {
+    "version": "civic-pack/v1",
+    "city": "ine-08175",
+    "name": "Puig-reig",
+    "municipality_code": "08175",
+    "timezone": "Europe/Madrid",
+    "sources": [
+      {
+        "key": "ine-08175-power-2025-04",
+        "dataset_id": "pack:ine-08175:power",
+        "access_date": "2026-12-23",
+        "publisher": "NASA POWER",
+        "input": {
+          "file": "ine-08175-power-2025-04.csv",
+          "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=41.97474&longitude=1.87884&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+          "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+          "sha256": "712fc57079ada44b57a8c3bac1af84aa5369eb3ad6fb3ed223d5c6afe4c0d301"
+        },
+        "month": "2025-04",
+        "profile": {
+          "power_point": {
+            "lat": 41.97474,
+            "lon": 1.87884
+          },
+          "title": "Puig-reig NASA POWER MERRA-2 hourly reanalysis",
+          "aliases": {
+            "en": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "NASA weather",
+              "weather reanalysis"
+            ],
+            "ca": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "temps NASA",
+              "reanàlisi meteorològica"
+            ],
+            "es": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "tiempo NASA",
+              "reanálisis meteorológico"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "version": "civic-pack/v1",
+    "city": "ine-17082",
+    "name": "Guils de Cerdanya",
+    "municipality_code": "17082",
+    "timezone": "Europe/Madrid",
+    "sources": [
+      {
+        "key": "ine-17082-power-2025-04",
+        "dataset_id": "pack:ine-17082:power",
+        "access_date": "2026-12-23",
+        "publisher": "NASA POWER",
+        "input": {
+          "file": "ine-17082-power-2025-04.csv",
+          "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=42.44854&longitude=1.87941&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+          "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+          "sha256": "ad723b348aecfc66b09d78fbf977470f188c455c87be2656ad5aeee7b8d2cf05"
+        },
+        "month": "2025-04",
+        "profile": {
+          "power_point": {
+            "lat": 42.44854,
+            "lon": 1.87941
+          },
+          "title": "Guils de Cerdanya NASA POWER MERRA-2 hourly reanalysis",
+          "aliases": {
+            "en": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "NASA weather",
+              "weather reanalysis"
+            ],
+            "ca": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "temps NASA",
+              "reanàlisi meteorològica"
+            ],
+            "es": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "tiempo NASA",
+              "reanálisis meteorológico"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "version": "civic-pack/v1",
+    "city": "ine-17107",
+    "name": "Molló",
+    "municipality_code": "17107",
+    "timezone": "Europe/Madrid",
+    "sources": [
+      {
+        "key": "ine-17107-power-2025-04",
+        "dataset_id": "pack:ine-17107:power",
+        "access_date": "2026-12-23",
+        "publisher": "NASA POWER",
+        "input": {
+          "file": "ine-17107-power-2025-04.csv",
+          "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=42.34677&longitude=2.40461&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+          "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+          "sha256": "8f56e8d40a95d11f8230546efeae1405d7afc7627302b5b2f706c4a49f372e7a"
+        },
+        "month": "2025-04",
+        "profile": {
+          "power_point": {
+            "lat": 42.34677,
+            "lon": 2.40461
+          },
+          "title": "Molló NASA POWER MERRA-2 hourly reanalysis",
+          "aliases": {
+            "en": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "NASA weather",
+              "weather reanalysis"
+            ],
+            "ca": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "temps NASA",
+              "reanàlisi meteorològica"
+            ],
+            "es": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "tiempo NASA",
+              "reanálisis meteorológico"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "version": "civic-pack/v1",
+    "city": "ine-17138",
+    "name": "Portbou",
+    "municipality_code": "17138",
+    "timezone": "Europe/Madrid",
+    "sources": [
+      {
+        "key": "ine-17138-power-2025-04",
+        "dataset_id": "pack:ine-17138:power",
+        "access_date": "2026-12-23",
+        "publisher": "NASA POWER",
+        "input": {
+          "file": "ine-17138-power-2025-04.csv",
+          "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=42.42586&longitude=3.15861&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+          "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+          "sha256": "b9b8c6081e70a2cf23725d59182dee343609f359d60b1e04a6ddba52b57e8670"
+        },
+        "month": "2025-04",
+        "profile": {
+          "power_point": {
+            "lat": 42.42586,
+            "lon": 3.15861
+          },
+          "title": "Portbou NASA POWER MERRA-2 hourly reanalysis",
+          "aliases": {
+            "en": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "NASA weather",
+              "weather reanalysis"
+            ],
+            "ca": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "temps NASA",
+              "reanàlisi meteorològica"
+            ],
+            "es": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "tiempo NASA",
+              "reanálisis meteorológico"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "version": "civic-pack/v1",
+    "city": "ine-17202",
+    "name": "Tossa de Mar",
+    "municipality_code": "17202",
+    "timezone": "Europe/Madrid",
+    "sources": [
+      {
+        "key": "ine-17202-power-2025-04",
+        "dataset_id": "pack:ine-17202:power",
+        "access_date": "2026-12-23",
+        "publisher": "NASA POWER",
+        "input": {
+          "file": "ine-17202-power-2025-04.csv",
+          "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=41.71801&longitude=2.93123&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+          "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+          "sha256": "d283723c21297608e5e3017c9f05ba3077368437e52e537e836374429c5788f2"
+        },
+        "month": "2025-04",
+        "profile": {
+          "power_point": {
+            "lat": 41.71801,
+            "lon": 2.93123
+          },
+          "title": "Tossa de Mar NASA POWER MERRA-2 hourly reanalysis",
+          "aliases": {
+            "en": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "NASA weather",
+              "weather reanalysis"
+            ],
+            "ca": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "temps NASA",
+              "reanàlisi meteorològica"
+            ],
+            "es": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "tiempo NASA",
+              "reanálisis meteorológico"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "version": "civic-pack/v1",
+    "city": "ine-25002",
+    "name": "Àger",
+    "municipality_code": "25002",
+    "timezone": "Europe/Madrid",
+    "sources": [
+      {
+        "key": "ine-25002-power-2025-04",
+        "dataset_id": "pack:ine-25002:power",
+        "access_date": "2026-12-23",
+        "publisher": "NASA POWER",
+        "input": {
+          "file": "ine-25002-power-2025-04.csv",
+          "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=41.99957&longitude=0.76368&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+          "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+          "sha256": "cbc57755d95b02540981858491212ae4e35450d4724bd05b378dff79f271785f"
+        },
+        "month": "2025-04",
+        "profile": {
+          "power_point": {
+            "lat": 41.99957,
+            "lon": 0.76368
+          },
+          "title": "Àger NASA POWER MERRA-2 hourly reanalysis",
+          "aliases": {
+            "en": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "NASA weather",
+              "weather reanalysis"
+            ],
+            "ca": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "temps NASA",
+              "reanàlisi meteorològica"
+            ],
+            "es": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "tiempo NASA",
+              "reanálisis meteorológico"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "version": "civic-pack/v1",
+    "city": "ine-25045",
+    "name": "Bausen",
+    "municipality_code": "25045",
+    "timezone": "Europe/Madrid",
+    "sources": [
+      {
+        "key": "ine-25045-power-2025-04",
+        "dataset_id": "pack:ine-25045:power",
+        "access_date": "2026-12-23",
+        "publisher": "NASA POWER",
+        "input": {
+          "file": "ine-25045-power-2025-04.csv",
+          "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=42.83467&longitude=0.71688&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+          "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+          "sha256": "b8239156ebc85527b4746f88114edc830f4c2d899027bd9a596c05d02d2f1051"
+        },
+        "month": "2025-04",
+        "profile": {
+          "power_point": {
+            "lat": 42.83467,
+            "lon": 0.71688
+          },
+          "title": "Bausen NASA POWER MERRA-2 hourly reanalysis",
+          "aliases": {
+            "en": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "NASA weather",
+              "weather reanalysis"
+            ],
+            "ca": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "temps NASA",
+              "reanàlisi meteorològica"
+            ],
+            "es": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "tiempo NASA",
+              "reanálisis meteorológico"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "version": "civic-pack/v1",
+    "city": "ine-25221",
+    "name": "Tírvia",
+    "municipality_code": "25221",
+    "timezone": "Europe/Madrid",
+    "sources": [
+      {
+        "key": "ine-25221-power-2025-04",
+        "dataset_id": "pack:ine-25221:power",
+        "access_date": "2026-12-23",
+        "publisher": "NASA POWER",
+        "input": {
+          "file": "ine-25221-power-2025-04.csv",
+          "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=42.51509&longitude=1.24297&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+          "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+          "sha256": "7826a9e76d7a2002a2801bb75b5c09149980d8574976647fda9941a8cfe29930"
+        },
+        "month": "2025-04",
+        "profile": {
+          "power_point": {
+            "lat": 42.51509,
+            "lon": 1.24297
+          },
+          "title": "Tírvia NASA POWER MERRA-2 hourly reanalysis",
+          "aliases": {
+            "en": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "NASA weather",
+              "weather reanalysis"
+            ],
+            "ca": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "temps NASA",
+              "reanàlisi meteorològica"
+            ],
+            "es": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "tiempo NASA",
+              "reanálisis meteorológico"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "version": "civic-pack/v1",
+    "city": "ine-25222",
+    "name": "Tiurana",
+    "municipality_code": "25222",
+    "timezone": "Europe/Madrid",
+    "sources": [
+      {
+        "key": "ine-25222-power-2025-04",
+        "dataset_id": "pack:ine-25222:power",
+        "access_date": "2026-12-23",
+        "publisher": "NASA POWER",
+        "input": {
+          "file": "ine-25222-power-2025-04.csv",
+          "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=41.97583&longitude=1.25558&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+          "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+          "sha256": "3cd9a22074df846e0d9d94de114ee87eb18f0d84d7d72fa9a82d7d3013a0e1c1"
+        },
+        "month": "2025-04",
+        "profile": {
+          "power_point": {
+            "lat": 41.97583,
+            "lon": 1.25558
+          },
+          "title": "Tiurana NASA POWER MERRA-2 hourly reanalysis",
+          "aliases": {
+            "en": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "NASA weather",
+              "weather reanalysis"
+            ],
+            "ca": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "temps NASA",
+              "reanàlisi meteorològica"
+            ],
+            "es": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "tiempo NASA",
+              "reanálisis meteorológico"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "version": "civic-pack/v1",
+    "city": "ine-25245",
+    "name": "Vilaller",
+    "municipality_code": "25245",
+    "timezone": "Europe/Madrid",
+    "sources": [
+      {
+        "key": "ine-25245-power-2025-04",
+        "dataset_id": "pack:ine-25245:power",
+        "access_date": "2026-12-23",
+        "publisher": "NASA POWER",
+        "input": {
+          "file": "ine-25245-power-2025-04.csv",
+          "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=42.47670&longitude=0.71579&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+          "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+          "sha256": "a453043e103d777107c328c3833c9b05313426b840509040f6b3b39b5a4214fa"
+        },
+        "month": "2025-04",
+        "profile": {
+          "power_point": {
+            "lat": 42.4767,
+            "lon": 0.71579
+          },
+          "title": "Vilaller NASA POWER MERRA-2 hourly reanalysis",
+          "aliases": {
+            "en": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "NASA weather",
+              "weather reanalysis"
+            ],
+            "ca": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "temps NASA",
+              "reanàlisi meteorològica"
+            ],
+            "es": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "tiempo NASA",
+              "reanálisis meteorológico"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "version": "civic-pack/v1",
+    "city": "ine-43004",
+    "name": "Alcanar",
+    "municipality_code": "43004",
+    "timezone": "Europe/Madrid",
+    "sources": [
+      {
+        "key": "ine-43004-power-2025-04",
+        "dataset_id": "pack:ine-43004:power",
+        "access_date": "2026-12-23",
+        "publisher": "NASA POWER",
+        "input": {
+          "file": "ine-43004-power-2025-04.csv",
+          "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=40.54324&longitude=0.48077&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+          "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+          "sha256": "9c514059510241337fcade8af5152b4209add46f2d458714f9e18bce4f84ecea"
+        },
+        "month": "2025-04",
+        "profile": {
+          "power_point": {
+            "lat": 40.54324,
+            "lon": 0.48077
+          },
+          "title": "Alcanar NASA POWER MERRA-2 hourly reanalysis",
+          "aliases": {
+            "en": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "NASA weather",
+              "weather reanalysis"
+            ],
+            "ca": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "temps NASA",
+              "reanàlisi meteorològica"
+            ],
+            "es": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "tiempo NASA",
+              "reanálisis meteorológico"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "version": "civic-pack/v1",
+    "city": "ine-43041",
+    "name": "Caseres",
+    "municipality_code": "43041",
+    "timezone": "Europe/Madrid",
+    "sources": [
+      {
+        "key": "ine-43041-power-2025-04",
+        "dataset_id": "pack:ine-43041:power",
+        "access_date": "2026-12-23",
+        "publisher": "NASA POWER",
+        "input": {
+          "file": "ine-43041-power-2025-04.csv",
+          "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=41.03854&longitude=0.25077&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+          "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+          "sha256": "019bc08d5b4775d6d09e0a7219b98ec88632cd8d1888af0921d7cd815547acce"
+        },
+        "month": "2025-04",
+        "profile": {
+          "power_point": {
+            "lat": 41.03854,
+            "lon": 0.25077
+          },
+          "title": "Caseres NASA POWER MERRA-2 hourly reanalysis",
+          "aliases": {
+            "en": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "NASA weather",
+              "weather reanalysis"
+            ],
+            "ca": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "temps NASA",
+              "reanàlisi meteorològica"
+            ],
+            "es": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "tiempo NASA",
+              "reanálisis meteorológico"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "version": "civic-pack/v1",
+    "city": "ine-43044",
+    "name": "la Sénia",
+    "municipality_code": "43044",
+    "timezone": "Europe/Madrid",
+    "sources": [
+      {
+        "key": "ine-43044-power-2025-04",
+        "dataset_id": "pack:ine-43044:power",
+        "access_date": "2026-12-23",
+        "publisher": "NASA POWER",
+        "input": {
+          "file": "ine-43044-power-2025-04.csv",
+          "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=40.63308&longitude=0.28609&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+          "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+          "sha256": "033fd2935894a2e7693aca2c2b03937e0d4e5f1147311ac08b86413fd9cf9755"
+        },
+        "month": "2025-04",
+        "profile": {
+          "power_point": {
+            "lat": 40.63308,
+            "lon": 0.28609
+          },
+          "title": "la Sénia NASA POWER MERRA-2 hourly reanalysis",
+          "aliases": {
+            "en": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "NASA weather",
+              "weather reanalysis"
+            ],
+            "ca": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "temps NASA",
+              "reanàlisi meteorològica"
+            ],
+            "es": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "tiempo NASA",
+              "reanálisis meteorológico"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "version": "civic-pack/v1",
+    "city": "ine-43061",
+    "name": "Forès",
+    "municipality_code": "43061",
+    "timezone": "Europe/Madrid",
+    "sources": [
+      {
+        "key": "ine-43061-power-2025-04",
+        "dataset_id": "pack:ine-43061:power",
+        "access_date": "2026-12-23",
+        "publisher": "NASA POWER",
+        "input": {
+          "file": "ine-43061-power-2025-04.csv",
+          "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=41.49446&longitude=1.23811&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+          "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+          "sha256": "9bf2b2e67eb2f9eafd20bce656a035202e468a143a3ccd21c1c50eb0b283b96b"
+        },
+        "month": "2025-04",
+        "profile": {
+          "power_point": {
+            "lat": 41.49446,
+            "lon": 1.23811
+          },
+          "title": "Forès NASA POWER MERRA-2 hourly reanalysis",
+          "aliases": {
+            "en": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "NASA weather",
+              "weather reanalysis"
+            ],
+            "ca": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "temps NASA",
+              "reanàlisi meteorològica"
+            ],
+            "es": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "tiempo NASA",
+              "reanálisis meteorológico"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "version": "civic-pack/v1",
+    "city": "ine-43121",
+    "name": "Rasquera",
+    "municipality_code": "43121",
+    "timezone": "Europe/Madrid",
+    "sources": [
+      {
+        "key": "ine-43121-power-2025-04",
+        "dataset_id": "pack:ine-43121:power",
+        "access_date": "2026-12-23",
+        "publisher": "NASA POWER",
+        "input": {
+          "file": "ine-43121-power-2025-04.csv",
+          "url": "https://power.larc.nasa.gov/api/temporal/hourly/point?community=RE&end=20250430&format=CSV&latitude=41.00148&longitude=0.59749&parameters=T2M%2CPRECTOTCORR&start=20250331&time-standard=UTC",
+          "catalogue": "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
+          "sha256": "9170082a2a7db0186602b2515a49c0d1049af81bd1950e2b0c21b7ba410ea5e0"
+        },
+        "month": "2025-04",
+        "profile": {
+          "power_point": {
+            "lat": 41.00148,
+            "lon": 0.59749
+          },
+          "title": "Rasquera NASA POWER MERRA-2 hourly reanalysis",
+          "aliases": {
+            "en": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "NASA weather",
+              "weather reanalysis"
+            ],
+            "ca": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "temps NASA",
+              "reanàlisi meteorològica"
+            ],
+            "es": [
+              "NASA POWER",
+              "POWER",
+              "MERRA-2",
+              "tiempo NASA",
+              "reanálisis meteorológico"
+            ]
+          }
+        }
+      }
+    ]
+  }
+]

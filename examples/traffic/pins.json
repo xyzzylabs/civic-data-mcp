@@ -1,0 +1,30 @@
+{
+  "access_date": "2026-12-18",
+  "inputs": [
+    {
+      "file": "transit_relacio_trams.csv",
+      "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/1090983a-1c40-4609-8620-14ad49aae3ab/resource/1d6c814c-70ef-4147-aa16-a49ddb952f72/download",
+      "sha256": "fb7ea1179f40fc7f173868a53a4fd519e447a328266767219726c7b7679bd045"
+    },
+    {
+      "file": "2024_04_Abril_ITINERARIS_ITINERARIS.csv",
+      "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/1dffc2aa-882e-4765-bb98-9f77e1b21d4a/resource/7da75b0b-4b46-4a92-a98b-94ae1e486b8f/download",
+      "sha256": "e66f0d370bf6bca62c43a21ef88fcc8f35e8a620f8fe7d01c1a66cd578c4a096"
+    },
+    {
+      "file": "2024_04_Abril_TRAMS_TRAMS.csv",
+      "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/8319c2b1-4c21-4962-9acd-6db4c5ff1148/resource/ebd1208f-1a33-4376-90a0-cf33b91aa257/download",
+      "sha256": "978e649ed013c97c264c0787b5d7915bc3d2d2120b58b650daef53529f8066f8"
+    },
+    {
+      "file": "traffic553.json",
+      "url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=1dffc2aa-882e-4765-bb98-9f77e1b21d4a",
+      "sha256": "3714d6a1f25af04a864107d19a1c7032bcd667a7b1b3af3f9e295b5c1dfe23f7"
+    },
+    {
+      "file": "traffic554.json",
+      "url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=8319c2b1-4c21-4962-9acd-6db4c5ff1148",
+      "sha256": "822f777dc343f0cedbd38db7771a0ac91257f55f79f3bcb7765642a0c1ec4a46"
+    }
+  ]
+}

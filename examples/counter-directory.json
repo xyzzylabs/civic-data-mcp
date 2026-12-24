@@ -1,0 +1,101 @@
+{
+  "version": "civic-pack/v1",
+  "city": "barcelona",
+  "timezone": "Europe/Madrid",
+  "sources": [
+    {
+      "key": "counters-2024",
+      "dataset_id": "pack:barcelona:counter-directory",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "counters-2024.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/2cdafd00-e37a-424e-a524-b551cd09052d/resource/f24b813b-f7ca-44fa-98e8-62efb35e72c5/download/2024_aforament_descripcio.csv",
+        "catalogue": "",
+        "sha256": "c4e086f988fa31582156a4f31dff5f60cd07be937eedfcd54e225da7c9e7e73b"
+      },
+      "publisher": "Ajuntament de Barcelona",
+      "profile": {
+        "title": "Barcelona counter directory",
+        "columns": [
+          "Id_aforament",
+          "Desc_aforament",
+          "Codi_tipus_aforament",
+          "Desc_tipus_aforament",
+          "Num_carrils",
+          "Codi_districte",
+          "Codi_Barri",
+          "Codi_tipus_equip_mesura",
+          "Desc_tipus_equip_mesura",
+          "Longitud",
+          "Latitud",
+          "X_ETRS89",
+          "Y_ETRS89"
+        ],
+        "key_columns": [
+          "Id_aforament"
+        ],
+        "label": "Desc_aforament",
+        "latitude": "Latitud",
+        "longitude": "Longitud",
+        "aliases": {
+          "es": [
+            "directorio de aforos"
+          ],
+          "en": [
+            "counter directory"
+          ],
+          "ca": [
+            "directori d'aforaments"
+          ]
+        }
+      }
+    },
+    {
+      "key": "counters-2025",
+      "dataset_id": "pack:barcelona:counter-directory",
+      "access_date": "2026-12-18",
+      "input": {
+        "file": "counters-2025.csv",
+        "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/2cdafd00-e37a-424e-a524-b551cd09052d/resource/36d41387-a4e5-48fa-801d-698257e3a106/download",
+        "catalogue": "https://datos.gob.es/es/catalogo/l01080193-equipamientos-de-medida-de-aforos-de-movilidadde-la-ciudad-de-barcelona",
+        "sha256": "3a8e42aec696d31e022d2783af62704ed782372fb455cdfbe6c2ac3d058932cb"
+      },
+      "publisher": "Ajuntament de Barcelona",
+      "profile": {
+        "title": "Barcelona counter directory",
+        "columns": [
+          "Id_aforament",
+          "Desc_aforament",
+          "Codi_tipus_aforament",
+          "Desc_tipus_aforament",
+          "Num_carrils",
+          "Codi_districte",
+          "Codi_Barri",
+          "Codi_tipus_equip_mesura",
+          "Desc_tipus_equip_mesura",
+          "Longitud",
+          "Latitud",
+          "X_ETRS89",
+          "Y_ETRS89"
+        ],
+        "key_columns": [
+          "Id_aforament"
+        ],
+        "label": "Desc_aforament",
+        "latitude": "Latitud",
+        "longitude": "Longitud",
+        "aliases": {
+          "es": [
+            "directorio de aforos"
+          ],
+          "en": [
+            "counter directory"
+          ],
+          "ca": [
+            "directori d'aforaments"
+          ]
+        }
+      }
+    }
+  ]
+}

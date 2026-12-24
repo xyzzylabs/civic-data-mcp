@@ -1,4 +1,4 @@
-// Command civic-data-mcp offers only read-only stdio queries.
+// Command civic-data-mcp offers offline stdio queries and optional source acquisition.
 package main
 
 import (
@@ -16,26 +16,34 @@ import (
 
 func main() {
 	root := flag.String("store", "", "private local store")
+	measurements := flag.String("context-store", "", "optional read-only measurement store for join_gtfs_context")
+	pack := flag.String("pack", "", "operator source pack")
+	online := flag.Bool("online", false, "allow public catalogue search and local installation")
 	flag.Parse()
+	tools, err := service.ConfiguredWithContext(*pack, *online, *measurements)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
 	if *root == "" || flag.NArg() != 0 {
-		fmt.Fprintln(os.Stderr, "usage: civic-data-mcp -store DIR")
+		fmt.Fprintln(os.Stderr, "usage: civic-data-mcp -store DIR [-context-store DIR] [-pack FILE] [-online]")
 		os.Exit(2)
 	}
 	server := mcp.NewServer(&mcp.Implementation{Name: "civic-data-mcp", Version: service.Version}, nil)
 	// Bound concurrent snapshot reads. Reject excess work instead of queueing.
 	slots := make(chan struct{}, 2)
-	for _, t := range service.Tools {
+	for _, t := range tools {
 		server.AddTool(&mcp.Tool{
 			Name: t.Name, Description: t.Description, InputSchema: t.Input, OutputSchema: t.Output,
-			Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-		}, func(_ context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+			Annotations: &mcp.ToolAnnotations{ReadOnlyHint: t.Name != "prepare_dataset" && t.Name != "capture_portal" && t.Name != "prepare_gtfs" && t.Name != "capture_gtfs"},
+		}, func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			select {
 			case slots <- struct{}{}:
 				defer func() { <-slots }()
 			default:
 				return toolError(&snapshot.Error{Code: "budget_exceeded", Message: "server busy"}), nil
 			}
-			v, err := t.Run(*root, req.Params.Arguments)
+			v, err := t.RunContext(ctx, *root, req.Params.Arguments)
 			if err != nil {
 				return toolError(err), nil
 			}

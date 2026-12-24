@@ -12,6 +12,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
 const (
@@ -76,6 +78,13 @@ func scan(r io.Reader, m *Manifest, start, end time.Time) ([]Hour, error) {
 	}
 	n := int(end.Sub(start) / time.Hour)
 	hours := make([]Hour, n)
+	var energy []energyHour
+	if m.Transform == snapshot.EnergyTransform {
+		energy = make([]energyHour, n)
+		for i := range energy {
+			energy[i] = make(energyHour)
+		}
+	}
 	seen := make([]map[string]*seconds, n)
 	names := make(map[string]string)
 	localZ := make(map[string]bool)
@@ -142,13 +151,17 @@ func scan(r io.Reader, m *Manifest, start, end time.Time) ([]Hour, error) {
 			localZ[key] = true
 		}
 		v = strings.TrimSpace(v)
-		if v == "" || v == "NA" {
-			c.MissingValue++
-			continue
-		}
 		value, err := strconv.ParseFloat(v, 64)
-		if err != nil || math.IsNaN(value) || math.IsInf(value, 0) || strings.ContainsAny(v, "_xX") {
-			c.InvalidValue++
+		valid := err == nil && !math.IsNaN(value) && !math.IsInf(value, 0) && !strings.ContainsAny(v, "_xX")
+		if energy != nil {
+			energy[i].add(&hours[i], key, utc.Minute(), value, valid)
+		}
+		if !valid {
+			if v == "" || v == "NA" {
+				c.MissingValue++
+			} else {
+				c.InvalidValue++
+			}
 			continue
 		}
 		if seen[i] == nil {
@@ -163,6 +176,20 @@ func scan(r io.Reader, m *Manifest, start, end time.Time) ([]Hour, error) {
 			mask = new(seconds)
 			seen[i][key] = mask
 			hours[i].IDs = append(hours[i].IDs, key)
+		}
+		if m.Transform == snapshot.LevelTransform || energy != nil {
+			if hours[i].Levels == nil {
+				hours[i].Levels = make(map[string]snapshot.Levels)
+			}
+			x := hours[i].Levels[key]
+			if x.Rows == 0 {
+				x.Min = value
+				x.Max = value
+			}
+			x.Rows++
+			x.Min = min(x.Min, value)
+			x.Max = max(x.Max, value)
+			hours[i].Levels[key] = x
 		}
 		if mask.mark(elapsed % 3600) {
 			c.DuplicateRows++

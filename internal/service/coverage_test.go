@@ -66,7 +66,7 @@ func TestWindowAndIdentity(t *testing.T) {
 			t.Fatal("snapshot identity unstable")
 		}
 		r, err := GetEvidence(root, Lookup{v.EvidenceID})
-		if err != nil || !reflect.DeepEqual(r.Result, v) {
+		if err != nil || r.Result == nil || !reflect.DeepEqual(*r.Result, v) {
 			t.Fatalf("receipt mismatch %v", err)
 		}
 		v.EvidenceID = ""
@@ -159,7 +159,12 @@ func TestPublishedSchemas(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i, input := range []any{q, Lookup{v.EvidenceID}} {
+	road := prepareRoad(t, root)
+	for name, input := range map[string]any{"get_coverage": q, "get_evidence": Lookup{v.EvidenceID}, "describe_dataset": DatasetRequest{road}, "query_data": DataRequest{SnapshotID: road}} {
+		i := slices.IndexFunc(Tools, func(tool Tool) bool { return tool.Name == name })
+		if i < 0 {
+			t.Fatal(name)
+		}
 		raw, _ := json.Marshal(input)
 		value, err := Tools[i].Run(root, raw)
 		if err != nil {

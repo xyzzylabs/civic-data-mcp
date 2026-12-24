@@ -1,0 +1,11 @@
+{
+  "inventory_snapshot_id": "d0a2257b1a380a4dcd7d4ab831bc176c54e6b47f7a2b025a43d8b960ea101932",
+  "profile_snapshot_id": "dc40c02c9e115413ae4b2a98d70ba132983407eda92ed6d8b50d791059df8f5a",
+  "month": "2024-04",
+  "limit": 4,
+  "gauge_type": "bicycle",
+  "day_type": "dilluns",
+  "lat": 41.39,
+  "lon": 2.17,
+  "radius_m": 1000
+}

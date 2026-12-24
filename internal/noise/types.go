@@ -4,6 +4,7 @@ package noise
 import (
 	"fmt"
 	"net/url"
+	"os"
 	"regexp"
 	"strings"
 	"time"
@@ -22,7 +23,20 @@ type Manifest = snapshot.Manifest
 type Hour = snapshot.Hour
 type Error = snapshot.Error
 
-var Profile = snapshot.Adapter{Zone: Zone, Describe: describe, Read: parse}
+var Profile = snapshot.Adapter{Zone: Zone, Describe: describe, Read: func(f *os.File, m *Manifest, start, end time.Time) (any, error) { return parse(f, m, start, end) }}
+
+// Keep the original presence-only profile available for reproducible imports.
+var LevelProfile = snapshot.Adapter{Zone: Zone, Read: Profile.Read, Describe: func(p snapshot.Pin, start time.Time) (Manifest, error) {
+	m, err := describe(p, start)
+	if err != nil {
+		return m, err
+	}
+	m.Transform = snapshot.LevelTransform
+	m.IndexSchema = "Elapsed hours with sorted reporting IDs, row counts and per-ID minute value ranges"
+	m.Measurement = "Minute LAeq minima and maxima in source units (dB inferred). Scale and calibration unverified."
+	return m, nil
+}}
+
 var namePattern = regexp.MustCompile(`^[0-9]{4}_[0-9]{2}[A-Za-z]{3}_XarxaSoroll_EqMonitor_Dades_1Min\.zip$`)
 var resource = regexp.MustCompile(`^/data/dataset/` + dataset + `/resource/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/download$`)
 var catalogue = regexp.MustCompile(`^/[a-z]{2}/catalogo/[a-z0-9-]+$`)

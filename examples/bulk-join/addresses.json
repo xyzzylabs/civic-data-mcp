@@ -1,0 +1,14 @@
+{
+  "dataset_id": "25752522-3528-4c14-b68d-5f09a3e393bd",
+  "access_date": "2026-12-23",
+  "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/25752522-3528-4c14-b68d-5f09a3e393bd/resource/661fe190-67c8-423a-b8eb-8140f547fde2/download",
+  "sha256": "de4dd1b6b8c0307d33d1e2c871f235bfa54c75b03256d72d8728954a725136f5",
+  "format": "csv",
+  "columns": [
+    "codi_carrer",
+    "districte",
+    "barri",
+    "latitud_wgs84",
+    "longitud_wgs84"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "portal": "barcelona",
+  "dataset_id": "99ce00b1-36ab-4e06-b1bc-c60c5f7a811d",
+  "resource_id": "23076aaa-4f0e-4045-b4e5-61d5e651b5a6",
+  "columns": [
+    "codi",
+    "latitud",
+    "longitud",
+    "data_plantacio"
+  ],
+  "limit": 8,
+  "filters": {
+    "data_plantacio": "2026-12-02T00:00:00"
+  }
+}

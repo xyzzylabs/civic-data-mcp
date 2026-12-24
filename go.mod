@@ -3,8 +3,11 @@ module github.com/xyzzylabs/civic-data-mcp
 go 1.25.0
 
 require (
+	github.com/MobilityData/gtfs-realtime-bindings/golang/gtfs v1.0.0
 	github.com/google/jsonschema-go v0.4.3
 	github.com/modelcontextprotocol/go-sdk v1.6.1
+	github.com/peterstace/simplefeatures v0.60.0
+	google.golang.org/protobuf v1.36.12
 )
 
 require (
