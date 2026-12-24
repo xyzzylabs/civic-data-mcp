@@ -8,6 +8,11 @@ The final redirect URL, precise capture time and redistribution rights
 were not recorded in the supplied pins. Keep the original ZIP private.
 A new download could have different bytes.
 
+Use `-levels` at import for a separate [spatial](spatial.md) index with
+minute extrema. Use `-energy` for extrema and complete hourly LAeq at
+each monitor, as used in [period comparisons](comparison.md). Choose
+one profile per import. The default and earlier receipts remain usable.
+
 ## Operator inputs
 
 Set `CIVIC_ARCHIVE` to the absolute path of the original ZIP and
