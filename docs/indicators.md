@@ -1,8 +1,8 @@
 # Compare indicators across territories
 
-The `indicators` module reads [regional releases](catalonia.md), [saved portal catalogs](portal-catalog.md) and operator mappings in the selected store. The five tools work offline with the same arguments in the CLI and MCP. Without regional packs, you can still match catalog entries and compare mapped tables.
+The `indicators` module reads [regional releases](catalonia.md), [saved portal catalogs](portal-catalog.md) and operator mappings in the selected store. The six tools work offline with the same arguments in the CLI and MCP. Without regional packs, you can still match catalog entries and compare mapped tables.
 
-Use [semantic_catalog and audit_equivalence](semantics.md) to review source coverage, publisher evidence and actual matches. `list_indicators` includes descriptive records across pinned pack releases. A `descriptive_only` record can explain a field but cannot authorize a comparison. Pass `{"comparison_only":true}` for the numeric subset. The table below lists the metadata-based contracts. Installed air releases add pollutant-specific contracts.
+Use [semantic_catalog and audit_equivalence](semantics.md) to review source coverage, publisher evidence and actual matches. Use [`source_history`](source-history.md) to review saved editions and track changes on shared keys. `list_indicators` includes descriptive records across pinned pack releases. A `descriptive_only` record can explain a field but cannot authorize a comparison. Pass `{"comparison_only":true}` for the numeric subset. The table below lists the metadata-based contracts. Installed air releases add pollutant-specific contracts.
 
 ## Check the definition first
 

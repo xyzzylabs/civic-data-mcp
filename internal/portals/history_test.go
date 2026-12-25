@@ -270,6 +270,7 @@ func TestHistoryQueryGuards(t *testing.T) {
 	}
 	for i, change := range []func(*Result){
 		func(p *Result) { p.Request.Offset = 1 },
+		func(p *Result) { p.Request.Filters = map[string]string{"dia": "2025-01-01"} },
 		func(p *Result) { p.More = false },
 		func(p *Result) { p.Sources = nil },
 		func(p *Result) { p.Sources[1].URL = "https://example.org/data" },

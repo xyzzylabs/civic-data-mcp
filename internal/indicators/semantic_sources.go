@@ -167,6 +167,8 @@ func snapshotSources(ctx context.Context, root string) ([]SemanticSource, error)
 func directorySources(ctx context.Context, root string, q Scope) ([]SemanticSource, error) {
 	var out []SemanticSource
 	byID := map[[3]string]Reference{}
+	documents := map[[3]string]*SourceDocumentation{}
+	revisions := map[[3]string]sourcedir.Row{}
 	n := 0
 	for _, id := range q.Directories {
 		rows, receipt, err := sourcedir.Entries(ctx, root, id)
@@ -179,14 +181,26 @@ func directorySources(ctx context.Context, root string, q Scope) ([]SemanticSour
 		}
 		for _, r := range rows {
 			x := Reference{DirectoryID: id, Portal: r.Portal, Dataset: r.ID, Title: r.Title, URL: receipt.URL, Date: receipt.AccessDate, Publisher: r.Publisher, PublisherField: r.PublisherField}
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+			doc := describeDocument(id, receipt, r)
 			if q.Origin == "directory" {
-				out = append(out, SemanticSource{Reference: x, Availability: "metadata_only"})
+				out = append(out, SemanticSource{Reference: x, Availability: "metadata_only", Documentation: doc, Edition: edition(r, "")})
 				continue
+			}
+			key := [3]string{r.Portal, r.ID, receipt.AccessDate}
+			if prev, ok := documents[key]; ok {
+				if prev.Record != doc.Record {
+					documents[key] = &SourceDocumentation{Status: "conflict"}
+				}
+			} else {
+				documents[key] = doc
+				revisions[key] = sourcedir.Row{Revisions: r.Revisions, Records: r.Records, Resources: r.Resources}
 			}
 			if x.Publisher == "" {
 				continue
 			}
-			key := [3]string{r.Portal, r.ID, receipt.AccessDate}
 			if prev, ok := byID[key]; ok {
 				if publisherKey(prev.Publisher) != publisherKey(x.Publisher) {
 					byID[key] = Reference{PublisherField: "conflict"}
@@ -213,7 +227,12 @@ func directorySources(ctx context.Context, root string, q Scope) ([]SemanticSour
 		}
 		s := SemanticSource{Reference: Reference{Portal: r.Portal, Dataset: r.DatasetID, Title: r.Title, URL: r.URL, Date: r.AccessDate}, Availability: r.Status, CaptureID: r.CaptureID, SnapshotID: r.SnapshotID, TableID: r.TableID}
 		if u, err := url.Parse(r.URL); err == nil && u.Scheme == "https" && u.User == nil {
-			ref := byID[[3]string{strings.ToLower(u.Host), r.DatasetID, r.AccessDate}]
+			key := [3]string{strings.ToLower(u.Host), r.DatasetID, r.AccessDate}
+			ref := byID[key]
+			s.Documentation = documents[key]
+			if s.Documentation != nil && s.Documentation.Status != "conflict" {
+				s.Edition = edition(revisions[key], r.ResourceID)
+			}
 			s.Publisher, s.PublisherField, s.DirectoryID = ref.Publisher, ref.PublisherField, ref.DirectoryID
 		}
 		s.indexed = &r

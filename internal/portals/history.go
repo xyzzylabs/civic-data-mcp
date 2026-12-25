@@ -97,7 +97,8 @@ func recoverAirPoint(row map[string]any) bool {
 }
 func historyURL(base Result, h HistoryQuery) (string, error) {
 	bad := fail("invalid_request", "unsupported history page, field or resource")
-	if len(base.Sources) != 2 || base.Request.Offset != 0 || !base.More || h.Limit < 1 || h.Limit > 500 || h.Offset < 0 || h.Offset > 50000000 {
+	// Counts and alternative resources are only valid for an unfiltered prefix.
+	if len(base.Sources) != 2 || base.Request.Offset != 0 || len(base.Request.Filters) != 0 || !base.More || h.Limit < 1 || h.Limit > 500 || h.Offset < 0 || h.Offset > 50000000 {
 		return "", bad
 	}
 	q := base.Request

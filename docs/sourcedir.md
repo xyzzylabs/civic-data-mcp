@@ -50,3 +50,33 @@ jq -n --arg id "$id" --arg old "$previous" \
 - `added` and `not_observed` describe the supplied selections. Publisher pagination, sorting and scope can change. Neither status establishes a publication or deletion date.
 - `changed` includes metadata edits, such as a processing timestamp. `access_changes` counts the subset with changed recognized access details. Endpoint health, license and data compatibility require separate checks.
 - `changes` and `by_api` precede filtering. Select `portal`, `api` or a title or ID substring in `query`. Use `limit` up to 20 and pass `next_offset` as `offset` to page through `total` matching rows.
+
+## Use documentation as evidence
+
+Pass saved directory IDs to the [semantic catalog](semantics.md). The internal directory reader verifies the receipt and source bytes, then extracts documentation from a fixed selection of metadata fields. Existing directory IDs and the output of `discover_apis` are unchanged. The reader never executes HTML, opens attachments or follows references.
+
+The extraction separates descriptions for the dataset from descriptions for a specific column. It reads CKAN notes and translations, Socrata resource descriptions, OpenDataSoft default metadata, DCAT and OGC descriptions and OpenAPI GET operation descriptions. For columns, it recognizes Barcelona's numbered CKAN extras, OpenDataSoft field descriptions and Socrata description arrays paired with their exact field names. It excludes Socrata's automatically generated `:@computed_region_` columns. Duplicate names and mismatched arrays cannot support a column match. Field paths are relative to the selected record, with zero-based array positions.
+
+To check a phrase, locate `source-directories/<directory_id>/source.json`, select the record by dataset ID and follow the field path. The [text reader](../internal/sourcedir/documentation.go) extracts text tokens, ignores markup and embedded scripts, and folds whitespace. Phrase offsets are UTF-8 byte positions in that normalized field. Use the field digest to check that the text is identical before applying the offsets.
+
+Extraction keeps at most 256 fragments and 64 KiB of normalized text per record. The source field limit is 128 KiB. It skips whole oversized fragments, arrays of more than 16 translations, and column lists above 1,024 entries. The `limited` flag indicates omitted or ambiguous evidence. An absent hint leaves the method unresolved.
+
+A CKAN record may link directly to a dataset on `analisi.transparenciacatalunya.cat`. The reader recognizes selected HTTPS dataset pages and resource URLs in `url` and in each resource's `original_url` and `url`. It retains the first field path for each of up to 16 distinct dataset IDs and discards query strings. The link can point to a filtered selection. Verify coverage and methodology before comparing observations.
+
+## Interpret publisher revision fields
+
+The [directory reader](../internal/sourcedir/revisions.go) extracts publisher timestamps only from verified metadata. The receipt's `access_date` identifies the capture day. Publisher fields can describe earlier processing events and can lack a timezone. The reader preserves the printed timestamp and exact field path. Unrecognized or missing fields leave the corresponding time unknown.
+
+| Publisher field | What the reader records |
+| --- | --- |
+| CKAN `metadata_modified` | Package metadata timestamp |
+| CKAN `resources[N].last_modified` | Resource timestamp tied to a single resource ID |
+| Socrata `resource.data_updated_at` | Publisher's data update timestamp |
+| Socrata `resource.metadata_updated_at` | Metadata update timestamp |
+| Socrata `resource.updatedAt` | Update of unspecified scope |
+| OpenDataSoft `metas.default.metadata_processed` | Metadata processing timestamp |
+| OpenDataSoft `metas.default.data_processed`, `metas.default.modified` | Processing or modification timestamps with unknown effect on values |
+
+CKAN resource indices are zero-based and relative to the selected dataset. Compare resource IDs across editions because order can change. IDs must be unique within the entry. The reader omits resource timestamps for arrays exceeding 1,024 entries. It never uses the newest sibling's timestamp to date another resource.
+
+OpenDataSoft `metas.default.records_count` supplies the publisher's dataset row count when it is a nonnegative JSON integer. Missing counts remain unknown. The catalog's `total_count` counts datasets and has a different scope. Neither a changed processing time nor an unchanged record count determines whether values changed. Check [matched observations](sample-comparison.md) separately.

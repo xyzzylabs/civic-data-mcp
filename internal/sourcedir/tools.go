@@ -296,6 +296,12 @@ func Entries(ctx context.Context, store, id string) ([]Row, Receipt, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, Receipt{}, err
 	}
-	d, r, err := openDirectory(store, id)
-	return d.rows, r, err
+	d, r, err := readDirectory(store, id, true)
+	if err != nil {
+		return nil, r, err
+	}
+	if err = ctx.Err(); err != nil {
+		return nil, r, err
+	}
+	return d.rows, r, nil
 }

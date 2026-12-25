@@ -23,6 +23,8 @@ type Scope struct {
 	TableID     string   `json:"table_id,omitempty" jsonschema:"Select a table and verify its visible CSV or Parquet columns when no projection is recorded."`
 }
 type SemanticQuery struct {
+	DocStatus string `json:"documentation_status,omitempty" jsonschema:"Filter source metadata by evidence status."`
+	DocAxis   string `json:"documentation_axis,omitempty" jsonschema:"Require this axis in dataset or column evidence."`
 	Scope
 	PageRequest
 	ID        string `json:"source_id,omitempty"`
@@ -48,7 +50,9 @@ type Reference struct {
 	Date           string `json:"access_date,omitempty"`
 }
 type SemanticSource struct {
-	indexed *portalcatalog.Entry
+	Edition       *Edition             `json:"edition,omitempty"`
+	Documentation *SourceDocumentation `json:"documentation,omitempty"`
+	indexed       *portalcatalog.Entry
 	Reference
 	City           string    `json:"city,omitempty"`
 	Month          string    `json:"month,omitempty"`
@@ -68,20 +72,21 @@ type SemanticSource struct {
 	defs           []entry
 }
 type Inventory struct {
-	MeasurementIDs     map[string]int `json:"measurement_ids,omitempty" jsonschema:"Field counts by measurement ID before filters. Includes repeated fields."`
-	UnitFamilies       map[string]int `json:"unit_families,omitempty" jsonschema:"Field counts by recognized canonical unit before filters."`
-	Sources            int            `json:"sources"`
-	ByStatus           map[string]int `json:"by_status"`
-	ByAvailability     map[string]int `json:"by_availability"`
-	ByRole             map[string]int `json:"by_role"`
-	ByBasis            map[string]int `json:"by_basis"`
-	ByPortal           map[string]int `json:"by_portal,omitempty"`
-	Measures           int            `json:"measures"`
-	MeasurementUnits   int            `json:"measurements_with_units"`
-	Columns            int            `json:"profile_columns"`
-	Contracts          int            `json:"comparison_definitions"`
-	PublisherKnown     int            `json:"with_publisher_label"`
-	PublisherConflicts int            `json:"publisher_conflicts"`
+	Documentation      *DocumentationInventory `json:"documentation,omitempty"`
+	MeasurementIDs     map[string]int          `json:"measurement_ids,omitempty" jsonschema:"Field counts by measurement ID before filters. Includes repeated fields."`
+	UnitFamilies       map[string]int          `json:"unit_families,omitempty" jsonschema:"Field counts by recognized canonical unit before filters."`
+	Sources            int                     `json:"sources"`
+	ByStatus           map[string]int          `json:"by_status"`
+	ByAvailability     map[string]int          `json:"by_availability"`
+	ByRole             map[string]int          `json:"by_role"`
+	ByBasis            map[string]int          `json:"by_basis"`
+	ByPortal           map[string]int          `json:"by_portal,omitempty"`
+	Measures           int                     `json:"measures"`
+	MeasurementUnits   int                     `json:"measurements_with_units"`
+	Columns            int                     `json:"profile_columns"`
+	Contracts          int                     `json:"comparison_definitions"`
+	PublisherKnown     int                     `json:"with_publisher_label"`
+	PublisherConflicts int                     `json:"publisher_conflicts"`
 }
 type SemanticPage struct {
 	Version   string           `json:"version"`
@@ -178,6 +183,12 @@ func (e library) collect(ctx context.Context, root string, q *Scope) ([]Semantic
 			return nil, zero, invalid("ambiguous source identity")
 		}
 		seen[s.ID] = true
+		if q.Origin == "directory" || q.Origin == "catalog" {
+			if inv.Documentation == nil {
+				inv.Documentation = &DocumentationInventory{}
+			}
+			inv.Documentation.count(s.Documentation)
+		}
 		if s.Measures == nil {
 			s.Measures = []Measure{}
 		}
@@ -236,6 +247,9 @@ func (e library) semantic(ctx context.Context, root string, q SemanticQuery) (Se
 	if err != nil {
 		return SemanticPage{}, err
 	}
+	if (q.DocAxis != "" || q.DocStatus != "") && q.Origin != "directory" && q.Origin != "catalog" {
+		return SemanticPage{}, invalid("documentation filters require directory or catalog")
+	}
 	out.Scope, out.Inventory = q.Scope, inv
 	query := catalog.Normalize(q.Query)
 	if query == "" && q.Query != "" {
@@ -245,6 +259,9 @@ func (e library) semantic(ctx context.Context, root string, q SemanticQuery) (Se
 		q.Limit = 10
 	}
 	for _, r := range rows {
+		if !r.Documentation.hasAxis(q.DocAxis) || q.DocStatus != "" && q.DocStatus != r.Documentation.status() {
+			continue
+		}
 		if q.ID != "" && q.ID != r.ID || q.Portal != "" && q.Portal != r.Portal || q.Dataset != "" && q.Dataset != r.Dataset || q.SourceKey != "" && q.SourceKey != r.SourceKey || q.Publisher != "" && !strings.EqualFold(q.Publisher, r.Publisher) || q.Status != "" && q.Status != r.Status {
 			continue
 		}

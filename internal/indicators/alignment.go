@@ -23,14 +23,15 @@ func compareUnits(a, b string) UnitMatch {
 }
 
 type MeasureMatch struct {
-	ID         string      `json:"id"`
-	LeftField  string      `json:"left_field,omitempty"`
-	RightField string      `json:"right_field,omitempty"`
-	LeftCount  int         `json:"left_fields"`
-	RightCount int         `json:"right_fields"`
-	Units      UnitMatch   `json:"units"`
-	Method     MethodMatch `json:"method"`
-	Level      string      `json:"territory_level"`
+	Documentation *DocComparison `json:"column_documentation,omitempty"`
+	ID            string         `json:"id"`
+	LeftField     string         `json:"left_field,omitempty"`
+	RightField    string         `json:"right_field,omitempty"`
+	LeftCount     int            `json:"left_fields"`
+	RightCount    int            `json:"right_fields"`
+	Units         UnitMatch      `json:"units"`
+	Method        MethodMatch    `json:"method"`
+	Level         string         `json:"territory_level"`
 }
 type AlignmentCounts struct {
 	Pairs       int            `json:"pairs_with_measurements"`
@@ -125,7 +126,7 @@ func alignment(id string, a, b marker) MeasureMatch {
 	if lok && rok {
 		return reviewedMatch(left, right)
 	}
-	return MeasureMatch{ID: id, LeftField: x.measure.Field, RightField: y.measure.Field, LeftCount: 1, RightCount: 1, Units: compareUnits(x.measure.Unit, y.measure.Unit), Method: compareMethodHints(x, y), Level: level}
+	return MeasureMatch{Documentation: columnDocs(a.doc, b.doc, x.measure.Field, y.measure.Field), ID: id, LeftField: x.measure.Field, RightField: y.measure.Field, LeftCount: 1, RightCount: 1, Units: compareUnits(x.measure.Unit, y.measure.Unit), Method: compareMethodHints(x, y), Level: level}
 }
 
 // Only count one alignment per shared ID. Repeated fields are ambiguous,

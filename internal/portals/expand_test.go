@@ -118,7 +118,7 @@ func TestExpandedGuards(t *testing.T) {
 		func(_ *Seed, q *Request) { q.Columns = nil },
 		func(_ *Seed, q *Request) { q.Columns = []string{"dia", "dia"} },
 		func(_ *Seed, q *Request) { q.Columns = []string{"other"} },
-		func(_ *Seed, q *Request) { q.Filters = map[string]string{"dia": "2025-04-01"} },
+		func(_ *Seed, q *Request) { q.Filters = map[string]string{"unused": "2025-04-01"} },
 		func(_ *Seed, q *Request) { q.Columns = nil; q.GroupBy = "dia" },
 		func(s *Seed, _ *Request) { s.Options = nil },
 		func(s *Seed, _ *Request) { s.MetadataSource.URL = "https://example.com" },

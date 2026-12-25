@@ -35562,11 +35562,780 @@
     }
   },
   {
-    "name": "semantic_catalog",
-    "description": "Inventory all sources and field meanings in a selected local collection. Summary before filters. Use list_indicators for reviewed comparisons.",
+    "name": "source_history",
+    "description": "Trace publisher directory records or replay ordered versions of a portal query or pinned CSV/Parquet table. Compare numeric fields on exact keys. Partial windows cannot prove deletions.",
     "inputSchema": {
       "type": "object",
       "properties": {
+        "directory_ids": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "description": "One to 24 saved releases of a single directory URL in access order.",
+          "minItems": 1,
+          "maxItems": 24
+        },
+        "dataset_id": {
+          "type": "string",
+          "description": "One exact dataset ID for directory history. Omit to compare all records.",
+          "maxLength": 160
+        },
+        "changes_only": {
+          "type": "boolean",
+          "description": "Show changed or intermittently observed directory records."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "versions": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "capture_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "sample_ids": {
+                "type": [
+                  "null",
+                  "array"
+                ],
+                "items": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "description": "One to eight contiguous projected portal pages.",
+                "minItems": 1,
+                "maxItems": 8
+              },
+              "table_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "capture_id"
+                ]
+              },
+              {
+                "required": [
+                  "table_id"
+                ]
+              },
+              {
+                "required": [
+                  "sample_ids"
+                ]
+              }
+            ]
+          },
+          "description": "Alternatively, one to 16 ordered versions of one data query or pinned table.",
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "values": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "field": {
+              "type": "string"
+            },
+            "keys": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "One to five exact fields for the observation key, with unchanged units and meaning across versions.",
+              "minItems": 1,
+              "maxItems": 5
+            },
+            "decimal": {
+              "type": "string",
+              "description": "dot or comma for text fractions. Unspecified accepts text integers only.",
+              "enum": [
+                "dot",
+                "comma"
+              ]
+            },
+            "flags": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 4
+            },
+            "detail_limit": {
+              "type": "integer",
+              "description": "Up to 100 changes across the report. Zero gives counts and digests only. Request details only for public aggregates.",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "description": "Track one numeric field by exact keys across data versions, in the published scale.",
+          "required": [
+            "field",
+            "keys"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "directory_ids"
+          ]
+        },
+        {
+          "required": [
+            "versions"
+          ]
+        }
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "request": {
+          "type": "object",
+          "properties": {
+            "directory_ids": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "One to 24 saved releases of a single directory URL in access order."
+            },
+            "dataset_id": {
+              "type": "string",
+              "description": "One exact dataset ID for directory history. Omit to compare all records."
+            },
+            "changes_only": {
+              "type": "boolean",
+              "description": "Show changed or intermittently observed directory records."
+            },
+            "limit": {
+              "type": "integer"
+            },
+            "offset": {
+              "type": "integer"
+            },
+            "versions": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "capture_id": {
+                    "type": "string"
+                  },
+                  "sample_ids": {
+                    "type": [
+                      "null",
+                      "array"
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "One to eight contiguous projected portal pages."
+                  },
+                  "table_id": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "description": "Alternatively, one to 16 ordered versions of one data query or pinned table."
+            },
+            "values": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "keys": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "One to five exact fields for the observation key, with unchanged units and meaning across versions."
+                },
+                "decimal": {
+                  "type": "string",
+                  "description": "dot or comma for text fractions. Unspecified accepts text integers only."
+                },
+                "flags": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "detail_limit": {
+                  "type": "integer",
+                  "description": "Up to 100 changes across the report. Zero gives counts and digests only. Request details only for public aggregates."
+                }
+              },
+              "description": "Track one numeric field by exact keys across data versions, in the published scale.",
+              "required": [
+                "field",
+                "keys"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "mode": {
+          "type": "string"
+        },
+        "directories": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "access_date": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer"
+              },
+              "api": {
+                "type": "string"
+              },
+              "entries": {
+                "type": "integer"
+              },
+              "publisher_total": {
+                "type": [
+                  "null",
+                  "integer"
+                ]
+              }
+            },
+            "required": [
+              "version",
+              "url",
+              "access_date",
+              "sha256",
+              "bytes",
+              "api",
+              "entries"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "rows": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "dataset_id": {
+                "type": "string"
+              },
+              "portal": {
+                "type": "string"
+              },
+              "resource_id": {
+                "type": "string"
+              },
+              "versions": {
+                "type": [
+                  "null",
+                  "array"
+                ],
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "access_date": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "order_basis": {
+                      "type": "string"
+                    },
+                    "record_sha256": {
+                      "type": "string"
+                    },
+                    "edition": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "properties": {
+                        "data": {
+                          "type": [
+                            "null",
+                            "object"
+                          ],
+                          "properties": {
+                            "field": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            },
+                            "kind": {
+                              "type": "string"
+                            },
+                            "resource_id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "field",
+                            "value",
+                            "kind"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "metadata": {
+                          "type": [
+                            "null",
+                            "object"
+                          ],
+                          "properties": {
+                            "field": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            },
+                            "kind": {
+                              "type": "string"
+                            },
+                            "resource_id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "field",
+                            "value",
+                            "kind"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "other": {
+                          "type": [
+                            "null",
+                            "array"
+                          ],
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string"
+                              },
+                              "resource_id": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "field",
+                              "value",
+                              "kind"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "published_records": {
+                          "type": [
+                            "null",
+                            "integer"
+                          ]
+                        },
+                        "resource_id": {
+                          "type": "string"
+                        },
+                        "data_clock_status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "data_clock_status"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "published_count_change": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ]
+                    },
+                    "sources": {
+                      "type": [
+                        "null",
+                        "array"
+                      ],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "url": {
+                            "type": "string"
+                          },
+                          "access_date": {
+                            "type": "string"
+                          },
+                          "sha256": {
+                            "type": "string"
+                          },
+                          "bytes": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "url",
+                          "access_date",
+                          "sha256",
+                          "bytes"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "metadata": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        },
+                        "access_date": {
+                          "type": "string"
+                        },
+                        "sha256": {
+                          "type": "string"
+                        },
+                        "bytes": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "url",
+                        "access_date",
+                        "sha256",
+                        "bytes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "window": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "properties": {
+                        "rows": {
+                          "type": "integer"
+                        },
+                        "offset": {
+                          "type": "integer"
+                        },
+                        "more": {
+                          "type": "boolean"
+                        },
+                        "query_sha256": {
+                          "type": "string"
+                        },
+                        "rows_sha256": {
+                          "type": "string"
+                        },
+                        "same_query": {
+                          "type": [
+                            "null",
+                            "boolean"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "rows",
+                        "offset",
+                        "more",
+                        "query_sha256",
+                        "rows_sha256"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "coverage": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "properties": {
+                        "distinct_keys": {
+                          "type": "integer"
+                        },
+                        "duplicate_keys": {
+                          "type": "integer"
+                        },
+                        "unkeyed_rows": {
+                          "type": "integer"
+                        },
+                        "flagged_rows": {
+                          "type": "integer"
+                        },
+                        "missing_rows": {
+                          "type": "integer"
+                        },
+                        "invalid_rows": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "distinct_keys",
+                        "duplicate_keys",
+                        "unkeyed_rows",
+                        "flagged_rows",
+                        "missing_rows",
+                        "invalid_rows"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "delta": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "properties": {
+                        "compared": {
+                          "type": "integer"
+                        },
+                        "unchanged": {
+                          "type": "integer"
+                        },
+                        "changed": {
+                          "type": "integer"
+                        },
+                        "increased": {
+                          "type": "integer"
+                        },
+                        "decreased": {
+                          "type": "integer"
+                        },
+                        "added": {
+                          "type": "integer",
+                          "description": "Unique keys seen only in the later window."
+                        },
+                        "removed": {
+                          "type": "integer",
+                          "description": "Unique keys seen only in the earlier window."
+                        },
+                        "became_usable": {
+                          "type": "integer"
+                        },
+                        "became_unusable": {
+                          "type": "integer"
+                        },
+                        "excluded": {
+                          "type": "integer",
+                          "description": "Keys duplicated on either side or unusable on both."
+                        },
+                        "partial": {
+                          "type": "boolean",
+                          "description": "A window has an offset, a further page or unkeyed rows. Even a complete query covers only its selection."
+                        },
+                        "total_changes": {
+                          "type": "integer",
+                          "description": "All numerical, key presence and usability changes, before the detail limit."
+                        },
+                        "changes_sha256": {
+                          "type": "string"
+                        },
+                        "changes": {
+                          "type": [
+                            "null",
+                            "array"
+                          ],
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key_sha256": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string"
+                              },
+                              "previous": {
+                                "type": "string"
+                              },
+                              "current": {
+                                "type": "string"
+                              },
+                              "delta": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "key_sha256",
+                              "kind"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "compared",
+                        "unchanged",
+                        "changed",
+                        "increased",
+                        "decreased",
+                        "added",
+                        "removed",
+                        "became_usable",
+                        "became_unusable",
+                        "excluded",
+                        "partial",
+                        "total_changes",
+                        "changes_sha256"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "access_date",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "dataset_id",
+              "versions"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "total": {
+          "type": "integer"
+        },
+        "next_offset": {
+          "type": [
+            "null",
+            "integer"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "result_sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "request",
+        "mode",
+        "summary",
+        "rows",
+        "total",
+        "note"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "semantic_catalog",
+    "description": "Inventory field meanings and cited publisher documentation hints. Summary before filters. Use list_indicators for reviewed comparisons.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentation_status": {
+          "type": "string",
+          "description": "Filter source metadata by evidence status.",
+          "enum": [
+            "unlinked",
+            "no_text",
+            "hints",
+            "no_hints",
+            "conflict"
+          ],
+          "maxLength": 160
+        },
+        "documentation_axis": {
+          "type": "string",
+          "description": "Require this axis in dataset or column evidence.",
+          "enum": [
+            "method",
+            "operation",
+            "grain",
+            "quality",
+            "scope",
+            "denominator"
+          ],
+          "maxLength": 160
+        },
         "origin": {
           "type": "string",
           "description": "pack (default), catalog, directory, snapshot, table, capture, transit or mapping. Each selects one local collection.",
@@ -35700,6 +36469,44 @@
         "inventory": {
           "type": "object",
           "properties": {
+            "documentation": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "by_status": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                },
+                "limited": {
+                  "type": "integer"
+                },
+                "with_upstream": {
+                  "type": "integer"
+                },
+                "dataset_hints": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                },
+                "column_hints": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "required": [
+                "by_status",
+                "limited",
+                "with_upstream"
+              ],
+              "additionalProperties": false
+            },
             "measurement_ids": {
               "type": "object",
               "description": "Field counts by measurement ID before filters. Includes repeated fields.",
@@ -35792,6 +36599,259 @@
           "items": {
             "type": "object",
             "properties": {
+              "edition": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "properties": {
+                  "data": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "properties": {
+                      "field": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string"
+                      },
+                      "resource_id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "field",
+                      "value",
+                      "kind"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "metadata": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "properties": {
+                      "field": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string"
+                      },
+                      "resource_id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "field",
+                      "value",
+                      "kind"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "other": {
+                    "type": [
+                      "null",
+                      "array"
+                    ],
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string"
+                        },
+                        "resource_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "field",
+                        "value",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "published_records": {
+                    "type": [
+                      "null",
+                      "integer"
+                    ]
+                  },
+                  "resource_id": {
+                    "type": "string"
+                  },
+                  "data_clock_status": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "data_clock_status"
+                ],
+                "additionalProperties": false
+              },
+              "documentation": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "properties": {
+                  "directory_id": {
+                    "type": "string"
+                  },
+                  "document_url": {
+                    "type": "string"
+                  },
+                  "document_sha256": {
+                    "type": "string"
+                  },
+                  "record_sha256": {
+                    "type": "string"
+                  },
+                  "access_date": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "text_fields": {
+                    "type": "integer"
+                  },
+                  "limited": {
+                    "type": "boolean"
+                  },
+                  "hints": {
+                    "type": [
+                      "null",
+                      "array"
+                    ],
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "axis": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "field": {
+                          "type": "string"
+                        },
+                        "text_sha256": {
+                          "type": "string"
+                        },
+                        "start_byte": {
+                          "type": "integer"
+                        },
+                        "end_byte": {
+                          "type": "integer"
+                        },
+                        "ambiguous": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "axis",
+                        "value",
+                        "field",
+                        "text_sha256",
+                        "start_byte",
+                        "end_byte"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "column_hints": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": [
+                        "null",
+                        "array"
+                      ],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "axis": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "field": {
+                            "type": "string"
+                          },
+                          "text_sha256": {
+                            "type": "string"
+                          },
+                          "start_byte": {
+                            "type": "integer"
+                          },
+                          "end_byte": {
+                            "type": "integer"
+                          },
+                          "ambiguous": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "axis",
+                          "value",
+                          "field",
+                          "text_sha256",
+                          "start_byte",
+                          "end_byte"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "upstream_links": {
+                    "type": [
+                      "null",
+                      "array"
+                    ],
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "string"
+                        },
+                        "host": {
+                          "type": "string"
+                        },
+                        "dataset_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "field",
+                        "host",
+                        "dataset_id"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "status",
+                  "text_fields"
+                ],
+                "additionalProperties": false
+              },
               "source_id": {
                 "type": "string"
               },
@@ -35955,10 +37015,185 @@
   },
   {
     "name": "audit_equivalence",
-    "description": "Compare publisher labels, measurements, units, methods, territories and verified observations. Use match_measurements for discovery across unrelated titles. No automatic merging.",
+    "description": "Compare labels, measurements, units, methods and territories. Use linked_only to check publication lag, freshness_status to filter or values to compare samples. No automatic merging.",
     "inputSchema": {
       "type": "object",
       "properties": {
+        "freshness_status": {
+          "type": "string",
+          "description": "Filter direct references on publisher data timestamps. Implies linked_only. Potential lag never establishes stale values.",
+          "enum": [
+            "potentially_stale",
+            "downstream_newer",
+            "same_timestamp",
+            "unknown"
+          ],
+          "maxLength": 160
+        },
+        "values": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "prior_upstream_sample_ids": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "description": "Earlier pages of the identical upstream query for a directly linked pair. Requires both current samples on one later day.",
+              "minItems": 1,
+              "maxItems": 8
+            },
+            "left": {
+              "type": "object",
+              "properties": {
+                "sample_ids": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "description": "One to eight contiguous civic-expand page IDs from the same query and day.",
+                  "minItems": 1,
+                  "maxItems": 8
+                },
+                "field": {
+                  "type": "string",
+                  "description": "Required when multiple fields share this measurement ID."
+                },
+                "decimal": {
+                  "type": "string",
+                  "description": "dot or comma for text fractions. Group separators are unsupported. JSON numbers always use dot.",
+                  "enum": [
+                    "dot",
+                    "comma"
+                  ]
+                },
+                "flags": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Up to four projected note or flag fields. Any nonblank value excludes the observation.",
+                  "maxItems": 4
+                }
+              },
+              "required": [
+                "sample_ids"
+              ],
+              "additionalProperties": false
+            },
+            "right": {
+              "type": "object",
+              "properties": {
+                "sample_ids": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "description": "One to eight contiguous civic-expand page IDs from the same query and day.",
+                  "minItems": 1,
+                  "maxItems": 8
+                },
+                "field": {
+                  "type": "string",
+                  "description": "Required when multiple fields share this measurement ID."
+                },
+                "decimal": {
+                  "type": "string",
+                  "description": "dot or comma for text fractions. Group separators are unsupported. JSON numbers always use dot.",
+                  "enum": [
+                    "dot",
+                    "comma"
+                  ]
+                },
+                "flags": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Up to four projected note or flag fields. Any nonblank value excludes the observation.",
+                  "maxItems": 4
+                }
+              },
+              "required": [
+                "sample_ids"
+              ],
+              "additionalProperties": false
+            },
+            "keys": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "left": {
+                    "type": "string"
+                  },
+                  "right": {
+                    "type": "string"
+                  },
+                  "municipality": {
+                    "type": "boolean",
+                    "description": "Resolve this pair using territory_table_ids. Reject unknown or colliding codes."
+                  }
+                },
+                "required": [
+                  "left",
+                  "right"
+                ],
+                "additionalProperties": false
+              },
+              "description": "One to five pairs of exact key fields in the same order. No date truncation or padding.",
+              "minItems": 1,
+              "maxItems": 5
+            }
+          },
+          "description": "Compare explicit offline sample pages for two selected catalog IDs and one shared measurement. Requires verify and exact key fields.",
+          "required": [
+            "left",
+            "right",
+            "keys"
+          ],
+          "additionalProperties": false
+        },
+        "documentation_status": {
+          "type": "string",
+          "description": "Filter candidate pairs by dataset-level documentation evidence before pagination.",
+          "enum": [
+            "unknown",
+            "shared_hints",
+            "conflicting_hints",
+            "ambiguous",
+            "incomplete",
+            "insufficient"
+          ],
+          "maxLength": 160
+        },
+        "linked_only": {
+          "type": "boolean",
+          "description": "Require a direct publisher reference between the two dataset IDs, including pairs with dissimilar titles."
+        },
         "unit_status": {
           "type": "string",
           "description": "Filter rows on a shared measurement after counting. Unit and method filters must apply to the same ID.",
@@ -36120,6 +37355,144 @@
         "request": {
           "type": "object",
           "properties": {
+            "freshness_status": {
+              "type": "string",
+              "description": "Filter direct references on publisher data timestamps. Implies linked_only. Potential lag never establishes stale values."
+            },
+            "values": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "prior_upstream_sample_ids": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Earlier pages of the identical upstream query for a directly linked pair. Requires both current samples on one later day."
+                },
+                "left": {
+                  "type": "object",
+                  "properties": {
+                    "sample_ids": {
+                      "type": [
+                        "null",
+                        "array"
+                      ],
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "One to eight contiguous civic-expand page IDs from the same query and day."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "Required when multiple fields share this measurement ID."
+                    },
+                    "decimal": {
+                      "type": "string",
+                      "description": "dot or comma for text fractions. Group separators are unsupported. JSON numbers always use dot."
+                    },
+                    "flags": {
+                      "type": [
+                        "null",
+                        "array"
+                      ],
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Up to four projected note or flag fields. Any nonblank value excludes the observation."
+                    }
+                  },
+                  "required": [
+                    "sample_ids"
+                  ],
+                  "additionalProperties": false
+                },
+                "right": {
+                  "type": "object",
+                  "properties": {
+                    "sample_ids": {
+                      "type": [
+                        "null",
+                        "array"
+                      ],
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "One to eight contiguous civic-expand page IDs from the same query and day."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "Required when multiple fields share this measurement ID."
+                    },
+                    "decimal": {
+                      "type": "string",
+                      "description": "dot or comma for text fractions. Group separators are unsupported. JSON numbers always use dot."
+                    },
+                    "flags": {
+                      "type": [
+                        "null",
+                        "array"
+                      ],
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Up to four projected note or flag fields. Any nonblank value excludes the observation."
+                    }
+                  },
+                  "required": [
+                    "sample_ids"
+                  ],
+                  "additionalProperties": false
+                },
+                "keys": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "left": {
+                        "type": "string"
+                      },
+                      "right": {
+                        "type": "string"
+                      },
+                      "municipality": {
+                        "type": "boolean",
+                        "description": "Resolve this pair using territory_table_ids. Reject unknown or colliding codes."
+                      }
+                    },
+                    "required": [
+                      "left",
+                      "right"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "One to five pairs of exact key fields in the same order. No date truncation or padding."
+                }
+              },
+              "description": "Compare explicit offline sample pages for two selected catalog IDs and one shared measurement. Requires verify and exact key fields.",
+              "required": [
+                "left",
+                "right",
+                "keys"
+              ],
+              "additionalProperties": false
+            },
+            "documentation_status": {
+              "type": "string",
+              "description": "Filter candidate pairs by dataset-level documentation evidence before pagination."
+            },
+            "linked_only": {
+              "type": "boolean",
+              "description": "Require a direct publisher reference between the two dataset IDs, including pairs with dissimilar titles."
+            },
             "unit_status": {
               "type": "string",
               "description": "Filter rows on a shared measurement after counting. Unit and method filters must apply to the same ID."
@@ -36208,6 +37581,44 @@
         "inventory": {
           "type": "object",
           "properties": {
+            "documentation": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "by_status": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                },
+                "limited": {
+                  "type": "integer"
+                },
+                "with_upstream": {
+                  "type": "integer"
+                },
+                "dataset_hints": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                },
+                "column_hints": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "required": [
+                "by_status",
+                "limited",
+                "with_upstream"
+              ],
+              "additionalProperties": false
+            },
             "measurement_ids": {
               "type": "object",
               "description": "Field counts by measurement ID before filters. Includes repeated fields.",
@@ -36301,6 +37712,21 @@
         "summary": {
           "type": "object",
           "properties": {
+            "freshness": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "documentation": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "source_links": {
+              "type": "integer"
+            },
             "alignment": {
               "type": "object",
               "properties": {
@@ -36394,6 +37820,585 @@
           "items": {
             "type": "object",
             "properties": {
+              "freshness": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  },
+                  "downstream": {
+                    "type": "string"
+                  },
+                  "downstream_revision": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "properties": {
+                      "field": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string"
+                      },
+                      "resource_id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "field",
+                      "value",
+                      "kind"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "upstream_revision": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "properties": {
+                      "field": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string"
+                      },
+                      "resource_id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "field",
+                      "value",
+                      "kind"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "minimum_lag_hours": {
+                    "type": [
+                      "null",
+                      "integer"
+                    ]
+                  },
+                  "maximum_lag_hours": {
+                    "type": [
+                      "null",
+                      "integer"
+                    ]
+                  },
+                  "value_evidence": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "additionalProperties": false
+              },
+              "values": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "properties": {
+                  "prior_upstream": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "properties": {
+                      "coverage": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string"
+                          },
+                          "page_receipts": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "fetched_at": {
+                                  "type": "string"
+                                },
+                                "resolved_url": {
+                                  "type": "string"
+                                },
+                                "extract": {
+                                  "type": [
+                                    "null",
+                                    "object"
+                                  ],
+                                  "properties": {
+                                    "sha256": {
+                                      "type": "string"
+                                    },
+                                    "bytes": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "sha256",
+                                    "bytes"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "url": {
+                                  "type": "string"
+                                },
+                                "access_date": {
+                                  "type": "string"
+                                },
+                                "sha256": {
+                                  "type": "string"
+                                },
+                                "bytes": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "url",
+                                "access_date",
+                                "sha256",
+                                "bytes"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "offset": {
+                            "type": "integer"
+                          },
+                          "more": {
+                            "type": "boolean"
+                          },
+                          "rows": {
+                            "type": "integer"
+                          },
+                          "unkeyed_rows": {
+                            "type": "integer"
+                          },
+                          "distinct_keys": {
+                            "type": "integer"
+                          },
+                          "duplicate_keys": {
+                            "type": "integer"
+                          },
+                          "unmatched_keys": {
+                            "type": "integer"
+                          },
+                          "flagged_rows": {
+                            "type": "integer"
+                          },
+                          "missing_rows": {
+                            "type": "integer"
+                          },
+                          "invalid_rows": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "page_receipts",
+                          "offset",
+                          "more",
+                          "rows",
+                          "unkeyed_rows",
+                          "distinct_keys",
+                          "duplicate_keys",
+                          "unmatched_keys",
+                          "flagged_rows",
+                          "missing_rows",
+                          "invalid_rows"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "usable_in_all_three": {
+                        "type": "integer"
+                      },
+                      "upstream_changes": {
+                        "type": "integer"
+                      },
+                      "matches_previous": {
+                        "type": "integer"
+                      },
+                      "matches_current": {
+                        "type": "integer"
+                      },
+                      "matches_neither": {
+                        "type": "integer"
+                      },
+                      "note": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "coverage",
+                      "status",
+                      "usable_in_all_three",
+                      "upstream_changes",
+                      "matches_previous",
+                      "matches_current",
+                      "matches_neither",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "units": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      },
+                      "left": {
+                        "type": "string"
+                      },
+                      "right": {
+                        "type": "string"
+                      },
+                      "canonical": {
+                        "type": "string"
+                      },
+                      "right_to_left_scale": {
+                        "type": "string"
+                      },
+                      "right_to_left_offset": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "status"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "left": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string"
+                      },
+                      "page_receipts": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "fetched_at": {
+                              "type": "string"
+                            },
+                            "resolved_url": {
+                              "type": "string"
+                            },
+                            "extract": {
+                              "type": [
+                                "null",
+                                "object"
+                              ],
+                              "properties": {
+                                "sha256": {
+                                  "type": "string"
+                                },
+                                "bytes": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "sha256",
+                                "bytes"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "url": {
+                              "type": "string"
+                            },
+                            "access_date": {
+                              "type": "string"
+                            },
+                            "sha256": {
+                              "type": "string"
+                            },
+                            "bytes": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "access_date",
+                            "sha256",
+                            "bytes"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "offset": {
+                        "type": "integer"
+                      },
+                      "more": {
+                        "type": "boolean"
+                      },
+                      "rows": {
+                        "type": "integer"
+                      },
+                      "unkeyed_rows": {
+                        "type": "integer"
+                      },
+                      "distinct_keys": {
+                        "type": "integer"
+                      },
+                      "duplicate_keys": {
+                        "type": "integer"
+                      },
+                      "unmatched_keys": {
+                        "type": "integer"
+                      },
+                      "flagged_rows": {
+                        "type": "integer"
+                      },
+                      "missing_rows": {
+                        "type": "integer"
+                      },
+                      "invalid_rows": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "field",
+                      "page_receipts",
+                      "offset",
+                      "more",
+                      "rows",
+                      "unkeyed_rows",
+                      "distinct_keys",
+                      "duplicate_keys",
+                      "unmatched_keys",
+                      "flagged_rows",
+                      "missing_rows",
+                      "invalid_rows"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "right": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string"
+                      },
+                      "page_receipts": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "fetched_at": {
+                              "type": "string"
+                            },
+                            "resolved_url": {
+                              "type": "string"
+                            },
+                            "extract": {
+                              "type": [
+                                "null",
+                                "object"
+                              ],
+                              "properties": {
+                                "sha256": {
+                                  "type": "string"
+                                },
+                                "bytes": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "sha256",
+                                "bytes"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "url": {
+                              "type": "string"
+                            },
+                            "access_date": {
+                              "type": "string"
+                            },
+                            "sha256": {
+                              "type": "string"
+                            },
+                            "bytes": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "access_date",
+                            "sha256",
+                            "bytes"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "offset": {
+                        "type": "integer"
+                      },
+                      "more": {
+                        "type": "boolean"
+                      },
+                      "rows": {
+                        "type": "integer"
+                      },
+                      "unkeyed_rows": {
+                        "type": "integer"
+                      },
+                      "distinct_keys": {
+                        "type": "integer"
+                      },
+                      "duplicate_keys": {
+                        "type": "integer"
+                      },
+                      "unmatched_keys": {
+                        "type": "integer"
+                      },
+                      "flagged_rows": {
+                        "type": "integer"
+                      },
+                      "missing_rows": {
+                        "type": "integer"
+                      },
+                      "invalid_rows": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "field",
+                      "page_receipts",
+                      "offset",
+                      "more",
+                      "rows",
+                      "unkeyed_rows",
+                      "distinct_keys",
+                      "duplicate_keys",
+                      "unmatched_keys",
+                      "flagged_rows",
+                      "missing_rows",
+                      "invalid_rows"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "common_keys": {
+                    "type": "integer"
+                  },
+                  "excluded_common_keys": {
+                    "type": "integer"
+                  },
+                  "compared": {
+                    "type": "integer"
+                  },
+                  "equal": {
+                    "type": "integer"
+                  },
+                  "different": {
+                    "type": "integer"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status",
+                  "units",
+                  "left",
+                  "right",
+                  "common_keys",
+                  "excluded_common_keys",
+                  "compared",
+                  "equal",
+                  "different",
+                  "note"
+                ],
+                "additionalProperties": false
+              },
+              "documentation": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  },
+                  "axes": {
+                    "type": [
+                      "null",
+                      "array"
+                    ],
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "axis": {
+                          "type": "string"
+                        },
+                        "left": {
+                          "type": "string"
+                        },
+                        "right": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "axis",
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "left_directory_id": {
+                    "type": "string"
+                  },
+                  "right_directory_id": {
+                    "type": "string"
+                  },
+                  "upstream_relation": {
+                    "type": "string"
+                  },
+                  "left_link_field": {
+                    "type": "string"
+                  },
+                  "right_link_field": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "additionalProperties": false
+              },
               "alignment": {
                 "type": [
                   "null",
@@ -36402,6 +38407,49 @@
                 "items": {
                   "type": "object",
                   "properties": {
+                    "column_documentation": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "properties": {
+                        "status": {
+                          "type": "string"
+                        },
+                        "axes": {
+                          "type": [
+                            "null",
+                            "array"
+                          ],
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "axis": {
+                                "type": "string"
+                              },
+                              "left": {
+                                "type": "string"
+                              },
+                              "right": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "axis",
+                              "status"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    },
                     "id": {
                       "type": "string"
                     },
@@ -37610,6 +39658,49 @@
                   "object"
                 ],
                 "properties": {
+                  "column_documentation": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      },
+                      "axes": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "axis": {
+                              "type": "string"
+                            },
+                            "left": {
+                              "type": "string"
+                            },
+                            "right": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "axis",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "status"
+                    ],
+                    "additionalProperties": false
+                  },
                   "id": {
                     "type": "string"
                   },

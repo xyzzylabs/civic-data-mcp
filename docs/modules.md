@@ -1,6 +1,6 @@
 # Universal host and optional providers
 
-Version 0.38.0 has two distributions. The universal host starts with three offline tools and zero regional providers. The full distribution retains its built-in registry, operator commands, profiles and opt-in acquisition. Both use the same [MCP transports](../internal/stdio/) and [pinned table readers](../internal/core/tables/).
+Version 0.40.0 has two distributions. The universal host starts with three offline tools and zero regional providers. The full distribution retains its built-in registry, operator commands, profiles and opt-in acquisition. Both use the same [MCP transports](../internal/stdio/) and [pinned table readers](../internal/core/tables/).
 
 For a working client configuration, try [one city with discovery](clients.md#select-one-city). To move an existing installation, see [upgrading from 0.33.0](#upgrade-from-0330).
 
@@ -63,7 +63,7 @@ CGO_ENABLED=0 go build -trimpath -o "$u/modules/civic-barcelona" ./cmd/civic-bar
 echo '{}' | "$u/civic" -store "$store" -module "$u/modules/civic-barcelona" list_modules
 ```
 
-For a new installation with all three regional executables, run `bash scripts/build_universal.sh bin/regions barcelona catalonia spain`. For both distributions and all 18 providers, use `bash scripts/build_local.sh bin/0.38.0`. In that layout the universal commands and their optional providers live under `bin/0.38.0/universal/`. Building a provider leaves it disabled.
+For a new installation with all three regional executables, run `bash scripts/build_universal.sh bin/regions barcelona catalonia spain`. For both distributions and all 18 providers, use `bash scripts/build_local.sh bin/0.40.0`. In that layout the universal commands and their optional providers live under `bin/0.40.0/universal/`. Building a provider leaves it disabled.
 
 | Provider | Added operations | Data |
 |---|---:|---|
@@ -81,12 +81,12 @@ For a new installation with all three regional executables, run `bash scripts/bu
 | [Evidence](../cmd/civic-evidence/) | 1 | `get_evidence` |
 | [Explore](explore.md) | 5 | `search`, `list_categories`, `recommend_sources`, `related_datasets`, `preview_dataset` |
 | [Analytics](analytics.md) | 4 | `analyze_table`, `pivot_table`, `compare_groups`, `analyze_series` |
-| [Indicators](semantics.md) | 5 | `semantic_catalog`, `audit_equivalence`, `list_indicators`, `match_indicators`, `compare_territories` |
+| [Indicators](semantics.md) | 6 | `semantic_catalog`, `audit_equivalence`, [`source_history`](source-history.md), `list_indicators`, `match_indicators`, `compare_territories` |
 | [Source directories](sourcedir.md) | 2 | `list_directories`, `discover_apis` |
 | [Transit network](transportnet.md) | 3 | `route_transit`, `transit_isochrone`, `analyze_accessibility` |
 | [Factors](factors.md) | 1 | `find_factors` |
 
-The bare host exposes three tools. The 0.35 planner enables two additional host operations, [`execute_plan` and `answer_query`](workflows.md). With the five providers from the former Extended the host exposes 14 tools. With every provider it exposes 73, including every name in the [full offline registry](tools.md). The six additional tools are `list_modules`, `read_table`, `list_catalonia_municipalities`, `get_observation_evidence`, `get_spatial_evidence` and `get_weather_evidence`.
+The bare host exposes three tools. The 0.35 planner enables two additional host operations, [`execute_plan` and `answer_query`](workflows.md). With the five providers from the former Extended the host exposes 14 tools. With every provider it exposes 74, including every name in the [full offline registry](tools.md). The six additional tools are `list_modules`, `read_table`, `list_catalonia_municipalities`, `get_observation_evidence`, `get_spatial_evidence` and `get_weather_evidence`.
 
 ## Select regional metadata
 
@@ -115,6 +115,14 @@ This selection adds 15 municipalities with 139 source entries. The metadata sear
 - The [Barcelona pack](../internal/packs/barcelona.json) supplies 38 dataset descriptions, provenance links and lookup terms in four languages. The [supplemental packs](../internal/packs/catalonia/) supply municipal profiles and city aliases. The Catalonia directory lists only selected supplemental municipalities with qualifying provincial codes. To activate just Vic, use `-pack "$PWD/internal/packs/catalonia/vic.json"`.
 - Native municipal joins bind known layouts to exact input pins and profiles from the selected packs. Supply the same metadata and store when reproducing a receipt. A data profile alone cannot enable a positional reader for unrelated input. [Generic tables](packs.md#add-a-local-table-without-go) retain their own field mapping.
 - Each invocation accepts at most 64 documents, 2 MiB each and 8 MiB total. Directories are limited to 1,024 entries. Use regular files. Duplicate cities, municipality codes, source keys, ambiguous aliases, malformed packs or a selection with no pack-aware provider fail at startup.
+
+## Upgrade from 0.39.0
+
+Rebuild the host and providers in a fresh directory. Review their fingerprints and regenerate [module locks](#pin-an-installation). The [indicators provider](semantics.md) adds [`source_history`](source-history.md) for reviewing saved editions and changes in values. Loading this provider alone gives the universal host nine tools. The full distribution includes `source_history` in every profile. Review publisher update dates alongside observed values when checking whether a republished dataset may be out of date.
+
+## Upgrade from 0.38.0
+
+Rebuild the host and providers together in a fresh directory. Review the executables and regenerate module locks. The indicators provider now reads [publisher documentation](method-extraction.md) and [compares expanded samples](sample-comparison.md). These additions change report digests. Existing captures and mappings remain readable. The full distribution adds an optional one-page mode to `civic-expand`. Both MCP distributions keep their existing tool counts.
 
 ## Upgrade from 0.37.0
 
@@ -180,7 +188,7 @@ To replay an existing weather request and its receipt with just one executable, 
 Providers use the default store unless assigned their own. Start the server with repeated flags. Use absolute provider paths and absolute paths for store overrides.
 
 ```sh
-u="$PWD/bin/0.38.0/universal"
+u="$PWD/bin/0.40.0/universal"
 "$u/civic-data-mcp" -store "$store" \
   -module "$u/modules/civic-barcelona" -module-store "barcelona=$city_store" \
   -module "$u/modules/civic-catalonia" -module-store "catalonia=$region_store"

@@ -48,7 +48,7 @@ func TestProfilesAndFingerprints(t *testing.T) {
 				}
 				seen[name] = true
 			}
-			if slices.Contains(info.Tools, "read_traffic") != (profile == "all" || profile == "transport") || slices.Contains(info.Tools, "prepare_dataset") != online {
+			if !slices.Contains(info.Tools, "source_history") || slices.Contains(info.Tools, "read_traffic") != (profile == "all" || profile == "transport") || slices.Contains(info.Tools, "prepare_dataset") != online {
 				t.Fatal(info)
 			}
 		}

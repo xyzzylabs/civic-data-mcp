@@ -65,7 +65,7 @@ func ExportResult(ctx context.Context, root string, tools []module.Tool, args []
 	}
 	i := slices.IndexFunc(tools, func(t module.Tool) bool { return t.Name == out.Tool })
 	if i < 0 || !slices.Contains([]string{
-		"semantic_catalog", "audit_equivalence", "list_indicators", "match_indicators", "compare_territories", "find_factors", "list_directories", "discover_apis",
+		"semantic_catalog", "audit_equivalence", "source_history", "list_indicators", "match_indicators", "compare_territories", "find_factors", "list_directories", "discover_apis",
 		"route_transit", "transit_isochrone", "analyze_accessibility",
 		"read_table", "aggregate_table", "analyze_table", "pivot_table", "compare_groups", "analyze_series",
 		"join_sources", "query_spatial", "get_geojson", "query_data", "get_weather_coverage", "get_coverage",

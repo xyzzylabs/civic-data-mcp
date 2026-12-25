@@ -11,7 +11,7 @@
 | Enable just one city | [Load the Vic pack](clients.md#select-one-city) | [Inspect local releases](catalonia.md#select-and-install) |
 | Ask a question about an address | [Prepare the Barcelona inputs](packs.md#from-place-to-hourly-observations) | [Understand a join](joins.md) |
 | Compare large tables | [Check for overlap](table-analytics.md#check-before-joining) | [Check cardinality and totals](disk-joins.md) |
-| Upgrade an existing server | [Replace Extended](modules.md#upgrade-from-0330) | [Pin the new installation](modules.md#pin-an-installation) |
+| Upgrade an existing server | [Upgrade from 0.39.0](modules.md#upgrade-from-0390) | [Pin the new installation](modules.md#pin-an-installation) |
 
 Unless a guide specifies the universal host, `bin/civic` and `bin/civic-data-mcp` refer to the **full distribution**. Use the same binary directory and private store throughout a walkthrough. For a versioned installation, replace `bin/` with the directory you built. See [build instructions](clients.md#build-and-test-the-project), [example files](../examples/README.md) and [operator scripts](../scripts/README.md).
 
@@ -23,7 +23,7 @@ Unless a guide specifies the universal host, `bin/civic` and `bin/civic-data-mcp
 | Set up a local store | [Readiness checks](local-readiness.md), [source packs and local tables](packs.md), [extension points](design.md) |
 | Choose a source | [Search and previews](explore.md), [review and execute a plan](workflows.md) |
 | Discover APIs | [Import and compare publisher metadata](sourcedir.md) |
-| Review equivalence | [Semantic catalog](semantics.md), [field meanings and units](field-semantics.md) |
+| Review equivalence | [Semantic catalog](semantics.md), [field meanings and units](field-semantics.md), [publisher methods](method-extraction.md), [value checks](sample-comparison.md) |
 | Compare measures | [Indicator definitions, matching and territories](indicators.md), [candidate factors](factors.md) |
 | Analyze access | [Transit routes, isochrones and destinations](transportnet.md) |
 | Interpret results | [Statistics, trends and gaps](analytics.md), [maps and charts](mcp-apps.md), [export rows](workflows.md#export-rows-locally) |
@@ -32,6 +32,7 @@ Unless a guide specifies the universal host, `bin/civic` and `bin/civic-data-mcp
 | Check coverage | [Sample expansion](expanded-coverage.md), [historical pages](historical-coverage.md), [catalog expansion](catalog-expansion.md) |
 | Join and assess | [Captured pages](portal-joins.md), [table analytics](table-analytics.md), [join quality](join-quality.md) |
 | Work with larger tables | [Polygon intersections](bulk-joins.md), [Parquet and streaming joins](scaling.md), [two-sided streaming](disk-joins.md) |
+| Track changes | [Source history, value revisions and republished data](source-history.md) |
 | Verify results | [Version comparisons and evidence](versions.md), [join replay](replay.md) |
 
 ## Regional catalogues

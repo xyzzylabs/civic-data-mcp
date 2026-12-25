@@ -1,5 +1,7 @@
 # Compare versions and replay a portable receipt
 
+Use [`source_history`](source-history.md) to track publisher directory records and inspect value changes across saved portal queries or pinned tables. For installed snapshots, `diff_versions` also returns a portable evidence receipt.
+
 ## Compare two installed snapshots
 
 Use `diff_versions` through the local CLI or MCP. Both IDs must belong to the same dataset, publisher, origin (synthetic or real) and, for local packs, city. A catalogue record cannot be paired with an observation table even if the dataset IDs match. The first snapshot is the baseline. A positive delta means the second snapshot contains more rows. Access dates alone cannot order publications.

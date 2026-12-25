@@ -30,6 +30,29 @@ func TestUniversalDirectoryDiscovery(t *testing.T) {
 	if hits["total"] != float64(1) {
 		t.Fatal(hits)
 	}
+	// Keep saved editions separate from pages of the same publisher.
+	revised := []byte(`{"dataset":[{"identifier":"r","title":"Rainfall by station","publisher":{"name":"North Water Agency"}}]}`)
+	check(t, os.WriteFile(f, revised, 0600))
+	next, err := sourcedir.Install(t.Context(), store, f, rec.Source.URL, "2025-02-02", snapshot.Hash(revised), false)
+	check(t, err)
+	request := object{"directory_ids": []string{rec.ID, next.ID}, "changes_only": true}
+	history := s.call(t, "source_history", request)
+	if history["total"] != 1.0 {
+		t.Fatal(history)
+	}
+	series := history["rows"].([]any)[0].(object)
+	versions := series["versions"].([]any)
+	if series["dataset_id"] != "r" || len(versions) != 2 || versions[0].(object)["status"] != "baseline" || versions[1].(object)["status"] != "metadata_changed" {
+		t.Fatal(series)
+	}
+	path := filepath.Join(t.TempDir(), "history.csv")
+	receipt := cli(t, s.bin, store, request, append(s.opts, "export_result", "-tool", "source_history", "-format", "csv", "-out", path)...)
+	exported, err := os.ReadFile(path)
+	check(t, err)
+	if receipt["rows"] != 1.0 || receipt["sha256"] != snapshot.Hash(exported) {
+		t.Fatal(receipt)
+	}
+
 	// Directory metadata alone cannot authorize an indicator comparison.
 	defs := s.call(t, "list_indicators", object{})
 	if defs["total"] != float64(0) {

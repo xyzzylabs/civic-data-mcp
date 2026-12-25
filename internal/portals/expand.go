@@ -47,12 +47,26 @@ func expanded(ctx context.Context, s Seed, q Request, read reader) (Result, []by
 	if err := validate("query", &check); err != nil {
 		return Result{}, nil, err
 	}
-	if q.Limit < 1 || q.Limit > 500 || len(q.Columns) == 0 || q.GroupBy != "" || len(q.Filters) != 0 ||
+	if q.Limit < 1 || q.Limit > 500 || len(q.Columns) == 0 || q.GroupBy != "" ||
 		s.Portal != q.Portal || s.DatasetID != q.DatasetID || q.ResourceID == "" && s.Route != "socrata" ||
 		!slices.ContainsFunc(s.Options, func(v Request) bool {
 			return v.Portal == q.Portal && v.DatasetID == q.DatasetID && v.ResourceID == q.ResourceID
 		}) {
 		return Result{}, nil, fail("invalid_request", "expected a catalogue resource, projection and a page of 1 to 500 rows")
+	}
+	if len(q.Filters) != 0 {
+		switch s.Route {
+		case "socrata":
+			for name := range q.Filters {
+				if !slices.Contains(q.Columns, name) {
+					return Result{}, nil, fail("invalid_request", "include Socrata filter fields in the projection for exact verification")
+				}
+			}
+		case "ckan_datastore":
+			// ckanRows verifies exact matches before projecting records.
+		default:
+			return Result{}, nil, fail("invalid_request", "unsupported expanded filter route")
+		}
 	}
 	if len(s.Metadata) == 0 || len(s.Metadata) > maxResponse || s.MetadataSource.Extract != nil || !permitted(q.Portal, s.MetadataSource.URL) {
 		return Result{}, nil, fail("digest_mismatch", "invalid catalogue metadata")
@@ -101,6 +115,11 @@ func expanded(ctx context.Context, s Seed, q Request, read reader) (Result, []by
 	if len(sources) != 2 || out.Mode != s.Route || len(out.Datasets) != 1 || out.Datasets[0].ID != q.DatasetID ||
 		len(out.Rows) > q.Limit || out.More && len(out.Rows) != q.Limit {
 		return Result{}, nil, fail("schema_changed", "inconsistent expanded page")
+	}
+	if s.Route == "socrata" && len(q.Filters) > 0 {
+		if err := verifyExpandedFilters(body, out, q); err != nil {
+			return Result{}, nil, err
+		}
 	}
 	out.Version = "portal-expanded/v1"
 	out.Request = q

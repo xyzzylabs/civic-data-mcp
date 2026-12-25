@@ -62,6 +62,9 @@ func registerResources(s *mcp.Server, tools []module.Tool) {
 	if _, ok := byName["match_indicators"]; ok {
 		guide += "\nUse semantic_catalog and audit_equivalence to check sources and publisher evidence. Review list_indicators and match_indicators for compatible measurement definitions. Read coverage and comparability before interpreting differences.\n"
 	}
+	if _, ok := byName["source_history"]; ok {
+		guide += "\nUse source_history to inspect saved editions and changes on matching keys. Publisher update times alone cannot establish that values changed.\n"
+	}
 	if _, ok := byName["discover_apis"]; ok {
 		guide += "\nUse list_directories and discover_apis on local metadata. A candidate endpoint has no implied permission or verified access.\n"
 	}

@@ -54,6 +54,7 @@ func main() {
 }
 
 func run() error {
+	capture := flag.String("capture-id", "", "expand one verified catalogue capture using a projected JSON request on stdin")
 	from := flag.String("from", "", "frozen audit containing receipt.json, store and input")
 	store := flag.String("store", "", "local sample store")
 	online := flag.Bool("online", false, "acquire one projected page per dataset")
@@ -62,14 +63,21 @@ func run() error {
 	var analysis analysisOptions
 	analysis.flags(flag.CommandLine)
 	flag.Parse()
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer cancel()
+	single, err := singlePageMode(flag.CommandLine)
+	if err != nil {
+		return err
+	}
+	if single {
+		return expandOne(ctx, *store, *capture, *online, os.Stdin, os.Stdout)
+	}
 	if *from == "" || *store == "" || flag.NArg() != 0 || *limit < 1 || *limit > 500 {
 		return fmt.Errorf("provide -from, -store and a valid page limit")
 	}
 	if err := analysis.validate(flag.CommandLine); err != nil {
 		return err
 	}
-	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
-	defer cancel()
 	var receipt portalcatalog.Receipt
 	b, err := os.ReadFile(filepath.Join(*from, "receipt.json"))
 	if err != nil {

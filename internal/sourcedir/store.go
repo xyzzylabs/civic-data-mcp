@@ -155,6 +155,10 @@ func receipt(store, id string) (Receipt, error) {
 }
 func mismatch() error { return fail("digest_mismatch", "changed directory metadata or document bytes") }
 func openDirectory(store, id string) (directory, Receipt, error) {
+	return readDirectory(store, id, false)
+}
+
+func readDirectory(store, id string, withDocs bool) (directory, Receipt, error) {
 	var d directory
 	rec, err := receipt(store, id)
 	if err != nil {
@@ -164,7 +168,7 @@ func openDirectory(store, id string) (directory, Receipt, error) {
 	if err != nil || len(b) != rec.Bytes || snapshot.Hash(b) != rec.SHA {
 		return d, rec, mismatch()
 	}
-	d, err = parse(rec.URL, b)
+	d, err = parseDirectory(rec.URL, b, withDocs)
 	if err != nil || len(d.rows) != rec.Entries || d.family != rec.Family || hash(rec.Total) != hash(d.total) {
 		return d, rec, mismatch()
 	}

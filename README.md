@@ -1,6 +1,6 @@
 # Civic Data MCP
 
-[![CI](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml) &nbsp; **0.38.0** · [Go 1.25+](go.mod) · [MIT](LICENSE)
+[![CI](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml) &nbsp; **0.40.0** · [Go 1.25+](go.mod) · [MIT](LICENSE)
 
 **A Model Context Protocol server and Go CLI for public data.**
 
@@ -13,7 +13,7 @@ Search open data catalogs, join sources by location and time, and compare trends
 | | Universal | Full |
 | --- | --- | --- |
 | Best for | Local tables and custom deployments | Built-in regional sources and public portal access |
-| Default tools | 3 for table access and module inventory | 67 offline tools |
+| Default tools | 3 for table access and module inventory | 68 offline tools |
 | Configuration | Choose from [18 providers](docs/modules.md#add-a-provider) and load regional metadata separately | Select a [tool profile](docs/local-readiness.md#start-with-a-small-tool-list) and use the built-in catalog or a custom pack |
 | Network access | Offline | Optional `-online` flag adds 9 tools to the default configuration |
 
@@ -42,16 +42,16 @@ jq -n --arg exe "$PWD/bin/civic-data-mcp" --arg dir "$store" \
   '{mcpServers: {"civic-data": {command: $exe, args: ["-store", $dir, "-profile", "core"]}}}'
 ```
 
-Merge the generated entry into your client's `mcpServers` configuration. The client starts the server over stdio. The `core` profile exposes 22 read-only tools. Call `doctor` with `{}` to check the connection and inspect the store.
+Merge the generated entry into your client's `mcpServers` configuration. The client starts the server over stdio. The `core` profile exposes 23 read-only tools. Call `doctor` with `{}` to check the connection and inspect the store.
 
-[Client setup and troubleshooting](docs/clients.md) · [Local HTTP and MCP Apps](docs/mcp-apps.md) · [All profiles](docs/local-readiness.md) · [Upgrade from 0.37.0](docs/modules.md#upgrade-from-0370)
+[Client setup and troubleshooting](docs/clients.md) · [Local HTTP and MCP Apps](docs/mcp-apps.md) · [All profiles](docs/local-readiness.md) · [Upgrade from 0.39.0](docs/modules.md#upgrade-from-0390)
 
 ## Capabilities
 
 | Area | Documentation |
 | --- | --- |
 | Data discovery | [17 public portals](docs/portals.md) · [API discovery](docs/sourcedir.md) · [Search and preview](docs/explore.md) · [Answers with sources](docs/workflows.md) |
-| Comparisons | [Match measurements across publishers](docs/semantics.md) · [Units](docs/units.md) · [Indicators and territories](docs/indicators.md) · [Potential factors](docs/factors.md) |
+| Comparisons | [Match measurements across publishers](docs/semantics.md) · [Publisher methods](docs/method-extraction.md) · [Check values](docs/sample-comparison.md) · [Track revisions](docs/source-history.md) · [Units](docs/units.md) · [Indicators and territories](docs/indicators.md) · [Potential factors](docs/factors.md) |
 | Table analytics | [CSV and Parquet](docs/table-analytics.md) · [Statistics and pivots](docs/analytics.md) · [Large joins](docs/disk-joins.md) |
 | Results | [Maps and charts](docs/mcp-apps.md#interactive-results) · [CSV, GeoJSON and Parquet exports](docs/workflows.md#export-rows-locally) |
 | Geography and time | [Radius queries](docs/spatial.md) · [Polygon intersections](docs/bulk-joins.md) · [Period comparisons](docs/comparison.md) |

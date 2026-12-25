@@ -60,7 +60,7 @@ func mappedNumber(m *mapping, raw string) (string, error) {
 
 // Both table comparisons and exact equivalence use this parser and unit
 // registry. Only the numerical summary path rounds to floating point.
-func mappedDecimal(m *mapping, raw string) (*big.Rat, error) {
+func sourceDecimal(m *mapping, raw string) (*big.Rat, error) {
 	n := strings.TrimSpace(raw)
 	if raw == tables.Null || n == "" || slices.Contains(m.Missing, raw) {
 		return nil, nil
@@ -71,6 +71,14 @@ func mappedDecimal(m *mapping, raw string) (*big.Rat, error) {
 	x, ok := new(big.Rat).SetString(n)
 	if !ok {
 		return nil, invalid("invalid mapped number")
+	}
+	return x, nil
+}
+
+func mappedDecimal(m *mapping, raw string) (*big.Rat, error) {
+	x, err := sourceDecimal(m, raw)
+	if err != nil || x == nil {
+		return nil, err
 	}
 	c, ok := lookupUnit(m.Unit)
 	if !ok || c.use == describeOnly {

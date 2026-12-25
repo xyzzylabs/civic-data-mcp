@@ -174,6 +174,11 @@ func TestExpansionGuardrails(t *testing.T) {
 	if !samePrefix(a, b, []string{"x"}) || samePrefix(a, b, nil) {
 		t.Fatal("projection mismatch")
 	}
+	filtered := b
+	filtered.Request.Filters = map[string]string{"x": "00"}
+	if samePrefix(a, filtered, []string{"x"}) {
+		t.Fatal("accepted a filtered sample as a catalogue prefix")
+	}
 	b.Rows[0]["x"] = "0"
 	if samePrefix(a, b, []string{"x"}) {
 		t.Fatal("changed prefix")

@@ -24,20 +24,25 @@ const formatVersion = "source-directory/v1"
 type object = map[string]any
 
 type Row struct {
-	AccessChanged  bool `json:"access_changed,omitempty" jsonschema:"Matched identifier with a different endpoint, route or resource descriptor."`
-	access         string
-	Portal         string `json:"portal"`
-	Publisher      string `json:"publisher,omitempty" jsonschema:"Organization label from publisher metadata, when recognizable. An attribution or owning organization may differ from the legal publisher."`
-	PublisherField string `json:"publisher_field,omitempty" jsonschema:"Dataset metadata field supporting the organization label. Never inferred from the portal, uploader or contact details."`
-	ID             string `json:"dataset_id"`
-	Title          string `json:"title"`
-	API            string `json:"api" jsonschema:"Recognized metadata family, not a promise of availability."`
-	Route          string `json:"route" jsonschema:"Publisher operation, advertised distribution, inferred endpoint or index route."`
-	Endpoint       string `json:"endpoint,omitempty" jsonschema:"Untrusted public reference. Never sent to a reader automatically."`
-	Status         string `json:"status"`
-	Resources      int    `json:"resources,omitempty"`
-	SHA            string `json:"metadata_sha256"`
-	Change         string `json:"change,omitempty" jsonschema:"added, changed, unchanged or not_observed relative to a supplied baseline."`
+	Records              *int           `json:"-"`
+	Revisions            []Revision     `json:"-"`
+	Upstream             []DatasetLink  `json:"-"`
+	Documentation        []TextEvidence `json:"-"`
+	DocumentationLimited bool           `json:"-"`
+	AccessChanged        bool           `json:"access_changed,omitempty" jsonschema:"Matched identifier with a different endpoint, route or resource descriptor."`
+	access               string
+	Portal               string `json:"portal"`
+	Publisher            string `json:"publisher,omitempty" jsonschema:"Organization label from publisher metadata, when recognizable. An attribution or owning organization may differ from the legal publisher."`
+	PublisherField       string `json:"publisher_field,omitempty" jsonschema:"Dataset metadata field supporting the organization label. Never inferred from the portal, uploader or contact details."`
+	ID                   string `json:"dataset_id"`
+	Title                string `json:"title"`
+	API                  string `json:"api" jsonschema:"Recognized metadata family, not a promise of availability."`
+	Route                string `json:"route" jsonschema:"Publisher operation, advertised distribution, inferred endpoint or index route."`
+	Endpoint             string `json:"endpoint,omitempty" jsonschema:"Untrusted public reference. Never sent to a reader automatically."`
+	Status               string `json:"status"`
+	Resources            int    `json:"resources,omitempty"`
+	SHA                  string `json:"metadata_sha256"`
+	Change               string `json:"change,omitempty" jsonschema:"added, changed, unchanged or not_observed relative to a supplied baseline."`
 }
 type directory struct {
 	family string
@@ -225,6 +230,10 @@ func requirements(path, op object, security string, schemes map[string]string, r
 }
 
 func parse(source string, b []byte) (directory, error) {
+	return parseDirectory(source, b, false)
+}
+
+func parseDirectory(source string, b []byte, withDocs bool) (directory, error) {
 	var d directory
 	if len(b) == 0 || len(b) > maxDocument || !jsoncheck.UniqueJSON(b) || reference(source) == "" {
 		return d, malformed()
@@ -254,6 +263,10 @@ func parse(source string, b []byte) (directory, error) {
 		r := Row{Portal: portal, ID: id, Title: short(title), API: d.family, Route: route, Endpoint: reference(link), Status: "metadata_only", Resources: n, SHA: hash(meta)}
 		r.Publisher, r.PublisherField = publisher(d.family, obj(meta))
 		r.access = accessDigest(r, obj(meta))
+		if withDocs {
+			r.readDocumentation(obj(meta))
+			r.readRevisions(obj(meta))
+		}
 		d.rows = append(d.rows, r)
 		return nil
 	}

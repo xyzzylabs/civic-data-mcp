@@ -163,6 +163,11 @@ func projection(page portals.Result, modes []string) ([]string, error) {
 // Re-reading a larger prefix must preserve the baseline keys, row order and
 // published count when known. A partial response is never padded with zeros.
 func samePrefix(a, b portals.Result, columns []string) bool {
+	// A filtered page can have an identical leading projection and still
+	// represent a smaller population than the original catalogue query.
+	if len(a.Request.Filters) != 0 || len(b.Request.Filters) != 0 {
+		return false
+	}
 	if a.Portal != b.Portal || a.Request.DatasetID != b.Request.DatasetID || a.Request.ResourceID != b.Request.ResourceID || a.Request.Offset != 0 || b.Request.Offset != 0 || len(a.Rows) > len(b.Rows) || len(columns) == 0 || a.Total != nil && !reflect.DeepEqual(a.Total, b.Total) {
 		return false
 	}

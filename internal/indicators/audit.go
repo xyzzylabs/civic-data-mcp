@@ -12,13 +12,17 @@ import (
 )
 
 type AuditQuery struct {
-	UnitStatus        string   `json:"unit_status,omitempty" jsonschema:"Filter rows on a shared measurement after counting. Unit and method filters must apply to the same ID."`
-	MethodStatus      string   `json:"method_status,omitempty"`
-	TerritoryStatus   string   `json:"territory_status,omitempty" jsonschema:"Filter verified catalog samples by territory evidence after counting."`
-	MatchMeasurements bool     `json:"match_measurements,omitempty" jsonschema:"Also discover pairs by shared measurement IDs even when titles and schemas differ."`
-	Measurement       string   `json:"measurement,omitempty" jsonschema:"Require this shared measurement ID. Implies match_measurements and restricts alignment counts to that ID."`
-	TerritoryTableIDs []string `json:"territory_table_ids,omitempty" jsonschema:"Optional pinned municipal boundaries for verified catalog pages or mapped table keys."`
-	SampleStatus      string   `json:"sample_status,omitempty" jsonschema:"Optional row filter after verification. Summary counts cover all candidates."`
+	FreshnessStatus   string        `json:"freshness_status,omitempty" jsonschema:"Filter direct references on publisher data timestamps. Implies linked_only. Potential lag never establishes stale values."`
+	Values            *ValueRequest `json:"values,omitempty" jsonschema:"Compare explicit offline sample pages for two selected catalog IDs and one shared measurement. Requires verify and exact key fields."`
+	DocStatus         string        `json:"documentation_status,omitempty" jsonschema:"Filter candidate pairs by dataset-level documentation evidence before pagination."`
+	LinkedOnly        bool          `json:"linked_only,omitempty" jsonschema:"Require a direct publisher reference between the two dataset IDs, including pairs with dissimilar titles."`
+	UnitStatus        string        `json:"unit_status,omitempty" jsonschema:"Filter rows on a shared measurement after counting. Unit and method filters must apply to the same ID."`
+	MethodStatus      string        `json:"method_status,omitempty"`
+	TerritoryStatus   string        `json:"territory_status,omitempty" jsonschema:"Filter verified catalog samples by territory evidence after counting."`
+	MatchMeasurements bool          `json:"match_measurements,omitempty" jsonschema:"Also discover pairs by shared measurement IDs even when titles and schemas differ."`
+	Measurement       string        `json:"measurement,omitempty" jsonschema:"Require this shared measurement ID. Implies match_measurements and restricts alignment counts to that ID."`
+	TerritoryTableIDs []string      `json:"territory_table_ids,omitempty" jsonschema:"Optional pinned municipal boundaries for verified catalog pages or mapped table keys."`
+	SampleStatus      string        `json:"sample_status,omitempty" jsonschema:"Optional row filter after verification. Summary counts cover all candidates."`
 
 	Scope
 	PageRequest
@@ -30,24 +34,30 @@ type AuditQuery struct {
 	Verify      bool   `json:"verify,omitempty" jsonschema:"Recheck all selected catalog candidate samples or two explicitly selected mapped sources."`
 }
 type Pair struct {
-	Alignment   []MeasureMatch      `json:"alignment,omitempty"`
-	Territory   *TerritoryAlignment `json:"territory,omitempty"`
-	Left        Reference           `json:"left"`
-	Right       Reference           `json:"right"`
-	Publishers  string              `json:"publisher_relation"`
-	CrossPortal bool                `json:"cross_portal"`
-	Exact       bool                `json:"exact_title"`
-	Schema      string              `json:"schema_relation"`
-	Verdict     string              `json:"verdict"`
-	Reasons     []string            `json:"reasons"`
-	Measures    []string            `json:"shared_indicators,omitempty"`
-	Sample      *SampleCheck        `json:"sample,omitempty"`
-	Mapping     *MappingCheck       `json:"mapping,omitempty"`
+	Freshness     *Freshness          `json:"freshness,omitempty"`
+	Values        *ValueCheck         `json:"values,omitempty"`
+	Documentation *PairDocumentation  `json:"documentation,omitempty"`
+	Alignment     []MeasureMatch      `json:"alignment,omitempty"`
+	Territory     *TerritoryAlignment `json:"territory,omitempty"`
+	Left          Reference           `json:"left"`
+	Right         Reference           `json:"right"`
+	Publishers    string              `json:"publisher_relation"`
+	CrossPortal   bool                `json:"cross_portal"`
+	Exact         bool                `json:"exact_title"`
+	Schema        string              `json:"schema_relation"`
+	Verdict       string              `json:"verdict"`
+	Reasons       []string            `json:"reasons"`
+	Measures      []string            `json:"shared_indicators,omitempty"`
+	Sample        *SampleCheck        `json:"sample,omitempty"`
+	Mapping       *MappingCheck       `json:"mapping,omitempty"`
 }
 type AuditCounts struct {
-	Alignment AlignmentCounts `json:"alignment"`
-	Verified  map[string]int  `json:"sample_checks,omitempty"`
-	Checked   int             `json:"verified_captures,omitempty"`
+	Freshness     map[string]int  `json:"freshness,omitempty"`
+	Documentation map[string]int  `json:"documentation,omitempty"`
+	SourceLinks   int             `json:"source_links,omitempty"`
+	Alignment     AlignmentCounts `json:"alignment"`
+	Verified      map[string]int  `json:"sample_checks,omitempty"`
+	Checked       int             `json:"verified_captures,omitempty"`
 
 	Pairs    int            `json:"candidate_pairs"`
 	Exact    int            `json:"exact_titles"`
@@ -70,6 +80,7 @@ type Audit struct {
 	Digest    string         `json:"result_sha256,omitempty"`
 }
 type marker struct {
+	doc          docMarker
 	level        string
 	measured     map[string]measureHint
 	sampleHash   string
@@ -109,7 +120,7 @@ func relation(a, b string) string {
 	return "different_labels"
 }
 func mark(s SemanticSource) marker {
-	m := marker{measured: measurementIndex(s), level: territoryHint(s), label: publisherKey(s.Publisher), title: catalog.Normalize(s.Title), contracts: map[string]Definition{}}
+	m := marker{doc: indexDoc(s), measured: measurementIndex(s), level: territoryHint(s), label: publisherKey(s.Publisher), title: catalog.Normalize(s.Title), contracts: map[string]Definition{}}
 	m.terms = tokens(m.title)
 	for _, d := range s.defs {
 		m.contracts[d.Indicator] = d.Definition
@@ -118,6 +129,13 @@ func mark(s SemanticSource) marker {
 }
 func (c *AuditCounts) add(p Pair) {
 	c.Pairs++
+	if p.Freshness != nil {
+		increment(&c.Freshness, p.Freshness.Status)
+	}
+	increment(&c.Documentation, docStatus(p))
+	if p.Documentation != nil && p.Documentation.Link != "" {
+		c.SourceLinks++
+	}
 	if p.Exact {
 		c.Exact++
 	}
@@ -131,6 +149,9 @@ func (c *AuditCounts) add(p Pair) {
 	c.Verdicts[p.Verdict]++
 }
 func classifyPair(x, y *SemanticSource, a, b marker, common int, q AuditQuery) (Pair, bool) {
+	if q.LinkedOnly && !a.doc.references(b.doc) {
+		return Pair{}, false
+	}
 	match := (q.MatchMeasurements || q.Measurement != "" || q.UnitStatus != "" || q.MethodStatus != "") && sharedMeasurement(a, b, q.Measurement)
 	if q.Measurement != "" && !match {
 		return Pair{}, false
@@ -147,11 +168,17 @@ func classifyPair(x, y *SemanticSource, a, b marker, common int, q AuditQuery) (
 		}
 	}
 	sameSample := a.sampleHash != "" && a.sampleHash == b.sampleHash
-	if q.Right == "" && !match && !title && !near && !schema && !sameSample && !artifact && len(shared) == 0 {
+	if q.Right == "" && !q.LinkedOnly && !match && !title && !near && !schema && !sameSample && !artifact && len(shared) == 0 {
 		return Pair{}, false
 	}
 	slices.Sort(shared)
 	p := Pair{Left: x.Reference, Right: y.Reference, Publishers: relation(a.label, b.label), CrossPortal: x.Portal != "" && y.Portal != "" && x.Portal != y.Portal, Exact: exact, Schema: "unknown", Verdict: "unresolved", Measures: shared}
+	p.Documentation = matchDocs(a.doc, b.doc)
+	p.Freshness = freshness(a.doc, b.doc, p.Documentation)
+	if p.Documentation != nil && p.Documentation.Link != "" {
+		p.Reasons = append(p.Reasons, "publisher_reference")
+		p.Verdict = "reference_candidate"
+	}
 	if x.Names != "" && y.Names != "" {
 		p.Schema = "different_fields"
 		if x.Names == y.Names {
@@ -228,6 +255,8 @@ func classifyPair(x, y *SemanticSource, a, b marker, common int, q AuditQuery) (
 type position struct {
 	left, right int
 	priority    int
+	docStatus   string
+	freshness   string
 }
 
 func weight(p Pair) int {
@@ -250,8 +279,14 @@ func weight(p Pair) int {
 // Count token intersections once per source. Only retain bounded offsets,
 // never a Cartesian product of rows or copies of all dataset descriptions.
 func (e library) audit(ctx context.Context, root string, q AuditQuery) (Audit, error) {
+	if q.FreshnessStatus != "" {
+		q.LinkedOnly = true
+	}
 	if q.Right != "" && (q.Left == "" || q.Left == q.Right) {
 		return Audit{}, invalid("select two different source IDs")
+	}
+	if q.Values != nil && (!q.Verify || q.CatalogID == "" || q.Right == "" || q.Measurement == "" || q.Offset != 0) {
+		return Audit{}, invalid("values require catalog_id, verify, left_id, right_id, measurement and offset zero")
 	}
 	if q.Limit == 0 {
 		q.Limit = 10
@@ -259,6 +294,9 @@ func (e library) audit(ctx context.Context, root string, q AuditQuery) (Audit, e
 	all, inv, err := e.collect(ctx, root, &q.Scope)
 	if err != nil {
 		return Audit{}, err
+	}
+	if (q.DocStatus != "" || q.LinkedOnly) && q.Origin != "directory" && q.Origin != "catalog" {
+		return Audit{}, invalid("documentation filters require directory or catalog")
 	}
 	if (q.SampleStatus != "" || q.TerritoryStatus != "") && (!q.Verify || q.Origin != "catalog") {
 		return Audit{}, invalid("sample_status and territory_status require verified catalog candidates")
@@ -273,7 +311,7 @@ func (e library) audit(ctx context.Context, root string, q AuditQuery) (Audit, e
 	if err != nil {
 		return Audit{}, err
 	}
-	o := Audit{Version: "equivalence-audit/v1", Request: q, Inventory: inv, Possible: len(all) * (len(all) - 1) / 2, Coverage: map[string]int{}, Summary: AuditCounts{Labels: map[string]int{}, Verdicts: map[string]int{}}, Rows: []Pair{}, Note: "All publisher relations count unordered pairs before filtering. Summary counts precede status filters and pagination. Verdict grades definitions and metadata. Read mapping.status for verified projections. Organization labels do not establish independence. Shared titles, fields, schemas or saved samples never establish dataset equivalence. Alignment counts units, methods and levels per shared measurement ID, territories per verified sample pair. Hints cannot authorize comparisons."}
+	o := Audit{Version: "equivalence-audit/v1", Request: q, Inventory: inv, Possible: len(all) * (len(all) - 1) / 2, Coverage: map[string]int{}, Summary: AuditCounts{Labels: map[string]int{}, Verdicts: map[string]int{}}, Rows: []Pair{}, Note: "All publisher relations count unordered pairs before filtering. Summary counts precede status filters and pagination. Documentation hints are unreviewed. Check upstream references and never infer independence from equal values. Verdict grades definitions and metadata. Read mapping.status for verified projections. Organization labels do not establish independence. Shared titles, fields, schemas or saved samples never establish dataset equivalence. Alignment counts units, methods and levels per shared measurement ID, territories per verified sample pair. Freshness compares published clocks for direct links. Potential lag and value discrepancies cannot identify the correct edition."}
 	postings := map[string][]int{}
 	seen := map[string]bool{}
 	marks := make([]marker, len(all))
@@ -337,7 +375,12 @@ func (e library) audit(ctx context.Context, root string, q AuditQuery) (Audit, e
 				return Audit{}, err
 			}
 			o.Summary.add(p)
-			ranked = append(ranked, position{i, j, weight(p)})
+
+			var status string
+			if p.Freshness != nil {
+				status = p.Freshness.Status
+			}
+			ranked = append(ranked, position{i, j, weight(p), docStatus(p), status})
 		}
 	}
 	slices.SortStableFunc(ranked, func(a, b position) int { return cmp.Compare(a.priority, b.priority) })
@@ -362,6 +405,12 @@ func (e library) audit(ctx context.Context, root string, q AuditQuery) (Audit, e
 		o.Summary.Checked = len(cache)
 		ranked = keep
 	}
+	if q.FreshnessStatus != "" {
+		ranked = slices.DeleteFunc(ranked, func(p position) bool { return p.freshness != q.FreshnessStatus })
+	}
+	if q.DocStatus != "" {
+		ranked = slices.DeleteFunc(ranked, func(p position) bool { return p.docStatus != q.DocStatus })
+	}
 	if q.UnitStatus != "" || q.MethodStatus != "" {
 		keep := ranked[:0]
 		for _, pos := range ranked {
@@ -379,6 +428,9 @@ func (e library) audit(ctx context.Context, root string, q AuditQuery) (Audit, e
 			})
 		}
 		ranked = keep
+	}
+	if q.Values != nil && (q.Origin != "catalog" || len(ranked) != 1) {
+		return Audit{}, invalid("values require one matching catalog pair with a shared measurement")
 	}
 	o.Total = len(ranked)
 	end := min(q.Offset+q.Limit, len(ranked))
@@ -408,6 +460,12 @@ func (e library) audit(ctx context.Context, root string, q AuditQuery) (Audit, e
 				pair.Sample = &check
 				territory := alignTerritories(cache[a.ID].areas, cache[b.ID].areas)
 				pair.Territory = &territory
+				if q.Values != nil {
+					pair.Values, err = compareSamples(ctx, root, a, b, q.Measurement, *q.Values, areas, pair.Freshness)
+					if err != nil {
+						return Audit{}, err
+					}
+				}
 			} else {
 				check, err := verifyMappings(ctx, root, a, b, areas)
 				if err != nil {
@@ -415,6 +473,9 @@ func (e library) audit(ctx context.Context, root string, q AuditQuery) (Audit, e
 				}
 				pair.Mapping = &check
 			}
+		}
+		if pair.Freshness != nil && pair.Values != nil {
+			pair.Freshness.ValueEvidence = pair.Values.Status
 		}
 		o.Rows = append(o.Rows, pair)
 	}

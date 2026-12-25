@@ -5,9 +5,9 @@ The CLI and MCP server accept the same JSON arguments for each shared tool. Run 
 | Configuration | Tools | Reference |
 | --- | ---: | --- |
 | Universal, bare host | 3 | [Inventory, reading and aggregation](../schemas/universal-v1.json) |
-| Universal, all 18 providers | 73 | [Tools by provider](modules.md#add-a-provider) and [domain readers](modules.md#domain-providers) |
-| Full, default offline | 67 | [Offline schemas](../schemas/v1.json) and [smaller profiles](local-readiness.md#start-with-a-small-tool-list) |
-| Full, online | 76 | [Online schemas](../schemas/online-v1.json) and [store writes](clients.md#enable-public-requests) |
+| Universal, all 18 providers | 74 | [Tools by provider](modules.md#add-a-provider) and [domain readers](modules.md#domain-providers) |
+| Full, default offline | 68 | [Offline schemas](../schemas/v1.json) and [smaller profiles](local-readiness.md#start-with-a-small-tool-list) |
+| Full, online | 77 | [Online schemas](../schemas/online-v1.json) and [store writes](clients.md#enable-public-requests) |
 
 The two full counts use the built-in catalog and `all` profile. A custom acquisition pack narrows the online list. The universal host runs offline even when every provider is enabled. Its six extra names are `list_modules`, `read_table`, `list_catalonia_municipalities`, `get_observation_evidence`, `get_spatial_evidence` and `get_weather_evidence`.
 
@@ -20,7 +20,8 @@ Both distributions offer [resources, prompts, charts and maps](mcp-apps.md). Use
 | Tool | Example question |
 |---|---|
 | [`list_directories`, `discover_apis`](sourcedir.md) | Which APIs and dataset identifiers are present in this edition? Which access details changed? |
-| [`semantic_catalog`, `audit_equivalence`](semantics.md) | How much of the catalog has field descriptions? Which possible matches survive verification? |
+| [`semantic_catalog`, `audit_equivalence`](semantics.md) | Which [methods](method-extraction.md) do publishers describe? Do the [values](sample-comparison.md) agree on shared keys? |
+| [`source_history`](source-history.md) | Which editions were saved, and which observed values changed between them? |
 | [`list_indicators`, `match_indicators`](indicators.md) | Which sources share units and methodology? Which cross-publisher matches need review? |
 | [`search`, `list_categories`](explore.md) | Which local or catalog sources cover a topic, city or period? |
 | [`recommend_sources`, `related_datasets`](explore.md) | Which sources match my question and which saved samples overlap? |

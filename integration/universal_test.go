@@ -42,7 +42,7 @@ func TestUniversalDependencies(t *testing.T) {
 }
 
 var providerTools = map[string][]string{
-	"indicators":   {"semantic_catalog", "audit_equivalence", "list_indicators", "match_indicators", "compare_territories"},
+	"indicators":   {"semantic_catalog", "audit_equivalence", "source_history", "list_indicators", "match_indicators", "compare_territories"},
 	"sourcedir":    {"discover_apis", "list_directories"},
 	"transportnet": {"route_transit", "transit_isochrone", "analyze_accessibility"},
 	"factors":      {"find_factors"},
@@ -153,8 +153,15 @@ func openUniversal(t *testing.T, bin, store string, names []string, flags ...str
 	for _, v := range schemas {
 		byName[v.Name] = v
 	}
-	if len(list.Tools) != len(schemas) || len(byName) != len(schemas) {
-		t.Fatal("missing or duplicate tools")
+	want := 3 // list_modules, read_table and aggregate_table
+	for _, name := range names {
+		want += len(providerTools[name])
+		if name == "planner" {
+			want += 2 // execute_plan and answer_query
+		}
+	}
+	if len(list.Tools) != want || len(schemas) != want || len(byName) != want {
+		t.Fatalf("tools with %v: got %d MCP, %d CLI, %d unique, want %d", names, len(list.Tools), len(schemas), len(byName), want)
 	}
 	seen := map[string]bool{}
 	for _, v := range list.Tools {

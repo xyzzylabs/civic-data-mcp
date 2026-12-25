@@ -1,6 +1,6 @@
 # Semantic catalog and dataset equivalence
 
-Use `semantic_catalog` to see what a source measures and what remains unknown. Then use `audit_equivalence` to inspect possible duplicates and the evidence for each match. Both run locally through the CLI, MCP or the optional [indicators provider](modules.md#add-a-provider). Both are in the full `core` profile.
+Use `semantic_catalog` to see what a source measures and what remains unknown. Then use `audit_equivalence` to inspect possible duplicates and the evidence for each match. Read [cited method hints](method-extraction.md) and [compare keyed values from expanded samples](sample-comparison.md) when a pair warrants inspection. See [source history](source-history.md) for publication lag and changes across saved editions. Both tools run locally through the CLI, MCP or the optional [indicators provider](modules.md#add-a-provider). Both are in the full `core` profile.
 
 ## Choose a collection
 

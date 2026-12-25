@@ -20,8 +20,9 @@ type library []regions.Pack
 func Tools(lib []regions.Pack) []module.Tool {
 	e := library(lib)
 	return []module.Tool{
-		contracts.Contextual("semantic_catalog", "Inventory all sources and field meanings in a selected local collection. Summary before filters. Use list_indicators for reviewed comparisons.", e.semantic, semanticRules),
-		contracts.Contextual("audit_equivalence", "Compare publisher labels, measurements, units, methods, territories and verified observations. Use match_measurements for discovery across unrelated titles. No automatic merging.", e.audit, semanticRules),
+		contracts.Contextual("source_history", "Trace publisher directory records or replay ordered versions of a portal query or pinned CSV/Parquet table. Compare numeric fields on exact keys. Partial windows cannot prove deletions.", sourceHistory, historyRules),
+		contracts.Contextual("semantic_catalog", "Inventory field meanings and cited publisher documentation hints. Summary before filters. Use list_indicators for reviewed comparisons.", e.semantic, semanticRules),
+		contracts.Contextual("audit_equivalence", "Compare labels, measurements, units, methods and territories. Use linked_only to check publication lag, freshness_status to filter or values to compare samples. No automatic merging.", e.audit, semanticRules),
 		contracts.Contextual("list_indicators", "List fields and measures across all pack releases and reviewed mappings. Use comparison_only for comparison contracts and semantic_catalog for portal collections.", e.list, refine),
 		contracts.Contextual("match_indicators", "Match source_key and indicator by measurement contract, or scan a saved catalog_id using portal and dataset_id for cross-portal candidates. Review methodology before comparison.", e.match, refine),
 		contracts.Contextual("compare_territories", "Compare the same indicator on common periods in two territories. Check units, population, methodology, clock and observed coverage. No imputation.", e.compare, refine),
@@ -36,6 +37,26 @@ func territoryRules(s *jsonschema.Schema) {
 }
 func semanticRules(name string, s *jsonschema.Schema) {
 	territoryRules(s)
+	if name == "semantic_catalog" {
+		s.Properties["documentation_status"].Enum = []any{"unlinked", "no_text", "hints", "no_hints", "conflict"}
+		s.Properties["documentation_axis"].Enum = []any{"method", "operation", "grain", "quality", "scope", "denominator"}
+	} else {
+		s.Properties["documentation_status"].Enum = docStatusChoices()
+		s.Properties["freshness_status"].Enum = freshnessChoices()
+		v := s.Properties["values"].Properties
+		one, keys, pages, flags := 1, 5, 8, 4
+		v["keys"].MinItems, v["keys"].MaxItems = &one, &keys
+		previous := v["prior_upstream_sample_ids"]
+		previous.MinItems, previous.MaxItems = &one, &pages
+		previous.Items.Pattern = snapshot.DigestPattern.String()
+		for _, name := range []string{"left", "right"} {
+			side := v[name].Properties
+			side["sample_ids"].MinItems, side["sample_ids"].MaxItems = &one, &pages
+			side["sample_ids"].Items.Pattern = snapshot.DigestPattern.String()
+			side["flags"].MaxItems = &flags
+			side["decimal"].Enum = []any{"dot", "comma"}
+		}
+	}
 	if p := s.Properties["measurement"]; p != nil {
 		p.Pattern = keyPattern.String()
 	}
