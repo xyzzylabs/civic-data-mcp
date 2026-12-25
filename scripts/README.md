@@ -5,7 +5,7 @@ Run scripts from the repository root. The linked guides describe the required in
 ## Shared engine
 
 - [Build the standalone CLI and MCP host](build_universal.sh) with zero or more [separate providers](../docs/modules.md).
-- [Build both distributions](build_local.sh) and all 12 provider executables with separate JSON metadata in a new directory using cached Go dependencies. For a smaller build, pass selected names to `bash scripts/build_universal.sh bin/selected spatial weather`.
+- [Build both distributions](build_local.sh) and all 18 provider executables with separate JSON metadata in a new directory using cached Go dependencies. For a smaller build, pass selected names to `bash scripts/build_universal.sh bin/selected spatial weather`.
 - [Check the Git index](check_public.py) for ignored files and private operator documents before publishing.
 - [Render a coverage report](coverage_viewer.py) from the [sample expansion guide](../docs/expanded-coverage.md) as a standalone offline explorer.
 

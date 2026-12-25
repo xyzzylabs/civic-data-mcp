@@ -6,6 +6,17 @@ references. It never fetches a source or executes the proposed analysis.
 Run the proposed tool to verify the selected source bytes. Measurement and
 table tools issue receipts. A map carries the input snapshot ID.
 
+For a ready plan, [review and execute it](workflows.md#review-before-execution) with the returned `plan_id`. For a direct summary with the reader result and source references, use [`answer_query`](workflows.md#get-an-answer).
+
+## Choose a reader
+
+| Distribution | Requirement | If the reader is unavailable |
+| --- | --- | --- |
+| Full | Use a [profile](local-readiness.md#start-with-a-small-tool-list) containing the target tool. | `profile_required` means the operator must change profiles. |
+| Universal | Enable `planner` and the provider that runs the query against the [same store](modules.md#assign-stores). | `tool_required` means the tool is missing or uses another store. |
+
+For a municipal join, select the city pack and enable `spatial` alongside `planner`. Check the installed snapshots separately. A blocked plan has no executable arguments. The operator controls the server configuration.
+
 ## Plan a mobility read
 
 After [local import](mobility.md), use a single topic and inspect `status`, `issues` and `assumptions`. A ready result supplies `tool` and `mobility_arguments`. The [example](local-readiness.md#from-a-question-to-a-verified-page) runs the plan and verifies the returned receipt.
@@ -17,7 +28,7 @@ After [local import](mobility.md), use a single topic and inspect `status`, `iss
 | Travel times | `{"question":"ITINERARIS","month":"2024-06","road_clock":"Europe/Madrid"}` |
 | Gauge profiles | `{"question":"perfils d’aforament","language":"ca","month":"2024-04"}` |
 
-For a single city release, the planner can infer a unique installed edition. A whole month or year cannot be answered with one daily file. Prefer a complete MITMS file to a prefix for the same date and municipality. To inspect an incomplete sample, explicitly pin its ID in `snapshot_ids`. Ambiguous revisions require a pin. No traffic timezone is inferred. A plan for a tool outside the selected profile reports `profile_required`. Root tables keep the existing native join planner. The nested readers do not authorize a new cross-source join.
+For a single city release, the planner can infer a unique installed edition. A whole month or year cannot be answered with one daily file. Prefer a complete MITMS file to a prefix for the same date and municipality. To inspect an incomplete sample, explicitly pin its ID in `snapshot_ids`. Ambiguous revisions require a pin. No traffic timezone is inferred. Root tables keep the existing native join planner. The nested readers do not authorize a new cross-source join.
 
 ## Try a district
 
@@ -55,8 +66,7 @@ local wall-clock assumption is appropriate.
 
 ## Choose a city
 
-Install the relevant [source packs](packs.md) in the same store as the
-planner. A city name in the question, an explicit `city`, an exact dataset
+Select the [city metadata](modules.md#select-regional-metadata) at startup and [prepare the releases](packs.md) in the store used by the planner and reader. A city name in the question, an explicit `city`, an exact dataset
 ID or a pinned snapshot can identify the municipality. Accents, hyphens
 and apostrophes normalize to the same city slug. For example, `Mataró`
 matches `mataro`, and `L'Hospitalet de Llobregat` matches

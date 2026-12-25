@@ -12,7 +12,7 @@ For a [catalog matrix](scaling.md#verify-a-whole-catalog), set `matrix_store` an
 
 ```sh
 set -eo pipefail
-civic=bin/0.31.0/civic
+civic=bin/civic
 jq -n --arg id "$matrix_id" '{matrix_id:$id,mode:"municipality_time",limit:1}' |
   "$civic" -store "$matrix_store" read_catalog_matrix |
   jq -e '.checks[0].join | select(.!=null)' |

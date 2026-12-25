@@ -81,25 +81,8 @@ func verifyEntry(ctx context.Context, root string, e Entry) (*portaljoin.BatchCa
 		}
 		return nil, nil
 	}
-	p, err := portals.Replay(ctx, root, portals.Lookup{ID: e.CaptureID})
-	if err != nil {
+	if _, err := VerifiedPage(ctx, root, e); err != nil {
 		return nil, err
-	}
-	id := p.Request.DatasetID
-	if p.Portal == "idescat" && strings.Count(id, "/") == 3 {
-		id = id[:strings.LastIndexByte(id, '/')]
-	}
-	if len(p.Datasets) != 1 || p.Portal != e.Portal || (id != e.DatasetID && p.Datasets[0].ID != e.DatasetID) || len(p.Rows) != e.Rows || (e.Status == "sampled") != (e.Rows > 0) || p.More != e.More {
-		return nil, fail("digest_mismatch", "capture identity or coverage differs from catalog")
-	}
-	fields, err := Profile(p)
-	if err != nil {
-		return nil, err
-	}
-	a, _ := json.Marshal(fields)
-	b, _ := json.Marshal(e.Profile)
-	if e.Profile == nil || !slices.Equal(a, b) || !slices.Equal(e.Modes, Modes(e, e)) {
-		return nil, fail("digest_mismatch", "capture profile differs from catalog")
 	}
 	if len(e.Modes) == 0 {
 		return nil, nil
@@ -348,4 +331,32 @@ func reference(ctx context.Context, root string, q portaljoin.Request, x portalj
 		return fail("verification_failed", "batch result differs from the ordinary compatibility check")
 	}
 	return nil
+}
+
+// VerifiedPage reconstructs a saved sample and rechecks its binding to the index.
+func VerifiedPage(ctx context.Context, root string, e Entry) (portals.Result, error) {
+	if e.Status != "sampled" && e.Status != "empty" {
+		return portals.Result{}, fail("invalid_request", "no saved sample for this entry")
+	}
+	p, err := portals.Replay(ctx, root, portals.Lookup{ID: e.CaptureID})
+	if err != nil {
+		return portals.Result{}, err
+	}
+	id := p.Request.DatasetID
+	if p.Portal == "idescat" && strings.Count(id, "/") == 3 {
+		id = id[:strings.LastIndexByte(id, '/')]
+	}
+	if len(p.Datasets) != 1 || p.Portal != e.Portal || (id != e.DatasetID && p.Datasets[0].ID != e.DatasetID) || len(p.Rows) != e.Rows || (e.Status == "sampled") != (e.Rows > 0) || p.More != e.More {
+		return portals.Result{}, fail("digest_mismatch", "capture identity or coverage differs from catalog")
+	}
+	fields, err := Profile(p)
+	if err != nil {
+		return portals.Result{}, err
+	}
+	a, _ := json.Marshal(fields)
+	b, _ := json.Marshal(e.Profile)
+	if e.Profile == nil || !slices.Equal(a, b) || !slices.Equal(e.Modes, Modes(e, e)) {
+		return portals.Result{}, fail("digest_mismatch", "capture profile differs from catalog")
+	}
+	return p, nil
 }

@@ -181,3 +181,13 @@ func TestProviderPipeLimit(t *testing.T) {
 		t.Fatal(err, dst.buf.Len())
 	}
 }
+
+func TestReservedHostOperations(t *testing.T) {
+	for _, name := range []string{"answer_query", "execute_plan", "export_result", "list_portals", "browse_portal", "query_portal", "describe_portal_dataset", "search_portal"} {
+		manifest := strings.Replace(sample(t), `"name":"example"`, `"name":"`+name+`"`, 1)
+		path := fixture(t, manifest, "exit 1")
+		if _, _, err := Load(t.Context(), []Spec{{Path: path}}, nil, nil); err == nil || !strings.Contains(err.Error(), "reserved") {
+			t.Fatalf("expected rejection for %s: %v", name, err)
+		}
+	}
+}

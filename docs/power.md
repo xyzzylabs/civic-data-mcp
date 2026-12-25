@@ -6,7 +6,7 @@ The 15 built-in packs support direct requests for April 2025. The [regional exam
 
 ## Check a city
 
-Build the [CLI and server](../README.md#run-a-two-hour-example) and set `store` to a private snapshot directory. Only `prepare_dataset` needs network access on a cache miss. Check `matches_pin` before accepting a new capture. A changed upstream response needs a separate review.
+Build the [CLI and server](../README.md#install) and set `store` to a private snapshot directory. Only `prepare_dataset` needs network access on a cache miss. Check `matches_pin` before accepting a new capture. A changed upstream response needs a separate review.
 
 ```sh
 echo '{"source_key":"reus-power-2025-04"}' |

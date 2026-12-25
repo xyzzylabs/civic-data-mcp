@@ -1,12 +1,19 @@
 # Find and prepare public sources
 
+A pack describes where to find a release, how to read it and which bytes to expect. An installed snapshot holds the actual data. Use `list_cities` to compare `sources` with `pinned_sources_installed` before planning a query.
+
+| Build | What `-pack` selects | Without the flag |
+| --- | --- | --- |
+| [Universal](modules.md#select-regional-metadata) | One or more metadata files or directories for pack-aware providers | No regional catalog unless a lock selects packs |
+| Full | One file replacing the acquisition library for that process | Barcelona and 14 other municipalities |
+
 For the universal CLI and MCP, [select regional metadata](modules.md#select-regional-metadata) with repeatable `-pack` flags. Each pack describes one city. The optional `city_aliases` list maps additional names to the canonical slug. Aliases must be distinct after normalization and must not shadow configured cities or codes. The Barcelona-specific `catalog` field holds dataset display names, metadata URLs and search terms. For other cities, use each source's declarative profile and aliases. New parser semantics still require adapter code.
 
 The examples below use the full distribution, where a single `-pack FILE` replaces the built-in acquisition library. For live access beyond pinned releases, see the [public portal adapters](portals.md). `browse_portal` searches a publisher catalogue. `query_portal` reads a bounded page. `capture_portal` preserves the inputs for `replay_portal` without changing the registered packs.
 
 Use `discover_sources` to find reviewed keys and their local snapshots. The built-in library supports [15 municipalities](catalonia.md). Pass `city` to `discover_sources` to select one. The default [Barcelona pack](../internal/packs/barcelona.json) includes 61 entries for 38 datasets and feeds, including [NASA POWER](power.md). Entries identify files, parser profiles and, where needed, months. A metadata export and an observation table can belong to the same dataset. The pack records the URL, access date and SHA-256 for each entry. The three place references were checked on 2026-12-23. The earlier capture dates appear in the pack.
 
-Run the commands below from the repository root with the [binaries built](../README.md#run-a-two-hour-example), `jq` and `bsdtar` with 7z support. Use a private directory. No model or API key is required.
+Run the commands below from the repository root with the [binaries built](../README.md#install), `jq` and `bsdtar` with 7z support. Use a private directory. No model or API key is required.
 
 ```sh
 store=$(mktemp -d)
@@ -113,7 +120,7 @@ Only station `01` lies inside the polygon on its published day. Station `02` has
 
 ## Other cities and sources
 
-`-pack FILE` on either executable selects one operator-supplied JSON pack for discovery and preparation. It replaces the entire built-in acquisition list for that process. Clients cannot select another pack by key. Existing snapshots remain queryable. [The example](../examples/xema-points.json) registers five Barcelona XEMA station rows as an independent table using the [station directory](https://analisi.transparenciacatalunya.cat/d/yqwd-vj5e) (verified 2026-12-23).
+On the full CLI or server, `-pack FILE` selects one operator-supplied JSON pack for discovery and preparation. It replaces the entire built-in acquisition list for that process. Clients cannot select another pack by key. Existing snapshots remain queryable. [The example](../examples/xema-points.json) registers five Barcelona XEMA station rows as an independent table using the [station directory](https://analisi.transparenciacatalunya.cat/d/yqwd-vj5e) (verified 2026-12-23).
 
 ```sh
 echo '{"source_key":"xema-points"}' |

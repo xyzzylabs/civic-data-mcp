@@ -12,14 +12,15 @@ import (
 	"github.com/xyzzylabs/civic-data-mcp/internal/version"
 )
 
-const usage = "civic-data-mcp -store DIR [-module /absolute/provider [-pack /absolute/pack] | -module-lock FILE] [-module-store NAME=/absolute/store]"
+const usage = "civic-data-mcp -store DIR [-http 127.0.0.1:PORT] [-module /absolute/provider [-pack /absolute/pack] | -module-lock FILE] [-module-store NAME=/absolute/store]"
 
 func main() {
 	if len(os.Args) == 2 && (os.Args[1] == "-h" || os.Args[1] == "--help" || os.Args[1] == "-help") {
 		fmt.Println(usage)
 		return
 	}
-	c, args, err := universal.Parse(os.Args[1:])
+	var transport stdio.Transport
+	c, args, err := universal.ParseWithFlags(os.Args[1:], transport.Register)
 	if err != nil || len(args) != 0 || (!c.Version && c.Store == "") {
 		fmt.Fprintln(os.Stderr, usage)
 		os.Exit(2)
@@ -36,8 +37,8 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
 	}
-	if err := stdio.Serve(ctx, c.Store, tools); err != nil {
-		fmt.Fprintln(os.Stderr, "stdio server stopped with an error")
+	if err := transport.Serve(ctx, c.Store, tools); err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }

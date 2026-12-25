@@ -1,4 +1,4 @@
-// Package stdio exposes the same offline and extended tool contracts to MCP.
+// Package stdio shares one MCP surface across stdio and local Streamable HTTP.
 package stdio
 
 import (
@@ -14,12 +14,17 @@ import (
 
 // Serve keeps the transport independent of the selected implementation.
 func Serve(ctx context.Context, root string, tools []module.Tool) error {
+	return newServer(root, tools).Run(ctx, &mcp.StdioTransport{})
+}
+
+func newServer(root string, tools []module.Tool) *mcp.Server {
 	server := mcp.NewServer(&mcp.Implementation{Name: "civic-data-mcp", Version: version.Version}, nil)
+	registerResources(server, tools)
 	// Bound concurrent snapshot reads. Reject excess work instead of queueing.
 	slots := make(chan struct{}, 2)
 	for _, t := range tools {
 		server.AddTool(&mcp.Tool{
-			Name: t.Name, Description: t.Description, InputSchema: t.Input, OutputSchema: t.Output,
+			Name: t.Name, Meta: viewMeta(t.Name), Description: t.Description, InputSchema: t.Input, OutputSchema: t.Output,
 			Annotations: &mcp.ToolAnnotations{ReadOnlyHint: t.Name != "prepare_dataset" && t.Name != "capture_portal" && t.Name != "prepare_gtfs" && t.Name != "capture_gtfs"},
 		}, func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			select {
@@ -28,7 +33,11 @@ func Serve(ctx context.Context, root string, tools []module.Tool) error {
 			default:
 				return toolError(&snapshot.Error{Code: "budget_exceeded", Message: "server busy"}), nil
 			}
-			v, err := t.RunContext(ctx, root, req.Params.Arguments)
+			args := req.Params.Arguments
+			if args == nil {
+				args = json.RawMessage(`{}`)
+			}
+			v, err := t.RunContext(ctx, root, args)
 			if err != nil {
 				return toolError(err), nil
 			}
@@ -36,10 +45,10 @@ func Serve(ctx context.Context, root string, tools []module.Tool) error {
 			if err != nil {
 				return nil, err
 			}
-			return &mcp.CallToolResult{StructuredContent: v, Content: []mcp.Content{&mcp.TextContent{Text: string(b)}}}, nil
+			return &mcp.CallToolResult{Meta: viewMeta(t.Name), StructuredContent: v, Content: []mcp.Content{&mcp.TextContent{Text: string(b)}}}, nil
 		})
 	}
-	return server.Run(ctx, &mcp.StdioTransport{})
+	return server
 }
 func toolError(err error) *mcp.CallToolResult {
 	var e *snapshot.Error

@@ -18,6 +18,7 @@ import (
 	"github.com/xyzzylabs/civic-data-mcp/internal/core/tables"
 	"github.com/xyzzylabs/civic-data-mcp/internal/module"
 	"github.com/xyzzylabs/civic-data-mcp/internal/version"
+	"github.com/xyzzylabs/civic-data-mcp/internal/workflow"
 )
 
 type Inventory struct {
@@ -53,7 +54,13 @@ func (cfg *Config) compose(ctx context.Context) ([]module.Tool, Inventory, error
 	for _, t := range tools {
 		info.Builtins = append(info.Builtins, t.Name)
 	}
-	extra, modules, err := module.Compose(ctx, cfg.Modules, cfg.Stores, tools, cfg.Store, cfg.Packs)
+	extra, modules, err := module.Compose(ctx, cfg.Modules, cfg.Stores, tools, cfg.Store, cfg.Packs, func(same []module.Tool) []module.Tool {
+		derived := workflow.Tools(same)
+		for _, t := range derived {
+			info.Builtins = append(info.Builtins, t.Name)
+		}
+		return derived
+	})
 	if err != nil {
 		return nil, Inventory{}, err
 	}
@@ -63,9 +70,18 @@ func (cfg *Config) compose(ctx context.Context) ([]module.Tool, Inventory, error
 
 // Parse accepts provider paths only from startup flags, before any request.
 func Parse(args []string) (Config, []string, error) {
+	return ParseWithFlags(args, nil)
+}
+
+// ParseWithFlags lets a server register transport flags on the same flag set.
+// A provider argument must never be treated as a server flag.
+func ParseWithFlags(args []string, register func(*flag.FlagSet)) (Config, []string, error) {
 	c := Config{Stores: map[string]string{}}
 	f := flag.NewFlagSet("civic", flag.ContinueOnError)
 	f.SetOutput(io.Discard)
+	if register != nil {
+		register(f)
+	}
 	f.StringVar(&c.Store, "store", "", "operator-controlled table store")
 	f.BoolVar(&c.Version, "version", false, "print build identity")
 	f.Func("module", "absolute provider executable path", func(path string) error {
@@ -114,6 +130,7 @@ const Usage = `civic [-store DIR] [-module /absolute/provider [-pack /absolute/p
   version | schemas | list_modules | lock_modules
   import_table -archive FILE < pin.json
   export_parquet -out NEW_FILE < table.json
+  export_result -tool NAME -format csv|geojson|parquet -out NEW_FILE < request.json
   read_table | aggregate_table | MODULE_TOOL < request.json
 
 Repeat -module for each trusted offline provider and -pack for each metadata file or directory. Only the operator CLI can import or export files.`
@@ -151,12 +168,15 @@ func CLI(ctx context.Context, args []string, in io.Reader) (any, error) {
 		}
 		return nil, fmt.Errorf("expected -archive FILE for import or -out FILE for export")
 	}
-	if len(cmd) != 1 {
+	if len(cmd) != 1 && cmd[0] != "export_result" {
 		return nil, fmt.Errorf("expected one operation")
 	}
 	tools, info, err := c.compose(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if cmd[0] == "export_result" {
+		return workflow.ExportResult(ctx, c.Store, tools, cmd[1:], in)
 	}
 	if cmd[0] == "lock_modules" {
 		if len(c.Modules) == 0 {

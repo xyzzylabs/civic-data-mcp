@@ -1,16 +1,19 @@
-# Reproduce a join in a new store
+# Verify a saved query in a new store
 
-Use `export_replay` with the **original JSON query**. It runs one offline operation and saves its request, answer and verified dependencies. Use [`export_evidence`](versions.md) for existing evidence IDs backed by root-level measurement snapshots. For mobility IDs use [mobility replay](#mobility-replay). Both export paths are operator-only CLI commands. Neither is exposed to MCP clients.
+This optional CLI workflow lets another operator check a result using the same files, even if the publisher has since updated or removed them. Ordinary CLI and MCP queries do not require an archive.
+
+For a result that already has an `evidence_id`, [look up its evidence](versions.md) in the original store. To repeat a [supported operation](#operation-coverage) in a different store, `export_replay` bundles the request, answer and verified inputs. The bundle can contain entire source files. Review [privacy and size limits](#limits-and-privacy) before sharing.
 
 ## Verify the complete round trip
 
-Run from the checkout with `jq` and `unzip` after the [two-hour synthetic example](../README.md#run-a-two-hour-example). To verify a [portal join](portal-joins.md) instead, select its source store and change the tool and request to `join_portals` and `join.json`. The parent of the fresh destination must exist. Use an immutable source store or suspend writes for the duration of export.
+Use the full CLI, Bash, `jq` and `unzip`. Set `store` to the original store, `tool` to the operation name and `request` to the path of the original JSON arguments. Keep the store unchanged during export.
 
-```sh
+```bash
 set -eo pipefail
+: "${store:?Set store to the original store directory}"
+: "${tool:?Set tool to a supported operation}"
+: "${request:?Set request to the original JSON request file}"
 work=$(mktemp -d)
-tool=get_coverage
-request="$demo/question.json"
 bin/civic -store "$store" export_replay -tool "$tool" \
   -out "$work/query.zip" < "$request" > "$work/receipt.json"
 pin=$(jq -er .archive_sha256 "$work/receipt.json")

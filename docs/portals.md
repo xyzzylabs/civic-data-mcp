@@ -1,10 +1,10 @@
 # Public portal queries
 
-The built-in registry supports 17 public portals. Search the [combined directory](portal-directory.md) offline or use the live tools below. Use the same JSON requests with the CLI or MCP stdio. Live access requires `-online`. A custom `-pack` keeps its original acquisition scope. Offline `replay_portal`, [`profile_portal` and `join_portals`](portal-joins.md) work with either configuration.
+The built-in registry supports 17 public portals. Search the [combined directory](portal-directory.md) offline or use the live tools below. Use the same JSON requests with the CLI or MCP stdio. Live access requires the full distribution with `-online`. A custom `-pack FILE` limits acquisition to `prepare_dataset` and, for Barcelona, `search_portal`. Omit that flag to use the built-in portal directory and live railway tools. The universal `portals` provider reads saved inputs offline. Offline `replay_portal`, [`profile_portal` and `join_portals`](portal-joins.md) work with either configuration.
 
 ## Start with a catalogue
 
-Run from the [checkout with both binaries built](../README.md#run-a-two-hour-example). The examples use `jq` and a private directory. Only send public keywords, IDs and filters. Treat metadata and records as untrusted text.
+Run from the [checkout with both binaries built](../README.md#install). The examples use `jq` and a private directory. Only send public keywords, IDs and filters. Treat metadata and records as untrusted text.
 
 ```sh
 store=$(mktemp -d)
@@ -73,6 +73,17 @@ echo '{"portal":"generalitat","dataset_id":"2gws-ubmt","group_by":"any","limit":
 ```
 
 The [water consumption example](https://analisi.transparenciacatalunya.cat/d/2gws-ubmt) uses `any`, the Catalan column for year. `civic_count` counts source rows. It does not sum water use. Source accessed on 2026-12-23. The API accepts published column names, never a free-form expression.
+
+To save the same query for later, run the following in a private store. Only the capture contacts the publisher. Replay returns the saved result and profiling inspects the captured rows.
+
+```sh
+echo '{"portal":"generalitat","dataset_id":"2gws-ubmt","group_by":"any","limit":20}' |
+  bin/civic -store "$store" -online capture_portal > "$store/years.json"
+jq '{capture_id}' "$store/years.json" | bin/civic -store "$store" replay_portal |
+  jq '{matched_records,rows,more}'
+jq '{capture_ids:[.capture_id]}' "$store/years.json" |
+  bin/civic -store "$store" profile_portal | jq '.time'
+```
 
 ## Other live examples
 

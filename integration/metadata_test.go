@@ -128,6 +128,21 @@ func TestUniversalPackReplay(t *testing.T) {
 		t.Helper()
 		got := s.call(t, op, q)
 		prev := cli(t, old, root, q, op)
+		if op == "plan_query" && got["status"] == "ready" {
+			if len(got["plan_id"].(string)) != 64 {
+				t.Fatal("missing plan pin")
+			}
+			delete(got, "plan_id")
+			for _, item := range got["sources"].([]any) {
+				src := item.(object)
+				if src["source_url"] == nil || src["access_date"] == nil || len(src["input_sha256"].(string)) != 64 {
+					t.Fatal("missing source citation")
+				}
+				for _, key := range []string{"source_url", "access_date", "input_sha256"} {
+					delete(src, key)
+				}
+			}
+		}
 		if op == "doctor" {
 			delete(got, "configuration")
 			delete(prev, "configuration")
@@ -157,13 +172,24 @@ func TestUniversalPackReplay(t *testing.T) {
 	if plan["status"] != "ready" || plan["tool"] != "join_sources" {
 		t.Fatal("missing municipal plan")
 	}
-	replay(compare("join_sources", plan["arguments"].(object)))
+	direct := compare("join_sources", plan["arguments"].(object))
+	replay(direct)
+	answer := s.call(t, "answer_query", q)
+	reviewed := s.call(t, "execute_plan", object{"request": q, "plan_id": answer["plan_id"]})
+	for _, result := range []object{answer, reviewed} {
+		if result["status"] != "completed" || result["evidence_id"] != direct["evidence_id"] || !reflect.DeepEqual(result["result"], direct) || answer["result_sha256"] != result["result_sha256"] {
+			t.Fatal("workflow changed the underlying result")
+		}
+	}
 	compare("doctor", object{"namespace": "root", "limit": 1, "verify": true})
 	t.Run("different roots", func(t *testing.T) {
 		p := openUniversal(t, bin, root, []string{"planner", "spatial"}, "-pack", packPath(t, "catalonia/vic.json"), "-module-store", "spatial="+t.TempDir())
 		v := p.call(t, "plan_query", q)
 		if v["status"] != "blocked" || v["arguments"] != nil || v["issues"].([]any)[0].(object)["code"] != "tool_required" {
 			t.Fatal("unreachable plan", v["issues"])
+		}
+		if a := p.call(t, "answer_query", q); a["status"] != "blocked" || a["result"] != nil {
+			t.Fatal("answer crossed the store boundary")
 		}
 	})
 }

@@ -22,6 +22,7 @@ import (
 	"github.com/xyzzylabs/civic-data-mcp/internal/portaljoin"
 	"github.com/xyzzylabs/civic-data-mcp/internal/service"
 	"github.com/xyzzylabs/civic-data-mcp/internal/tabular"
+	"github.com/xyzzylabs/civic-data-mcp/internal/workflow"
 )
 
 const usage = `Usage:
@@ -66,6 +67,7 @@ const usage = `Usage:
   civic -store NEW_STORE assess_join_quality < joint-keys.json
   civic -store DIR verify_catalog -out MATRIX_STORE < sweep.json
   civic -store MATRIX_STORE read_catalog_matrix < filters.json
+  civic -store DIR export_result -tool NAME -format csv|geojson|parquet -out NEW_FILE [-max-pages N] < request.json
   civic -store DIR export_parquet -out NEW.parquet < table.json
   civic -store DIR check_compatibility < pair.json
   civic -store DIR aggregate_table < grouping.json
@@ -81,7 +83,9 @@ const usage = `Usage:
   civic -store DIR -online search_portal < keywords.json
   civic -store DIR [-pack FILE] -online prepare_dataset < source.json
   civic -store DIR resolve_place < place.json
-  civic -store DIR plan_query < question.json
+  civic -store DIR plan_query | execute_plan | answer_query < request.json
+  civic -store DIR search | list_categories | related_datasets | recommend_sources | preview_dataset < request.json
+  civic -store DIR analyze_table | compare_groups | pivot_table | analyze_series < request.json
   civic -store DIR diff_versions < versions.json
   civic -store DIR get_geojson < map.json
   civic -store DIR export_evidence -out FILE < lookup.json
@@ -300,6 +304,12 @@ func run(args []string, in io.Reader) (any, error) {
 	tools, err := service.Profile(*pack, *online, *measurements, *profile)
 	if err != nil {
 		return nil, err
+	}
+	if f.Arg(0) == "export_result" {
+		if *online {
+			return nil, errors.New("export_result requires offline mode")
+		}
+		return workflow.ExportResult(context.Background(), *store, tools, f.Args()[1:], in)
 	}
 	for _, t := range tools {
 		if f.NArg() == 1 && f.Arg(0) == t.Name {

@@ -1,9 +1,8 @@
 # Find a local dataset
 
-`search_datasets` searches 38 [registered datasets and feeds](../internal/catalog/datasets.go)
-and installed [pack profiles](packs.md) offline. Use the same JSON arguments with the CLI and the MCP tool. Choose
-`en`, `es`, `ca` or `ru` for aliases. A search result identifies a source. Check
-its editions and parser to see what the operator imported.
+`search_datasets` looks up datasets and installed editions offline. The full build includes 38 dataset and feed descriptions from the [Barcelona pack](../internal/packs/barcelona.json). On the universal host, enable `discovery` and [select the relevant packs](modules.md#select-regional-metadata) to search those descriptions. Installed tables can also supply names and aliases through their [profiles](packs.md).
+
+Use the same JSON arguments with the CLI and MCP. Choose `en`, `es`, `ca` or `ru` for aliases. Check the returned editions and parser before assuming data is installed.
 
 The [mobility inventory](local-readiness.md) includes the three nested stores. Use `editions[].access` to identify a reader, its dependencies and any unresolved requirements. The [shared vocabulary](../internal/catalog/mobility.go) also drives the planner. For example, `{"query":"пробки","language":"ru","month":"2024-10"}` selects TRAMS. The same catalogue identity can occur as a standalone table and a prepared traffic snapshot.
 
@@ -79,7 +78,7 @@ echo '{"query":"ubicació de les estacions","language":"ca","month":"2025-04"}' 
 - A broad term like `bicing` returns both status and station information.
   `total` counts distinct datasets across all pages. `ambiguous` flags multiple
   dataset IDs, including when a page shows just one.
-- Without `month`, an empty store still shows matching catalogue records with
+- Without `month`, an empty store still shows matches from the active catalog with
   `edition_count: 0` and `editions: []`. Synthetic fixtures are excluded.
   With `month`, monthly releases and daily MITMS files are filtered to that month. Annual gauge profiles can supply a monthly view within the same year.
   Omit the filter to include whole files such as annual statistics, lookup
@@ -112,14 +111,13 @@ echo '{"query":"ubicació de les estacions","language":"ca","month":"2025-04"}' 
 
 ## Language coverage
 
-Matching uses a finite [alias list](../internal/catalog/aliases.go). Case,
+The [matcher](../internal/catalog/aliases.go) reads aliases from the active catalog and imported profiles. Case,
 common accents, punctuation and extra spaces are normalized. An alias can
 have `Barcelona` before or after it. Complete publisher titles, package names
 and dataset IDs are recognized independently of the dictionary. Unknown
 phrases return an empty list. Unsupported languages return `invalid_request`.
 
-To add a language, extend the dictionary and the accepted language codes,
-then test identity, accents, ambiguous terms and unknown phrases. Keep time
+For another term in a supported language, update `catalog[].aliases` in the [Barcelona pack](../internal/packs/barcelona.json) or the relevant source profile. City spellings belong in `city_aliases`. A new language also requires updating the accepted codes in Go. Test identity, accents, ambiguous terms and unknown phrases. Keep time
 filters in `month`. Natural-language date parsing and automatic translation
 are outside this tool's scope.
 

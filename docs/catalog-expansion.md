@@ -9,7 +9,7 @@ Set `catalog_store` to the verified source store, `matrix_store` to the matrix s
 ```sh
 set -eo pipefail
 umask 077
-civic=bin/0.31.0/civic
+civic=bin/civic
 work=$(mktemp -d)
 jq -n --arg id "$matrix_id" '{matrix_id:$id,page_size:500,max_pages:3,max_requests:0}' |
   "$civic" -store "$catalog_store" expand_catalog -matrix-store "$matrix_store" \
@@ -66,4 +66,4 @@ The 0.31.0 audit expanded 79 of 96 captures from a [prior matrix](scaling.md#off
 
 Of 645 checks, 633 were many-to-many. No pair had established independence. All 644 matches required review. A daily comparison of [AOC energy certificates](https://dadesobertes.seu-e.cat/dataset/hospitaletdellobregat-certificats-d-eficiencia-energetica) with [Generalitat records](https://analisi.transparenciacatalunya.cat/d/j6ii-t3w2) returned `insufficient_precision` because day and month were ambiguous on the AOC side. The [geometry source](https://analisi.transparenciacatalunya.cat/d/ne55-4fc5) returned 14 rows over ten pages. Twelve contained MultiPolygon geometries and two had no geometry. Source pages accessed 2026-12-25. Earlier captures retain their own access dates.
 
-Run `go test -count=1 -run TestExpansion ./internal/portalcatalog` for synthetic checks. For the private integration fixture set `CIVIC_MATRIX_QA` to the matrix audit directory and `CIVIC_EXPANSION_QA` to the directory containing `final.json` and `store/`. Run `CIVIC_BIN="$PWD/bin/0.31.0" go test -count=1 -run TestExpansionStdio ./integration`.
+Run `go test -count=1 -run TestExpansion ./internal/portalcatalog` for synthetic checks. For the private integration fixture set `CIVIC_MATRIX_QA` to the matrix audit directory and `CIVIC_EXPANSION_QA` to the directory containing `final.json` and `store/`. Run `CIVIC_BIN="$PWD/bin" go test -count=1 -run TestExpansionStdio ./integration`.

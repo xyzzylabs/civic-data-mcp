@@ -34,7 +34,7 @@ func TestUniversalDependencies(t *testing.T) {
 			continue
 		}
 		switch pkg {
-		case "cmd/civic-universal", "cmd/civic-universal-mcp", "internal/universal", "internal/module", "internal/stdio", "internal/version":
+		case "cmd/civic-universal", "cmd/civic-universal-mcp", "internal/universal", "internal/module", "internal/stdio", "internal/version", "internal/workflow":
 		default:
 			t.Errorf("universal host links %s", pkg)
 		}
@@ -42,18 +42,24 @@ func TestUniversalDependencies(t *testing.T) {
 }
 
 var providerTools = map[string][]string{
-	"barcelona":   {"read_traffic", "read_mobility_gauges", "get_coverage", "get_station_history", "get_observation_evidence"},
-	"catalonia":   {"read_idescat", "search_idescat", "plan_idescat_join", "list_catalonia_municipalities"},
-	"spain":       {"read_mobility_flows", "list_gtfs_rt", "list_gtfs_schedules", "read_gtfs_schedule", "read_gtfs_rt", "match_gtfs_rt", "get_gtfs_history", "gtfs_route_reliability"},
-	"weather":     {"get_weather_coverage", "get_weather_evidence"},
-	"spatial":     {"compare_periods", "query_spatial", "join_sources", "resolve_place", "get_geojson", "join_gtfs_context", "get_spatial_evidence"},
-	"portals":     {"replay_portal", "read_catalog_expansion", "assess_join_quality", "read_catalog_matrix", "search_portal_catalog", "get_portal_history", "plan_portal_join", "check_compatibility", "profile_portal", "join_portals"},
-	"research":    {"get_research_quality", "get_research_coverage", "read_research_panel"},
-	"discovery":   {"list_cities", "discover_sources", "search_datasets"},
-	"native":      {"describe_dataset", "query_data", "diff_versions"},
-	"evidence":    {"get_evidence"},
-	"planner":     {"plan_query"},
-	"diagnostics": {"doctor"},
+	"indicators":   {"semantic_catalog", "audit_equivalence", "list_indicators", "match_indicators", "compare_territories"},
+	"sourcedir":    {"discover_apis", "list_directories"},
+	"transportnet": {"route_transit", "transit_isochrone", "analyze_accessibility"},
+	"factors":      {"find_factors"},
+	"explore":      {"search", "list_categories", "related_datasets", "recommend_sources", "preview_dataset"},
+	"analytics":    {"analyze_table", "pivot_table", "analyze_series", "compare_groups"},
+	"barcelona":    {"read_traffic", "read_mobility_gauges", "get_coverage", "get_station_history", "get_observation_evidence"},
+	"catalonia":    {"read_idescat", "search_idescat", "plan_idescat_join", "list_catalonia_municipalities"},
+	"spain":        {"read_mobility_flows", "list_gtfs_rt", "list_gtfs_schedules", "read_gtfs_schedule", "read_gtfs_rt", "match_gtfs_rt", "get_gtfs_history", "gtfs_route_reliability"},
+	"weather":      {"get_weather_coverage", "get_weather_evidence"},
+	"spatial":      {"compare_periods", "query_spatial", "join_sources", "resolve_place", "get_geojson", "join_gtfs_context", "get_spatial_evidence"},
+	"portals":      {"replay_portal", "read_catalog_expansion", "assess_join_quality", "read_catalog_matrix", "search_portal_catalog", "get_portal_history", "plan_portal_join", "check_compatibility", "profile_portal", "join_portals"},
+	"research":     {"get_research_quality", "get_research_coverage", "read_research_panel"},
+	"discovery":    {"list_cities", "discover_sources", "search_datasets"},
+	"native":       {"describe_dataset", "query_data", "diff_versions"},
+	"evidence":     {"get_evidence"},
+	"planner":      {"plan_query"},
+	"diagnostics":  {"doctor"},
 }
 
 func universalBin(t *testing.T) string {
@@ -167,7 +173,12 @@ func openUniversal(t *testing.T, bin, store string, names []string, flags ...str
 			t.Fatalf("missing builtin %s", name)
 		}
 	}
-	if seen["import_table"] || seen["capture_portal"] {
+	for _, host := range []string{"execute_plan", "answer_query"} {
+		if seen[host] != slices.Contains(names, "planner") {
+			t.Fatalf("host tool %s not scoped to planner", host)
+		}
+	}
+	if seen["import_table"] || seen["capture_portal"] || seen["export_result"] {
 		t.Fatal("operator command exposed over MCP")
 	}
 	for region, tools := range providerTools {
@@ -228,6 +239,17 @@ func TestUniversalStdio(t *testing.T) {
 	check(t, os.WriteFile(path, data, 0600))
 	pin := object{"dataset_id": "sites", "format": "csv", "url": "https://example.org/sites", "access_date": "2024-06-01", "sha256": fmt.Sprintf("%x", sha256.Sum256(data))}
 	id := cli(t, bin, store, pin, "import_table", "-archive", path)["table_id"]
+	t.Run("independent table providers", func(t *testing.T) {
+		s := openUniversal(t, bin, store, []string{"explore", "analytics"})
+		preview := s.call(t, "preview_dataset", object{"table_id": id, "limit": 1})
+		if len(preview["rows"].([]any)) != 1 {
+			t.Fatal("missing table preview")
+		}
+		stats := s.call(t, "analyze_table", object{"table_id": id, "value": "value"})
+		if len(stats["rows"].([]any)) != 1 {
+			t.Fatal("missing table statistics")
+		}
+	})
 	t.Run("standalone", func(t *testing.T) {
 		s := openUniversal(t, bin, store, nil)
 		q := object{"table_id": id, "limit": 1, "columns": []string{"site_id"}}
@@ -252,7 +274,7 @@ func TestUniversalStdio(t *testing.T) {
 		}
 		s.call(t, "list_modules", object{})
 	})
-	for _, modules := range [][]string{{"barcelona"}, {"catalonia"}, {"spain"}, {"weather"}, {"spatial"}, {"research"}, {"portals"}, {"discovery"}, {"native"}, {"evidence"}, {"planner"}, {"diagnostics"}, {"spain", "barcelona", "catalonia"}} {
+	for _, modules := range [][]string{{"barcelona"}, {"catalonia"}, {"spain"}, {"weather"}, {"spatial"}, {"research"}, {"portals"}, {"discovery"}, {"native"}, {"evidence"}, {"planner"}, {"diagnostics"}, {"explore"}, {"analytics"}, {"transportnet"}, {"sourcedir"}, {"indicators"}, {"factors"}, {"spain", "barcelona", "catalonia"}} {
 		t.Run(strings.Join(modules, "+"), func(t *testing.T) {
 			s := openUniversal(t, bin, store, modules)
 			if slices.Contains(modules, "catalonia") {
@@ -421,7 +443,7 @@ func TestUniversalRealStdio(t *testing.T) {
 // exposing an online tool or giving the MCP client a writable path.
 func TestUniversalLockedDistribution(t *testing.T) {
 	bin, store := universalBin(t), t.TempDir()
-	names := []string{"barcelona", "catalonia", "spain", "discovery", "native", "evidence", "planner", "diagnostics", "spatial", "weather", "portals", "research"}
+	names := []string{"barcelona", "catalonia", "spain", "discovery", "native", "evidence", "planner", "diagnostics", "spatial", "weather", "portals", "research", "explore", "analytics", "indicators", "transportnet", "sourcedir", "factors"}
 	var args []string
 	for _, name := range names {
 		args = append(args, "-module", filepath.Join(bin, "modules", "civic-"+name))

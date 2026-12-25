@@ -26,7 +26,7 @@ These counts describe the releases checked on 2026-12-23. Each school column cou
 
 ## Select and install
 
-Run these examples from the checkout after [building](../README.md#run-a-two-hour-example). The same tool arguments work over stdio. The network stays off until the operator supplies `-online`.
+Run these examples from the checkout after [building](../README.md#install). The same tool arguments work over stdio. The network stays off until the operator supplies `-online`.
 
 ```sh
 store=$(mktemp -d)

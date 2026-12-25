@@ -145,14 +145,23 @@ func (t *Territories) resolveMunicipality(ctx context.Context, k *keyed) (string
 	if k.code == "" {
 		return t.locate(ctx, k)
 	}
-	code := k.code
+	code, ok := t.CanonicalMunicipality(k.code)
+	if !ok {
+		return "", "municipality_not_in_index", nil
+	}
+	return code, "", nil
+}
+
+// CanonicalMunicipality resolves an exact five-digit INE key or six-digit
+// municipal code in this boundary edition. A supplied sixth digit must match.
+func (t *Territories) CanonicalMunicipality(code string) (string, bool) {
 	if len(code) == 5 {
 		code = t.byINE[code]
 	}
 	if _, ok := t.Name(code); !ok {
-		return "", "municipality_not_in_index", nil
+		return "", false
 	}
-	return code, "", nil
+	return code, true
 }
 
 // locate uses the same OGC contains predicate as a spatial join. A boundary

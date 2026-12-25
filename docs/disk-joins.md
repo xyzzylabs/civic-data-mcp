@@ -1,6 +1,6 @@
 # Two-sided streaming joins
 
-Version 0.31.0 adds `disk_index:true` to `join_portals`, `check_compatibility` and the CLI operator command `export_join`. Use it when both inputs are large [pinned tables](bulk-joins.md#full-tables-partitions-and-equality-joins). Each side can be CSV or [flat Parquet](scaling.md#read-and-write-parquet). Both scans verify the pinned byte digests. Inputs can be read-only. The process needs a writable temporary directory.
+Set `disk_index:true` for `join_portals`, `check_compatibility` and the CLI operator command `export_join`. Use it when both inputs are large [pinned tables](bulk-joins.md#full-tables-partitions-and-equality-joins). Each side can be CSV or [flat Parquet](scaling.md#read-and-write-parquet). Both scans verify the pinned byte digests. Inputs can be read-only. The process needs a writable temporary directory.
 
 ## Run a join
 
@@ -10,7 +10,7 @@ Set `store`, `left_id` and `right_id` to a local store and two imported table ID
 set -eo pipefail
 umask 077
 work=$(mktemp -d)
-civic=bin/0.31.0/civic
+civic=bin/civic
 jq -n --arg a "$left_id" --arg b "$right_id" '{
   disk_index:true, grain:"hour", pair_radius_m:25, limit:5,
   left:{table_id:$a, space_fields:["lat","lon"], time_fields:["timestamp"],
@@ -60,7 +60,7 @@ For optional real checks, set `CIVIC_SCALE_QA` to the [traffic CSV audit](table-
 
 ```sh
 go test -count=1 -run '^TestDisk' ./internal/portaljoin
-CIVIC_BIN="$PWD/bin/0.31.0" go test -count=1 -v -timeout 5m -run '^TestScaleDisk' ./integration
+CIVIC_BIN="$PWD/bin" go test -count=1 -v -timeout 5m -run '^TestScaleDisk' ./integration
 ```
 
 The [TRAMS](barcelona-traffic.md#may-through-december-2024) capacity check matches May and October 2024 by year, segment and raw current-state code. It includes no-data codes and excludes ambiguous hours under the Europe/Madrid assumption. A separate count of raw CSV keys reproduced the 4,629,413,647 logical pairs and the final page. The months do not overlap. These counts describe join multiplicity only.

@@ -1,22 +1,40 @@
 # CLI and MCP tools
 
-For the universal distribution see [built-in table tools and optional modules](modules.md) and its [standalone schemas](../schemas/universal-v1.json). The [module directory](modules.md#add-a-provider) maps operations to executables. The [domain tool lists](modules.md#domain-providers) include module-specific spatial and weather evidence readers. This reference covers the full distribution.
+The CLI and MCP server accept the same JSON arguments for each shared tool. Run `civic schemas` with the same profile or module flags as your server, or inspect the client's `tools/list` response.
 
-The [default registry](../schemas/v1.json) has 45 offline tools. The [online registry](../schemas/online-v1.json) adds nine tools. Use the same JSON arguments with either transport. For a smaller list, choose a [profile](local-readiness.md). The [operator CLI](architecture.md) also handles ingestion, export and catalog maintenance.
+| Configuration | Tools | Reference |
+| --- | ---: | --- |
+| Universal, bare host | 3 | [Inventory, reading and aggregation](../schemas/universal-v1.json) |
+| Universal, all 18 providers | 73 | [Tools by provider](modules.md#add-a-provider) and [domain readers](modules.md#domain-providers) |
+| Full, default offline | 67 | [Offline schemas](../schemas/v1.json) and [smaller profiles](local-readiness.md#start-with-a-small-tool-list) |
+| Full, online | 76 | [Online schemas](../schemas/online-v1.json) and [store writes](clients.md#enable-public-requests) |
+
+The two full counts use the built-in catalog and `all` profile. A custom acquisition pack narrows the online list. The universal host runs offline even when every provider is enabled. Its six extra names are `list_modules`, `read_table`, `list_catalonia_municipalities`, `get_observation_evidence`, `get_spatial_evidence` and `get_weather_evidence`.
+
+The sections below cover the full distribution. Local file imports, exports and catalog maintenance are [operator CLI commands](architecture.md).
+
+Both distributions offer [resources, prompts, charts and maps](mcp-apps.md). Use [`export_result`](workflows.md#export-rows-locally) in the CLI for CSV, GeoJSON and Parquet files.
 
 ## Discovery and evidence
 
 | Tool | Example question |
 |---|---|
+| [`list_directories`, `discover_apis`](sourcedir.md) | Which APIs and dataset identifiers are present in this edition? Which access details changed? |
+| [`semantic_catalog`, `audit_equivalence`](semantics.md) | How much of the catalog has field descriptions? Which possible matches survive verification? |
+| [`list_indicators`, `match_indicators`](indicators.md) | Which sources share units and methodology? Which cross-publisher matches need review? |
+| [`search`, `list_categories`](explore.md) | Which local or catalog sources cover a topic, city or period? |
+| [`recommend_sources`, `related_datasets`](explore.md) | Which sources match my question and which saved samples overlap? |
+| [`preview_dataset`](explore.md) | Which fields and sample rows can I inspect before choosing a reader? |
+| [`answer_query`, `execute_plan`](workflows.md) | What does the local evidence show, and can I review the plan first? |
 | [`doctor`](local-readiness.md) | Which snapshots, dependencies, gaps and build fingerprints are present in this store? |
 | [`list_cities`](catalonia.md) | Which municipalities are configured and which files are installed? |
 | [`discover_sources`](packs.md) | Which reviewed releases can I install, and which are already here? |
-| `search_datasets` | Which local editions match *soroll*, *ruido* or *noise*? |
+| [`search_datasets`](search.md) | Which local editions match *soroll*, *ruido* or *noise*? |
 | [`describe_dataset`](sources.md) | Which fields, caveats and tools apply to this snapshot? |
 | [`plan_query`](planner.md) | Which local sources could answer a question about noise and bikes in April? |
 | [`query_data`](sources.md) | How many records have each road state code? Which weather readings lack a quality flag? |
 | [`diff_versions`](versions.md) | What changed between two publications, down to keyed rows? |
-| `get_evidence` | Which files, filters and calculation produced this answer? |
+| [`get_evidence`](versions.md) | Which files, filters and calculation produced this answer? |
 
 ## Portal access and acquisition
 
@@ -27,6 +45,18 @@ The [default registry](../schemas/v1.json) has 45 offline tools. The [online reg
 | [`capture_portal`, `replay_portal`](portals.md) | Can I preserve a public query with its original responses and replay it offline? Capture requires `-online`. |
 | [`search_portal`](packs.md) | Which Open Data BCN packages match a public keyword? Requires `-online`. |
 | [`prepare_dataset`](packs.md) | Can I install a verified source or retain a publisher revision? Requires `-online`. |
+
+## Descriptive analysis
+
+| Tool | Example question |
+|---|---|
+| [`compare_territories`](indicators.md) | What can I compare for the same indicator on common periods? |
+| [`find_factors`](factors.md) | Which other measures changed at the same time or earlier? |
+| [`route_transit`, `transit_isochrone`, `analyze_accessibility`](transportnet.md) | Where can I go within a time budget on a saved timetable? |
+| [`analyze_table`](analytics.md#distributions-and-correlations) | How does the distribution vary by territory? |
+| [`pivot_table`](analytics.md#pivots-and-measures) | What share of each group belongs to each category? |
+| [`compare_groups`](analytics.md) | How did the same measure change between regions or periods? |
+| [`analyze_series`](analytics.md#trends-seasons-and-gaps) | Which periods have gaps, a trend or unusual values? |
 
 ## Catalogs and joins
 
@@ -50,11 +80,11 @@ The [default registry](../schemas/v1.json) has 45 offline tools. The [online reg
 | [`plan_idescat_join`](idescat.md) | Which non-null cells share a calendar year, a published area or both? |
 | [`resolve_place`](places.md) | Where is Passeig de Gràcia 43? Is the address ambiguous? |
 | [`get_geojson`](places.md) | Can I map the stations around this building at noon? |
-| `get_coverage` | How many station-hours had a status update, and how many met the freshness rule? |
+| [`get_coverage`](bicing.md#count-hours) | How many station-hours had a status update, and how many met the freshness rule? |
 | [`get_weather_coverage`](power.md) | How many hours have both temperature and precipitation? How many are missing or dry? |
-| `get_station_history` | Which coordinates and bike inventory were reported for a station by a given time? |
+| [`get_station_history`](bicing.md) | Which coordinates and bike inventory were reported for a station by a given time? |
 | [`join_sources`](joins.md) | When do traffic, noise and bike reports overlap in a district? Which air and weather stations near a school reported on the same dates? |
-| `query_spatial` | Which noise levels and available bikes were reported within 500 m each hour? What weather data is available? |
+| [`query_spatial`](spatial.md) | Which noise levels and available bikes were reported within 500 m each hour? What weather data is available? |
 | [`compare_periods`](comparison.md) | How do bikes per station, empty stations and noise differ between wet and dry hours in the same area? |
 
 [Barcelona mobility inputs](mobility.md) have a separate April 2024 offline check with import instructions, source pins and limitations.

@@ -1,6 +1,16 @@
 # Universal host and optional providers
 
-Version 0.34.0 has two distributions. The universal host starts with three offline tools and zero regional providers. The full distribution retains its built-in registry, operator commands, profiles and opt-in acquisition. Both use the same [stdio implementation](../internal/stdio/) and [pinned table readers](../internal/core/tables/).
+Version 0.38.0 has two distributions. The universal host starts with three offline tools and zero regional providers. The full distribution retains its built-in registry, operator commands, profiles and opt-in acquisition. Both use the same [MCP transports](../internal/stdio/) and [pinned table readers](../internal/core/tables/).
+
+For a working client configuration, try [one city with discovery](clients.md#select-one-city). To move an existing installation, see [upgrading from 0.33.0](#upgrade-from-0330).
+
+| Operator choice | What it controls | Example |
+| --- | --- | --- |
+| `-module` | Which trusted executable supplies tools | `civic-discovery` adds three catalog tools |
+| `-pack` | Which metadata those tools can use | `vic.json` describes five datasets |
+| `-store` | Where the host and providers read observations by default | A private directory containing imported snapshots |
+| `-module-store` | Where one provider reads instead | A separate store of portal captures |
+| `-module-lock` | Which executables and metadata files must match the saved checksums | A [private lock](#pin-an-installation) replaces `-module` and `-pack` flags |
 
 ## Build a host with no regional code
 
@@ -41,7 +51,7 @@ The example keeps `01` as text, reports a decimal sum of `0.3` and counts one mi
 "$u/civic-data-mcp" -store "$store"
 ```
 
-The server uses stdio. The MCP client starts the executable with these arguments. No HTTP port, background service or network credential is required.
+The server waits for a client on stdio. In normal use the [MCP client](clients.md) starts the executable with these arguments. No HTTP port, background service or network credential is required.
 
 ## Add a provider
 
@@ -53,7 +63,7 @@ CGO_ENABLED=0 go build -trimpath -o "$u/modules/civic-barcelona" ./cmd/civic-bar
 echo '{}' | "$u/civic" -store "$store" -module "$u/modules/civic-barcelona" list_modules
 ```
 
-For a new installation with all three regional executables, run `bash scripts/build_universal.sh bin/regions barcelona catalonia spain`. For both distributions and all 12 providers, use `bash scripts/build_local.sh bin/0.34.0`. In that layout the universal commands and their optional providers live under `bin/0.34.0/universal/`. Building a provider leaves it disabled.
+For a new installation with all three regional executables, run `bash scripts/build_universal.sh bin/regions barcelona catalonia spain`. For both distributions and all 18 providers, use `bash scripts/build_local.sh bin/0.38.0`. In that layout the universal commands and their optional providers live under `bin/0.38.0/universal/`. Building a provider leaves it disabled.
 
 | Provider | Added operations | Data |
 |---|---:|---|
@@ -69,8 +79,14 @@ For a new installation with all three regional executables, run `bash scripts/bu
 | [Planner](../cmd/civic-planner/) | 1 | `plan_query` |
 | [Diagnostics](../cmd/civic-diagnostics/) | 1 | `doctor` |
 | [Evidence](../cmd/civic-evidence/) | 1 | `get_evidence` |
+| [Explore](explore.md) | 5 | `search`, `list_categories`, `recommend_sources`, `related_datasets`, `preview_dataset` |
+| [Analytics](analytics.md) | 4 | `analyze_table`, `pivot_table`, `compare_groups`, `analyze_series` |
+| [Indicators](semantics.md) | 5 | `semantic_catalog`, `audit_equivalence`, `list_indicators`, `match_indicators`, `compare_territories` |
+| [Source directories](sourcedir.md) | 2 | `list_directories`, `discover_apis` |
+| [Transit network](transportnet.md) | 3 | `route_transit`, `transit_isochrone`, `analyze_accessibility` |
+| [Factors](factors.md) | 1 | `find_factors` |
 
-The bare host exposes three tools. With the five providers from the former Extended it exposes 12. With every provider it exposes 51, including every name in the [full offline registry](tools.md). The six additional tools are `list_modules`, `read_table`, `list_catalonia_municipalities`, `get_observation_evidence`, `get_spatial_evidence` and `get_weather_evidence`.
+The bare host exposes three tools. The 0.35 planner enables two additional host operations, [`execute_plan` and `answer_query`](workflows.md). With the five providers from the former Extended the host exposes 14 tools. With every provider it exposes 73, including every name in the [full offline registry](tools.md). The six additional tools are `list_modules`, `read_table`, `list_catalonia_municipalities`, `get_observation_evidence`, `get_spatial_evidence` and `get_weather_evidence`.
 
 ## Select regional metadata
 
@@ -99,6 +115,22 @@ This selection adds 15 municipalities with 139 source entries. The metadata sear
 - The [Barcelona pack](../internal/packs/barcelona.json) supplies 38 dataset descriptions, provenance links and lookup terms in four languages. The [supplemental packs](../internal/packs/catalonia/) supply municipal profiles and city aliases. The Catalonia directory lists only selected supplemental municipalities with qualifying provincial codes. To activate just Vic, use `-pack "$PWD/internal/packs/catalonia/vic.json"`.
 - Native municipal joins bind known layouts to exact input pins and profiles from the selected packs. Supply the same metadata and store when reproducing a receipt. A data profile alone cannot enable a positional reader for unrelated input. [Generic tables](packs.md#add-a-local-table-without-go) retain their own field mapping.
 - Each invocation accepts at most 64 documents, 2 MiB each and 8 MiB total. Directories are limited to 1,024 entries. Use regular files. Duplicate cities, municipality codes, source keys, ambiguous aliases, malformed packs or a selection with no pack-aware provider fail at startup.
+
+## Upgrade from 0.37.0
+
+Rebuild the host and providers together and regenerate any module locks. The indicators provider adds [measurement matching](semantics.md#compare-measurements-across-publishers), [unit conversions](units.md) and [municipality code resolution](territory-matching.md). Existing tool names, pins and mappings still work. Counts and response digests can change. A verified installed [XVPCA release](indicators.md#compare-station-pollutants) contributes station and pollutant definitions. Use the same store and pack selection when comparing results across clients.
+
+## Upgrade from 0.36.0
+
+Build in a fresh directory and regenerate [locks](#pin-an-installation) after reviewing the new executables. The existing `indicators` provider includes [semantic inventory and equivalence checks](semantics.md). Use `comparison_only:true` in `list_indicators` for the previous comparison-focused list. Use the same store for a catalog and any publisher documents you want to join. Existing captures and packs remain readable.
+
+## Upgrade from 0.35.0
+
+Build in a fresh directory and regenerate [locks](#pin-an-installation) for the executables you choose. No store migration is required. Add `indicators`, `sourcedir`, `transportnet` or `factors` independently. The operator command [civic-directory](sourcedir.md) runs separately from the providers. Give `explore` access to the same store as `sourcedir` to search imported metadata. The universal host still starts with three tools.
+
+## Upgrade from 0.34.0
+
+Build in a fresh directory, use the 0.35 planner for reviewed execution and regenerate [locks](#pin-an-installation) after reviewing the executables. Existing data stores and packs are reusable. To add discovery and statistics independently, pass `explore` or `analytics` to the build script. Neither requires a regional provider. The host serves [resources, prompts and charts](mcp-apps.md) for active tools.
 
 ## Upgrade from 0.33.0
 
@@ -148,7 +180,7 @@ To replay an existing weather request and its receipt with just one executable, 
 Providers use the default store unless assigned their own. Start the server with repeated flags. Use absolute provider paths and absolute paths for store overrides.
 
 ```sh
-u="$PWD/bin/0.34.0/universal"
+u="$PWD/bin/0.38.0/universal"
 "$u/civic-data-mcp" -store "$store" \
   -module "$u/modules/civic-barcelona" -module-store "barcelona=$city_store" \
   -module "$u/modules/civic-catalonia" -module-store "catalonia=$region_store"
@@ -214,13 +246,13 @@ Use lowercase identifiers of 1–63 characters starting with a letter. Digits an
 
 Providers may opt into the startup settings in [the Go helper](../internal/module/metadata.go) with `capabilities.packs` or `capabilities.host`. The host first discovers the schema. Pack-aware providers then validate the selected files in a second discovery pass, which must return the same manifest. During a call the dedicated `CIVIC_PROVIDER_RUNTIME` environment entry carries only the negotiated local settings, with a 64 KiB limit. It includes pinned files for pack readers and the effective same-store tool names and fingerprints for host-aware providers. Existing v1 providers without capabilities receive the original environment. The client cannot set these values.
 
-The host accepts 16 providers, 64 tools per provider and 128 external tools combined. It enforces 4 KiB per request, 2 MiB per response or manifest and 8 MiB for all manifests. Discovery has a 15-second timeout per provider. Each call starts a separate process with a five-minute deadline. The server admits two concurrent calls. Per-call startup and executable hashing cost time.
+The host accepts 24 providers, 64 tools per provider and 128 external tools combined. It enforces 4 KiB per request, 2 MiB per response or manifest and 8 MiB for all manifests. Discovery has a 15-second timeout per provider. Each call starts a separate process with a five-minute deadline. The server admits two concurrent calls. Per-call startup and executable hashing cost time.
 
 **Trust boundary.** Modules run with the operator's OS permissions. A separate process and a clean environment do not sandbox code or prevent network access by a third-party executable. Use only reviewed, read-only providers, protect their directories and use OS isolation where needed. Locks detect changes but cannot protect a directory controlled by an attacker.
 
 ## Verification
 
-Run `go test -count=1 ./internal/module ./internal/core/tables` and `go test -count=1 -run '^TestUniversal' ./integration`. The tests check dependencies and embedded data, all 29 moved contracts, single and combined providers, altered locks, failed lookups, private table rejection and CLI versus MCP output. Set `CIVIC_UNIVERSAL_BIN` to a prebuilt directory with both hosts and all 12 providers, or let the tests build them.
+Run `go test -count=1 ./internal/module ./internal/core/tables` and `go test -count=1 -run '^TestUniversal' ./integration`. The tests check dependencies and embedded data, all 29 moved contracts, single and combined providers, altered locks, failed lookups, private table rejection and CLI versus MCP output. Set `CIVIC_UNIVERSAL_BIN` to a prebuilt directory with both hosts and all 18 providers, or let the tests build them.
 
 The optional [domain replay](../integration/domains_real_test.go) uses `CIVIC_UNIVERSAL_AUDIT` for the private audit root, its sibling `bin/0.32.0` for the comparison CLI and `CIVIC_DOMAIN_STORE` for the April observation cache. The older regional tests use `bin/0.31.0`. Set `CIVIC_DOMAIN_APRIL` to a separate April 2024 development directory with a `dataset.json` receipt and `research-store/` to check the panel reader. No test needs an experiment package for this check.
 

@@ -11,7 +11,7 @@ import (
 	"runtime/debug"
 )
 
-const Version = "0.34.0"
+const Version = "0.38.0"
 
 type Build struct {
 	Version  string `json:"version"`

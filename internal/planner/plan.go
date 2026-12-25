@@ -3,6 +3,7 @@ package planner
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"regexp"
 	"slices"
@@ -52,20 +53,31 @@ type PlanIssue struct {
 }
 
 type PlanSource struct {
-	DatasetID  string   `json:"dataset_id"`
-	SnapshotID string   `json:"snapshot_id,omitempty"`
-	Kind       string   `json:"kind,omitempty"`
-	Grain      string   `json:"source_grain,omitempty"`
-	Reason     string   `json:"reason"`
-	Synthetic  bool     `json:"synthetic"`
-	City       string   `json:"city,omitempty"`
-	Edition    string   `json:"edition_year,omitempty"`
-	Points     bool     `json:"point_geometry,omitempty"`
-	DateColumn string   `json:"date_column,omitempty"`
-	Stations   []string `json:"weather_stations,omitempty"`
+	URL         string   `json:"source_url,omitempty"`
+	AccessDate  string   `json:"access_date,omitempty"`
+	InputSHA256 string   `json:"input_sha256,omitempty"`
+	DatasetID   string   `json:"dataset_id"`
+	SnapshotID  string   `json:"snapshot_id,omitempty"`
+	Kind        string   `json:"kind,omitempty"`
+	Grain       string   `json:"source_grain,omitempty"`
+	Reason      string   `json:"reason"`
+	Synthetic   bool     `json:"synthetic"`
+	City        string   `json:"city,omitempty"`
+	Edition     string   `json:"edition_year,omitempty"`
+	Points      bool     `json:"point_geometry,omitempty"`
+	DateColumn  string   `json:"date_column,omitempty"`
+	Stations    []string `json:"weather_stations,omitempty"`
+}
+
+func (src *PlanSource) cite(m snapshot.Manifest) {
+	src.Synthetic = m.Input.Synthetic
+	if !src.Synthetic {
+		src.URL, src.AccessDate, src.InputSHA256 = m.Input.URL, m.AccessDate, m.Input.SHA256
+	}
 }
 
 type PlanResult struct {
+	PlanID            string              `json:"plan_id,omitempty" jsonschema:"Digest of a ready plan and its normalized request. Pass this and the original request to execute_plan."`
 	MobilityArguments map[string]any      `json:"mobility_arguments,omitempty" jsonschema:"Executable arguments for the chosen native mobility reader."`
 	Version           string              `json:"version"`
 	Status            string              `json:"status" jsonschema:"ready or blocked. Planning does not measure source coverage."`
@@ -572,7 +584,7 @@ func (p *PlanResult) selectSources(q PlanRequest, ids []string, local []snapshot
 		src := &p.Sources[i]
 		src.SnapshotID = s.ID
 		src.Kind, src.Grain = fusion.Capability(m)
-		src.Synthetic = m.Input.Synthetic
+		src.cite(m)
 		if first == nil {
 			first = &m
 		}
@@ -895,6 +907,18 @@ func Plan(ctx context.Context, cfg *inventory.Configuration, root string, q Plan
 		}
 		blocked.block("profile_required", "datasets", "Enable the all profile to call "+p.Tool+".")
 		return blocked, nil
+	}
+	if err == nil && p.Status == "ready" {
+		// Bind both the proposed operation and reviewed request. Replanning
+		// produces a new ID if an edition or an assumption changes.
+		b, e := json.Marshal(struct {
+			Request PlanRequest
+			Plan    PlanResult
+		}{q, p})
+		if e != nil {
+			return PlanResult{}, e
+		}
+		p.PlanID = snapshot.Hash(b)
 	}
 	return p, err
 }

@@ -140,7 +140,8 @@ func (p *PlanResult) mobility(ctx context.Context, root string, q PlanRequest, i
 	}
 	it := options[0]
 	a := it.Access
-	p.Sources = []PlanSource{{DatasetID: id, SnapshotID: it.Snapshot.ID, Kind: a.Scope, City: it.City, Edition: it.Year, Reason: "Installed mobility release", Synthetic: it.Snapshot.Source.Input.Synthetic}}
+	p.Sources = []PlanSource{{DatasetID: id, SnapshotID: it.Snapshot.ID, Kind: a.Scope, City: it.City, Edition: it.Year, Reason: "Installed mobility release"}}
+	p.Sources[0].cite(it.Snapshot.Source)
 	for _, need := range a.Requires {
 		switch need {
 		case "month":

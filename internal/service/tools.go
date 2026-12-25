@@ -7,9 +7,13 @@ import (
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/xyzzylabs/civic-data-mcp/internal/acquire"
 	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/spain/rail"
+	"github.com/xyzzylabs/civic-data-mcp/internal/analytics"
 	"github.com/xyzzylabs/civic-data-mcp/internal/contracts"
 	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/directory"
+	"github.com/xyzzylabs/civic-data-mcp/internal/explore"
+	"github.com/xyzzylabs/civic-data-mcp/internal/factors"
+	"github.com/xyzzylabs/civic-data-mcp/internal/indicators"
 	"github.com/xyzzylabs/civic-data-mcp/internal/module"
 	"github.com/xyzzylabs/civic-data-mcp/internal/packs"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portaljoin"
@@ -23,6 +27,8 @@ import (
 	"github.com/xyzzylabs/civic-data-mcp/internal/providers/search"
 	"github.com/xyzzylabs/civic-data-mcp/internal/providers/spatial"
 	"github.com/xyzzylabs/civic-data-mcp/internal/providers/weather"
+	"github.com/xyzzylabs/civic-data-mcp/internal/sourcedir"
+	"github.com/xyzzylabs/civic-data-mcp/internal/transportnet"
 )
 
 const MaxRequest = module.MaxRequest
@@ -170,5 +176,18 @@ func registry(cfg *configuration, path string, online bool, measurements string)
 		}
 		tools = append(tools, contextual("prepare_dataset", "Download and install one reviewed source key. Reuse verified local bytes when possible. Explicit refresh may install a new revision without deleting the original.", engine.Prepare))
 	}
+	var browse *module.Tool
+	for i := range tools {
+		if tools[i].Name == "browse_portal" {
+			browse = &tools[i]
+			break
+		}
+	}
+	tools = append(tools, explore.Tools(lib, cfg, browse)...)
+	tools = append(tools, analytics.Tools()...)
+	tools = append(tools, indicators.Tools(lib)...)
+	tools = append(tools, transportnet.Tools()...)
+	tools = append(tools, factors.Tools()...)
+	tools = append(tools, sourcedir.Tools()...)
 	return tools, nil
 }

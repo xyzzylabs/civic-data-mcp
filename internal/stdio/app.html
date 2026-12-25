@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Civic Data</title>
+<style>
+:root { color-scheme:light dark; --text:#122842; --line:#dae3e9; --teal:#007969; --soft:#eff6f7; --muted:#52647a; --accent:#b75208; --panel:#fff }
+@media(prefers-color-scheme:dark) {
+ :root { --text:#eaf1f7; --line:#364c60; --teal:#4bd6bd; --soft:#18303d; --muted:#b1bfce; --accent:#ffba72; --panel:#101d2a }
+}
+* { box-sizing:border-box }
+body { margin:0; color:var(--text); background:var(--panel); font:14px/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums }
+main { padding:14px; display:grid; grid-template-columns:minmax(0,1fr); gap:10px }
+header,nav { display:flex; align-items:center; flex-wrap:wrap; gap:7px }
+header { justify-content:space-between }
+h1 { margin:0; font-size:17px; font-weight:650; overflow-wrap:anywhere }
+p { margin:0; overflow-wrap:anywhere }
+#scope, #hint { white-space:pre-line; color:var(--muted); font-size:12px }
+#detail { background:var(--soft); border-radius:8px; padding:10px; white-space:pre-line }
+#detail:empty,nav:empty,#hint:empty { display:none }
+button,select { color:inherit; font:inherit; min-width:36px; max-width:100%; min-height:34px; background:var(--panel); border:1px solid var(--line); padding:3px 8px; border-radius:7px; cursor:pointer }
+button:hover,select:hover { border-color:var(--teal) }
+:focus-visible { outline:2px solid var(--teal) }
+select { flex:1 1 124px }
+svg { display:block; width:100%; overflow:hidden }
+svg.map { border-radius:9px; background:var(--soft); cursor:grab; touch-action:none }
+svg.map:active { cursor:grabbing }
+svg text { fill:var(--muted); font:11px system-ui,sans-serif; pointer-events:none }
+[data-i] { cursor:pointer }
+</style></head>
+<body><main id="panel">
+<header><h1>Civic Data</h1><p id="scope" role="status">Waiting for results</p></header>
+<nav aria-label="View controls"></nav>
+<div id="plot"></div>
+<p id="detail" aria-live="polite"></p>
+<p id="hint"></p>
+</main>
+<script>
+"use strict";
+const $=q=>document.querySelector(q), panel=$("#panel"), nav=$("nav"), plot=$("#plot");
+const teal="var(--teal)", accent="var(--accent)", line="var(--line)", ink="var(--text)";
+const text=x=>String(x ?? "").slice(0,200);
+const fmt=x=>x==null?"Missing":text(x);
+function svg(parent,tag,attrs,label){
+  const node=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+  if(label!=null)node.textContent=label;
+  parent.append(node);
+  return node;
+}
+function button(title,label,fn){
+  const b=document.createElement("button");
+  b.textContent=label;b.title=title;b.setAttribute("aria-label",title);b.onclick=fn;nav.append(b);
+}
+function options(label,labels,change){
+  const s=document.createElement("select");
+  s.setAttribute("aria-label",label);
+  labels.forEach((v,i)=>s.add(new Option(v,String(i))));
+  s.onchange=()=>change(s.selectedIndex);
+  nav.append(s);
+  return s;
+}
+function reset(title,scope=""){
+  $("h1").textContent=title;$("#scope").textContent=scope;
+  $("#detail").textContent="";$("#hint").textContent="";
+  nav.replaceChildren();plot.replaceChildren();redraw=null;
+}
+let redraw=null;
+function canvas(label){
+  const surface=svg(plot,"svg",{height:232,role:"img","aria-label":label});
+  const width=()=>Math.max(160,plot.clientWidth);
+  return [surface,width];
+}
+function mapView(data){
+  const features=data.features.slice(0,100);
+  if(!features.length){reset("No features on this page");return}
+  reset("Map · "+text(data.city||"WGS84"),features.length+" of "+(data.matched??features.length)+" matches");
+  const names=features.map((f,i)=>text(f.properties?.name||f.properties?.key||f.id||"Feature "+(i+1)));
+  const [surface,width]=canvas("Locations on this page, north up");
+  surface.classList.add("map");
+  const bounds=[180,90,-180,-90];
+  let budget=150000;
+  function vertex(pair){
+    const [lon,lat]=pair;
+    if(--budget<0 || !Number.isFinite(lon)||!Number.isFinite(lat)||Math.abs(lat)>90||Math.abs(lon)>180)throw Error();
+    bounds[0]=Math.min(bounds[0],lon);bounds[1]=Math.min(bounds[1],lat);
+    bounds[2]=Math.max(bounds[2],lon);bounds[3]=Math.max(bounds[3],lat);
+  }
+  const shapes=features.map(f=>{
+    const {type,coordinates:c}=f.geometry;
+    let paths;
+    switch(type){
+      case "Point":paths=[[c]];break;
+      case "LineString":paths=[c];break;
+      case "Polygon":paths=c;break;
+      case "MultiPolygon":paths=c.flat();break;
+      default:throw Error();
+    }
+    paths.forEach(path=>path.forEach(vertex));
+    return {type,paths};
+  });
+  const cx=(bounds[0]+bounds[2])/2, cy=(bounds[1]+bounds[3])/2;
+  const ratio=Math.max(.001,Math.cos(cy*Math.PI/180));
+  let zoom=1, dx=0,dy=0, index=0, drag;
+  const pick=options("Select feature",names,i=>{index=i;draw()});
+  button("Zoom out","−",()=>{zoom=Math.max(1,zoom/1.5);draw()});
+  button("Zoom in","+",()=>{zoom=Math.min(128,zoom*1.5);draw()});
+  button("Fit features","Fit",()=>{zoom=1;dx=dy=0;draw()});
+  surface.onpointerdown=e=>{
+    drag={x:e.clientX-dx,y:e.clientY-dy,hit:e.target.dataset.i,travel:0};
+    surface.setPointerCapture(e.pointerId);
+  };
+  surface.onpointermove=e=>{
+    if(!drag)return;
+    const nx=e.clientX-drag.x,ny=e.clientY-drag.y;
+    drag.travel+=Math.abs(nx-dx)+Math.abs(ny-dy);
+    if(drag.travel>4){dx=nx;dy=ny;draw()}
+  };
+  surface.onlostpointercapture=()=>{drag=null};
+  surface.onpointerup=()=>{
+    if(drag&&drag.travel<=4&&drag.hit!==undefined){index=Number(drag.hit);draw()}
+    drag=null;
+  };
+  function draw(){
+    const w=width(), h=232;
+    surface.replaceChildren();
+    const scale=zoom*Math.min((w-52)/Math.max(.001,(bounds[2]-bounds[0])*ratio),
+                             (h-56)/Math.max(.001,bounds[3]-bounds[1]));
+    const project=p=>[w/2+dx+(p[0]-cx)*ratio*scale,h/2+dy+(cy-p[1])*scale];
+    const spacing=scale/10**Math.ceil(Math.log10(scale/110));
+    const grid=spacing<35?spacing*4:spacing;
+    for(let x=(w/2+dx)%grid;x<w;x+=grid)svg(surface,"path",{d:"M"+x+" 0v"+h,stroke:line});
+    for(let y=(h/2+dy)%grid;y<h;y+=grid)svg(surface,"path",{d:"M0 "+y+"h"+w,stroke:line});
+    function shape({type,paths},i){
+      const active=i===index, stroke=active?accent:teal, attrs={"data-i":i};
+      if(type==="Point"){
+        const [x,y]=project(paths[0][0]);
+        svg(surface,"circle",{...attrs,cx:x,cy:y,r:active?7:4,fill:stroke,stroke:"var(--panel)","stroke-width":1.5});
+      }else{
+        const closed=type!=="LineString";
+        const d=paths.map(p=>"M"+p.map(project).join("L")+(closed?"Z":"")).join(" ");
+        svg(surface,"path",{...attrs,d,stroke,"stroke-width":active?3:1.75,"fill-rule":"evenodd",fill:closed?stroke:"none","fill-opacity":.18});
+      }
+    }
+    shapes.forEach((s,i)=>{if(i!==index)shape(s,i)});
+    shape(shapes[index],index);
+    svg(surface,"text",{x:w-28,y:17},"N ↑");
+    const span=10**Math.floor(Math.log10(100*111195/scale));
+    svg(surface,"path",{d:"M12 212v4h"+span*scale/111195+"v-4",stroke:ink,fill:"none"});
+    svg(surface,"text",{x:12,y:207},"≈ "+(span>=1000?span/1000+" km":span+" m"));
+    const selected=shapes[index], feature=features[index];
+    const info=selected.type==="Point"?selected.paths[0][0].slice(0,2).reverse().map(v=>v.toFixed(5)).join(", "):selected.type;
+    pick.selectedIndex=index;
+    $("#detail").textContent=names[index]+" · "+info+(feature.properties?.observed_at?"\n"+text(feature.properties.observed_at):"");
+  }
+  $("#hint").textContent="WGS84 · Local projection · Drag to pan, select to inspect. Coordinates shown as latitude, longitude.";
+  redraw=draw;draw();
+}
+function chartView(data){
+  const rows=(data.groups??data.rows??[]).slice(0,20);
+  if(!rows.length){reset("No rows on this page");return}
+  const fields=[];
+  const series=Object.hasOwn(rows[0],"period");
+  function add(name,read){
+    fields.push({name,read});
+  }
+  if(Array.isArray(rows[0].cells)){
+    rows[0].cells.forEach((c,j)=>{
+      add(text(c.column||"(blank)"),r=>r.cells[j]?.value);
+      if(data.request?.row_share)add(text(c.column)+" · Share (%)",r=>r.cells[j]?.row_share_percent);
+    });
+  }else if(data.groups){
+    add("Rows",r=>r.rows);
+    if(data.request?.value)for(const k of ["valid","missing","invalid","zeros","sum","min","max"])add(k,r=>r.numeric?.[k]);
+  }else{
+    for(const k of ["value","mean","median","stddev","correlation","min","max","difference","percent_change","baseline","comparison","rows","valid","missing","invalid","zeros"]){
+      if(Object.hasOwn(rows[0],k))add(k.replaceAll("_"," "),r=>r[k]);
+    }
+    const reference=rows.find(r=>r.percentiles?.length);
+    reference?.percentiles.forEach((q,i)=>add("P"+q.percentile,r=>r.percentiles?.[i]?.value));
+  }
+  if(!fields.length){reset("No numeric fields");return}
+  const req=data.request||{};
+  const group=req.row||(req.group_by||[]).join(", ");
+  const measure=[req.metric,req.value,req.denominator?"/ "+req.denominator:""].filter(Boolean).join(" ");
+  const title=(measure||(data.groups?"Grouped counts":"Analysis"))+(group?" by "+group:"");
+  reset(text(title),rows.length+" of "+(data.total_rows??data.total_groups??rows.length)+(data.groups?" groups":" rows"));
+  const names=rows.map(r=>{
+    const keys=r.key??r.group??[];
+    const group=keys.length?keys.map(k=>text(k)||"(blank)").join(" / "):"All rows";
+    return text(r.period??r.label??group)||"(blank)";
+  });
+  let index=0, metric=0, lines=series;
+  options("Measure",fields.map(f=>f.name),j=>{metric=j;draw()});
+  const pick=options("Select row",names,i=>{index=i;draw()});
+  if(series)button("Switch lines and bars","Line / bar",()=>{lines=!lines;draw()});
+  const [surface,width]=canvas("Chart for rows on the current page");
+  surface.onclick=e=>{
+    const i=e.target.dataset.i;
+    if(i!==undefined){index=Number(i);draw()}
+  };
+  function draw(){
+    surface.replaceChildren();
+    const w=width(), n=rows.length, left=60, step=(w-left-8)/n;
+    const field=fields[metric], raw=rows.map(field.read);
+    const values=raw.map(x=>x!=null&&x!==""&&Number.isFinite(Number(x))?Number(x):null);
+    const clean=values.filter(x=>x!=null);
+    let lo=Math.min(0,...clean),hi=Math.max(0,...clean);
+    if(hi===lo)hi=1;
+    const magnitude=Math.max(Math.abs(hi),Math.abs(lo));
+    const y=v=>18+165*((hi/magnitude)-(v/magnitude))/((hi/magnitude)-(lo/magnitude));
+    const x=i=>left+step*(i+.5);
+    for(let i=0;i<5;i++){
+      const v=lo*(1-i/4)+hi*(i/4);
+      svg(surface,"path",{d:"M"+left+" "+y(v)+"H"+(w-8),stroke:line});
+      const tick=Number(v.toPrecision(4));
+      svg(surface,"text",{x:left-6,y:y(v)+4,"text-anchor":"end"},String(tick).length>8?tick.toExponential(1):tick);
+    }
+    svg(surface,"path",{d:"M"+left+" "+y(0)+"H"+(w-8),stroke:"var(--muted)"});
+    if(lines){
+      let drawing=false,d="";
+      values.forEach((v,i)=>{
+        if(v==null){drawing=false;return}
+        d+=(drawing?"L":"M")+x(i)+" "+y(v);drawing=true;
+      });
+      if(d)svg(surface,"path",{d,stroke:teal,"stroke-width":2,fill:"none"});
+    }
+    values.forEach((v,i)=>{
+      const fill=field.name==="value"&&rows[i].anomaly?accent:i===index?ink:teal;
+      if(v==null){
+        svg(surface,"text",{x:x(i),y:103,"text-anchor":"middle"},"×");
+      }else if(lines||v===0){
+        svg(surface,"circle",{cx:x(i),cy:y(v),r:i===index?5:3,fill});
+      }else{
+        svg(surface,"rect",{x:x(i)-.34*step,y:Math.min(y(v),y(0)),width:.68*step,
+                           height:Math.abs(y(v)-y(0)),rx:2,fill});
+      }
+      const limit=Math.max(4,Math.min(16,Math.floor((w-left)/16)));
+      const label=names[i].length>limit?names[i].slice(0,limit-1)+"…":names[i];
+      if(i===0||n>1&&i===n-1&&w>=320){
+        svg(surface,"text",{x:i===0?left:w-8,y:208,"text-anchor":i===0?"start":"end"},label);
+      }
+      svg(surface,"rect",{"data-i":i,x:x(i)-step/2,y:7,width:step,height:185,fill:teal,"fill-opacity":i===index ? .07 : 0});
+    });
+    pick.selectedIndex=index;
+    const note=rows[index].gap?" · Gap":field.name==="value"&&rows[index].anomaly?" · Anomaly":"";
+    $("#detail").textContent=names[index]+" · "+field.name+"  "+fmt(raw[index])+note;
+    $("#hint").textContent=["Select a row to inspect.",clean.length<n?"× Missing value.":"",
+      field.name==="value"&&rows.some(r=>r.anomaly)?"Orange marks anomalies.":"",data.next_offset!=null?"More rows available.":""].filter(Boolean).join(" ");
+  }
+  redraw=draw;draw();
+}
+function render(params){
+  if(params?.isError){reset("Tool returned an error");return}
+  const data=params?.structuredContent;
+  if(!data){reset("No structured data");return}
+  if(data.geojson?.type==="FeatureCollection"){
+    mapView({...data.geojson,matched:data.access?.targets??data.reachable_stations});
+    const walking=data.request?.geometry==="walk_catchments";
+    $("#hint").textContent=[walking?"Scheduled reach · Approximate walking areas ignore barriers.":"Scheduled reach · Local timetable only.",data.next_offset!=null?"More results available.":""].filter(Boolean).join(" ");
+  }else if(data.status==="blocked"||data.status==="completed"){
+    if(data.result?.type==="FeatureCollection")mapView(data.result);
+    else {
+      reset(data.status==="blocked"?"Plan blocked":"Query result");
+      $("#detail").textContent=data.answer_text||"Preview\n"+JSON.stringify(data.result??data.plan?.issues??{},null,2).slice(0,800);
+    }
+    $("#hint").textContent=[$("#hint").textContent,...(data.warnings||[])].filter(Boolean).map(v=>String(v).slice(0,700)).join("\n");
+  }else if(data.type==="FeatureCollection")mapView(data);
+  else chartView(data);
+}
+// The sandbox relays messages from the host. Never request data or invoke tools.
+let ready=false, previousHeight=0, previousWidth=0;
+function send(message){window.parent.postMessage({jsonrpc:"2.0",...message},"*")}
+function resize(){
+  const height=Math.ceil(panel.getBoundingClientRect().height);
+  if(ready&&previousHeight!==height){
+    previousHeight=height;
+    send({method:"ui/notifications/size-changed",params:{height}});
+  }
+  if(previousWidth!==panel.clientWidth){previousWidth=panel.clientWidth;redraw?.()}
+}
+const observer=new ResizeObserver(resize);
+observer.observe(panel);
+function receive(event){
+  const msg=event.data;
+  if(event.source!==window.parent||msg?.jsonrpc!=="2.0")return;
+  if(!ready){
+    if(msg.id!==1||!msg.result||msg.method)return;
+    ready=true;
+    send({method:"ui/notifications/initialized",params:{}});
+    resize();
+  }else if(msg.method==="ui/notifications/tool-input"){
+    reset("Civic Data","Waiting for results");
+  }else if(msg.method==="ui/notifications/tool-result"){
+    try{render(msg.params)}catch{reset("Could not display this result. See the JSON response.")}
+  }else if(msg.method==="ui/notifications/tool-cancelled"){
+    reset("Request cancelled");
+  }else if(msg.method==="ui/resource-teardown"){
+    observer.disconnect();window.removeEventListener("message",receive);
+    reset("");send({id:msg.id,result:{}});
+  }else if(msg.method==="ping")send({id:msg.id,result:{}});
+  else if(msg.id!=null&&msg.method)send({id:msg.id,error:{code:-32601,message:"Method not found"}});
+}
+window.addEventListener("message",receive);
+send({id:1,method:"ui/initialize",params:{protocolVersion:"2026-01-26",appInfo:{name:"civic-data-view",version:"1.0.0"},appCapabilities:{availableDisplayModes:["inline"]}}});
+</script></body></html>

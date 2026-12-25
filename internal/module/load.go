@@ -29,7 +29,7 @@ type Info struct {
 }
 
 const (
-	maxModules       = 16
+	maxModules       = 24
 	maxExec          = 256 << 20
 	maxTotalManifest = 8 << 20
 	maxTotalTools    = 128
@@ -156,7 +156,11 @@ func (e executable) bind(tool Tool, store string) (Tool, error) {
 			return nil, err
 		}
 		var data map[string]any
-		if !jsoncheck.UniqueJSON(response) || json.Unmarshal(response, &data) != nil || data == nil || out.Validate(data) != nil {
+		var rowPath []string
+		if name == "preview_dataset" {
+			rowPath = []string{"rows"}
+		}
+		if !jsoncheck.UniqueRecordJSON(response, rowPath...) || json.Unmarshal(response, &data) != nil || data == nil || out.Validate(data) != nil {
 			return nil, failure("invalid_module_response", "module result does not match its output schema")
 		}
 		// Forward verified original bytes, preserving decimal and integer precision.
@@ -170,25 +174,26 @@ func (e executable) bind(tool Tool, store string) (Tool, error) {
 // Load reads every manifest before publishing any tools. No user arguments
 // are used in discovery and unknown store assignments fail startup.
 func Load(ctx context.Context, specs []Spec, stores map[string]string, builtins []string) ([]Tool, []Info, error) {
-	return load(ctx, specs, stores, builtins, nil, "", nil)
+	return load(ctx, specs, stores, builtins, nil, "", nil, nil)
 }
 
 // Compose binds provider handlers once the effective store and complete local
 // tool selection are known. The shell environment is never forwarded.
-func Compose(ctx context.Context, specs []Spec, stores map[string]string, builtin []Tool, root string, packs []PackSpec) ([]Tool, []Info, error) {
+func Compose(ctx context.Context, specs []Spec, stores map[string]string, builtin []Tool, root string, packs []PackSpec, derive func([]Tool) []Tool) ([]Tool, []Info, error) {
 	var names []string
 	for _, t := range builtin {
 		names = append(names, t.Name)
 	}
-	return load(ctx, specs, stores, names, builtin, root, packs)
+	return load(ctx, specs, stores, names, builtin, root, packs, derive)
 }
 
-func load(ctx context.Context, specs []Spec, stores map[string]string, builtins []string, builtin []Tool, root string, packs []PackSpec) ([]Tool, []Info, error) {
+func load(ctx context.Context, specs []Spec, stores map[string]string, builtins []string, builtin []Tool, root string, packs []PackSpec, derive func([]Tool) []Tool) ([]Tool, []Info, error) {
 	if len(specs) > maxModules {
 		return nil, nil, fmt.Errorf("at most %d modules", maxModules)
 	}
 	names := map[string]bool{}
-	reserved := map[string]bool{"schemas": true, "version": true, "import_table": true, "export_parquet": true,
+	reserved := map[string]bool{"schemas": true, "version": true, "import_table": true, "export_parquet": true, "export_result": true,
+		"list_portals": true, "browse_portal": true, "search_portal": true, "query_portal": true, "describe_portal_dataset": true,
 		"lock_modules": true, "prepare_dataset": true, "capture_portal": true, "prepare_gtfs": true, "capture_gtfs": true}
 	for _, name := range builtins {
 		reserved[name] = true
@@ -269,7 +274,7 @@ func load(ctx context.Context, specs []Spec, stores map[string]string, builtins 
 
 		info := Info{Name: m.Name, Version: m.Version, SHA256: sum}
 		for _, t := range m.Tools {
-			if reserved[t.Name] {
+			if reserved[t.Name] || t.Name == "answer_query" || t.Name == "execute_plan" {
 				return nil, nil, fmt.Errorf("duplicate or reserved tool %q", t.Name)
 			}
 			bound, err := e.bind(t, stores[m.Name])
@@ -290,6 +295,25 @@ func load(ctx context.Context, specs []Spec, stores map[string]string, builtins 
 	}
 	if len(packs) != 0 && packReaders == 0 {
 		return nil, nil, fmt.Errorf("no selected provider accepts metadata packs")
+	}
+	// Derived operations are bound to the planner's store. They can
+	// dispatch only to tools in the same scope, even for custom providers.
+	if derive != nil && roots["plan_query"] != "" {
+		target := roots["plan_query"]
+		var same []Tool
+		for _, t := range tools {
+			if roots[t.Name] == target {
+				same = append(same, t)
+			}
+		}
+		for _, t := range derive(same) {
+			if reserved[t.Name] || len(tools) >= maxTotalTools {
+				return nil, nil, fmt.Errorf("cannot register host operation %s", t.Name)
+			}
+			reserved[t.Name] = true
+			roots[t.Name] = target
+			tools = append(tools, t)
+		}
 	}
 	for name, s := range hosts {
 		target := base

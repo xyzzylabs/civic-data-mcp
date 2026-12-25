@@ -5,8 +5,13 @@ The project ships one Go module and two distributions. Each has a CLI and MCP se
 | Component | Responsibility |
 |---|---|
 | [Universal CLI](../cmd/civic-universal/), [MCP](../cmd/civic-universal-mcp/) and [host](../internal/universal/) | Register three generic table and discovery operations plus the explicitly enabled [provider tools](../internal/module/). |
-| [Shared stdio transport](../internal/stdio/) | Advertise the selected registry, bound concurrent requests and return matching text and structured JSON. |
-| [Full CLI](../cmd/civic/) and [MCP stdio](../cmd/civic-data-mcp/) | Parse client input and deliver results. The CLI also owns file paths and operator commands. |
+| [Shared stdio and HTTP transports](../internal/stdio/) | Advertise the selected registry, bound concurrent requests and return matching text and structured JSON. |
+| [Full CLI](../cmd/civic/) and [MCP server](../cmd/civic-data-mcp/) | Parse client input and deliver results. The CLI also owns file paths and operator commands. |
+| [Workflow](../internal/workflow/) | Bind reviewed plans to enabled readers on the same store. Only the CLI can export files. |
+| [Explore](../internal/explore/) and [analytics](../internal/analytics/) | Search local holdings and catalogs, inspect rows and compute descriptive statistics. Both are optional in the universal distribution. |
+| [Source directories](../internal/sourcedir/) and [operator import](../cmd/civic-directory/) | Capture one publisher metadata document outside MCP. Identify routes and compare editions offline. |
+| [Indicators](../internal/indicators/) and [factors](../internal/factors/) | Match definitions, compare territories and screen changes in aligned time series. |
+| [Transport network](../internal/transportnet/) | Compute journeys and reachability from one verified static timetable. |
 | [Domain tool definitions](../internal/providers/) | Share typed constructors, request constraints and descriptions between the full registry and the independent offline executables. |
 | [Contracts](../internal/contracts/) and [provider protocol](../internal/module/) | Apply schema rules and object checks before opening the store. Validate manifests, names, pinned executable digests and response schemas. |
 | [Service](../internal/service/) | Assemble [profiles](local-readiness.md), apply input and output limits, expose [tool schemas](tools.md) and dispatch queries. |
@@ -44,8 +49,10 @@ Publishers with independent release cycles can implement the [versioned executab
 2. For a new page API, add a restricted endpoint constructor, parser, byte limits and offline replay in the [portal layer](portals.md). Preserve source digests, timestamps and native row IDs where available.
 3. For a new domain format, put the reader in the appropriate adapter package. Keep units, missing-value codes, time interpretation and publisher exceptions there. Reuse an existing tool unless a new operation is necessary.
 4. For a previously unknown field exception, verify the publisher and dataset ID. Link to evidence, scope the rule to that publisher and test that unrelated sources keep their original interpretation.
-5. Exercise the CLI and stdio on identical fixtures. Check the [schemas](../schemas/), digest mismatch and offline replay. See the [contribution checks](../README.md#check-a-contribution).
+5. Exercise the CLI and stdio on identical fixtures. Check the [schemas](../schemas/), digest mismatch and offline replay. See the [contribution checks](../README.md#contributing).
 
 ## Upgrading from 0.30.0
 
-Existing executable names, pack paths and store layouts stay in place. The versioned local build uses a fresh directory. Previous commands remain available. The [source fingerprint](local-readiness.md) changes when Go packages move. The default pack registry digest and acquisition order are unchanged. Go imports inside the module now use `internal/core/...` and `internal/adapters/...`. No migration of saved observations is required.
+The full CLI and server keep their executable names and store layout. Build into a fresh directory. The reviewed source pins and their order are preserved. Existing observations need no migration.
+
+The [source fingerprint](local-readiness.md) changes when Go packages move. The full registry digest also changes because it covers the serialized packs, including catalog entries and aliases. The universal host fingerprints the selected pack files in order. Compare like configurations when checking digests. For a 0.33.0 universal installation, [replace Extended and create a fresh lock](modules.md#upgrade-from-0330).
