@@ -5,7 +5,7 @@ export LC_ALL=C
 export CGO_ENABLED=0
 export GOWORK=off
 export GOPROXY=off
-out=${1:-bin/0.40.0}
+out=${1:-bin/0.41.0}
 if [[ -e "$out" || -L "$out" ]]; then
   echo "Choose a new output directory" >&2
   exit 2

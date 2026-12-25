@@ -88,21 +88,23 @@ func publisherClock(raw string) clockRange {
 }
 
 type Freshness struct {
-	Status        string              `json:"status"`
-	Downstream    string              `json:"downstream,omitempty"`
-	Copy          *sourcedir.Revision `json:"downstream_revision,omitempty"`
-	Original      *sourcedir.Revision `json:"upstream_revision,omitempty"`
-	Reason        string              `json:"reason,omitempty"`
-	MinimumHours  *int64              `json:"minimum_lag_hours,omitempty"`
-	MaximumHours  *int64              `json:"maximum_lag_hours,omitempty"`
-	ValueEvidence string              `json:"value_evidence,omitempty"`
+	DistributionKind string              `json:"distribution_kind" jsonschema:"Selected CKAN resource download route. upstream_api targets the linked dataset and may apply different filters. publisher_file points to the local download. unknown means neither route was verified. Clocks do not date the download contents."`
+	DatastoreActive  *bool               `json:"datastore_active,omitempty" jsonschema:"Whether CKAN advertises a DataStore for this resource. Its rows may differ from the linked download."`
+	Status           string              `json:"status"`
+	Downstream       string              `json:"downstream,omitempty"`
+	Copy             *sourcedir.Revision `json:"downstream_revision,omitempty"`
+	Original         *sourcedir.Revision `json:"upstream_revision,omitempty"`
+	Reason           string              `json:"reason,omitempty"`
+	MinimumHours     *int64              `json:"minimum_lag_hours,omitempty"`
+	MaximumHours     *int64              `json:"maximum_lag_hours,omitempty"`
+	ValueEvidence    string              `json:"value_evidence,omitempty"`
 }
 
 func freshness(a, b docMarker, p *PairDocumentation) *Freshness {
 	if p == nil || p.Link == "" || p.Link == "shared_reference" {
 		return nil
 	}
-	f := &Freshness{Status: "unknown"}
+	f := &Freshness{Status: "unknown", DistributionKind: "unknown"}
 	field := p.LeftField
 	switch p.Link {
 	case "left_references_right":
@@ -134,6 +136,7 @@ func freshness(a, b docMarker, p *PairDocumentation) *Freshness {
 		f.Reason = "different_metadata_days"
 		return f
 	}
+	f.DistributionKind, f.DatastoreActive = f.Copy.CKANDistribution(b.key.host, b.key.id)
 	l, r := publisherClock(f.Copy.Value), publisherClock(f.Original.Value)
 	day, err := time.Parse(time.DateOnly, a.d.Date)
 	if err != nil || l.low.IsZero() || r.low.IsZero() {

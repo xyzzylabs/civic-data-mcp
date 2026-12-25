@@ -46,6 +46,7 @@ func semanticRules(name string, s *jsonschema.Schema) {
 		v := s.Properties["values"].Properties
 		one, keys, pages, flags := 1, 5, 8, 4
 		v["keys"].MinItems, v["keys"].MaxItems = &one, &keys
+		v["keys"].Items.Properties["period"].Enum = []any{"year", "month"}
 		previous := v["prior_upstream_sample_ids"]
 		previous.MinItems, previous.MaxItems = &one, &pages
 		previous.Items.Pattern = snapshot.DigestPattern.String()
@@ -55,6 +56,7 @@ func semanticRules(name string, s *jsonschema.Schema) {
 			side["sample_ids"].Items.Pattern = snapshot.DigestPattern.String()
 			side["flags"].MaxItems = &flags
 			side["decimal"].Enum = []any{"dot", "comma"}
+			side["integer_grouping"].Enum = []any{"dot", "comma"}
 		}
 	}
 	if p := s.Properties["measurement"]; p != nil {

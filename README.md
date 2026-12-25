@@ -1,6 +1,6 @@
 # Civic Data MCP
 
-[![CI](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml) &nbsp; **0.40.0** · [Go 1.25+](go.mod) · [MIT](LICENSE)
+[![CI](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml) &nbsp; **0.41.0** · [Go 1.25+](go.mod) · [MIT](LICENSE)
 
 **A Model Context Protocol server and Go CLI for public data.**
 

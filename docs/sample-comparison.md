@@ -39,6 +39,14 @@ For the [ICAEN electricity series](https://analisi.transparenciacatalunya.cat/d/
 
 Start from an unfiltered first-page catalog capture on a supported Socrata or CKAN DataStore route. Use 1–12 projected fields, up to 6 exact filters, a limit of 1–500 and an offset of 0–10,000. Include Socrata filter fields in the projection. Requests are limited to 16 KiB. No custom URL or expression is accepted. A provider can return extra fields in the raw response. Keep this store private. An empty page has a receipt and no `sample_id`. When `more` is true, request the next offset by adding the limit. Pages may change between requests.
 
+## Verify counts and reporting periods
+
+Use `values.integer_counts:true` only for `reported_incidents` or `dwellings` after confirming the counting unit in both publisher definitions. The field name alone is insufficient. For example, the [Catalan rent series](https://analisi.transparenciacatalunya.cat/d/qww9-bvhh) defines `habitatges` as registered rental contracts. This mode requires nonnegative integers and refuses conflicting units and `decimal`. It leaves the semantic catalog unchanged.
+
+A side may set `integer_grouping` to `dot` or `comma` for text counts with groups of three digits. The [Castelldefels DataStore](https://dadesobertes.seu-e.cat/dataset/castelldefels-dades-d-incidents-operatius-gestionats-pel-cat112) uses `1.023` for an incident count reported as `1023` by [CAT112](https://analisi.transparenciacatalunya.cat/d/jq8m-d7cw). With explicit dot grouping these match. JSON fractional numbers, malformed groups and mixed separators stay invalid in count mode. These publisher definitions and rows were checked on 2026-12-25.
+
+To check later periods even when all shared values agree, mark the [period components of the observation key](source-history.md#verify-the-last-reporting-period).
+
 ## Check an earlier upstream edition
 
 For directly linked sources, `freshness` reports publisher clock evidence separately from `values`. Supply `values.prior_upstream_sample_ids` to test which changed upstream values the copy matches. See [eligibility and interpretation](source-history.md#check-for-older-copies).
@@ -65,7 +73,7 @@ The same `audit.json` works as MCP arguments. The full server and the [indicator
 
 * Provide one to eight consecutive `sample_ids` per side, within 64 MiB combined. Every page must match its original metadata receipt, dataset, resource and mode. Each side needs the same projection, filters, limit and access date throughout. Data dates may differ from the metadata date. Check both page receipts.
 * Use one to five exact field pairs. String and JSON number keys compare by text. Leading zeroes matter. Use `municipality:true` on one key pair and supply `territory_table_ids` to [resolve municipal codes](territory-matching.md). Unknown or colliding aliases stop the check. Other keys stay literal.
-* A unique field with the requested measurement ID is selected automatically. Use `field` on a side to disambiguate. [Unit conversion](units.md) uses exact rational arithmetic. Text fractions require `decimal:"dot"` or `decimal:"comma"`. Group separators, scientific notation, unsupported units and rounding tolerances are outside this check.
+* A unique field with the requested measurement ID is selected automatically. Use `field` on a side to disambiguate. [Unit conversion](units.md) uses exact rational arithmetic. Text fractions require `decimal:"dot"` or `decimal:"comma"`. Fractional values do not accept grouping. Scientific notation, unsupported units and rounding tolerances are outside this check.
 * Name up to four projected `flags` per side. Any nonblank flag, including a zero flag, excludes the row. This is conservative for fields containing explanatory notes. Missing flag cells behave like blank ones. The operator must identify suppression conventions. Numeric sentinels outside a flag field are ordinary numbers.
 * Read `values` for the expanded windows. The sibling `sample` and `territory` still describe the original catalog captures. Counts of flagged, missing and invalid numbers are mutually exclusive per side. Key quality is separate. Duplicate keys on either side exclude the entire common key. No averaging or filling is performed.
 * `equal_in_samples` requires complete one-to-one agreement across the supplied windows with no pagination signal. `equal_on_subset` means only a subset could be checked or more pages may exist. `differences` takes precedence whenever any checked value differs. `no_common_keys` and `no_usable_values` give no evidence of agreement. A complete filtered query still covers only that selection.

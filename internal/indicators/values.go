@@ -16,35 +16,42 @@ import (
 // ValueRequest deliberately requires the operator to identify the observation
 // key. Matching measure names do not identify a population or a time axis.
 type ValueRequest struct {
-	Prior []string   `json:"prior_upstream_sample_ids,omitempty" jsonschema:"Earlier pages of the identical upstream query for a directly linked pair. Requires both current samples on one later day."`
-	Left  ValueSide  `json:"left"`
-	Right ValueSide  `json:"right"`
-	Keys  []ValueKey `json:"keys" jsonschema:"One to five pairs of exact key fields in the same order. No date truncation or padding."`
+	IntegerCounts bool       `json:"integer_counts,omitempty" jsonschema:"Explicitly compare nonnegative counts for reported_incidents or dwellings after checking publisher definitions. Never overrides incompatible units."`
+	Prior         []string   `json:"prior_upstream_sample_ids,omitempty" jsonschema:"Earlier pages of the identical upstream query for a directly linked pair. Requires both current samples on one later day."`
+	Left          ValueSide  `json:"left"`
+	Right         ValueSide  `json:"right"`
+	Keys          []ValueKey `json:"keys" jsonschema:"One to five pairs of exact key fields in the same order. No date truncation or padding."`
 }
 type ValueKey struct {
-	Left         string `json:"left"`
-	Right        string `json:"right"`
-	Municipality bool   `json:"municipality,omitempty" jsonschema:"Resolve this pair using territory_table_ids. Reject unknown or colliding codes."`
+	MonthEnds    map[string]int `json:"month_ends,omitempty" jsonschema:"Optional mapping from exact period labels to their final calendar month (1..12). Mark this key as month. Labels stay distinct."`
+	Period       string         `json:"period,omitempty" jsonschema:"Optional period component for a coverage check. Mark one year and optionally one month. Exact keys are unchanged."`
+	Left         string         `json:"left"`
+	Right        string         `json:"right"`
+	Municipality bool           `json:"municipality,omitempty" jsonschema:"Resolve this pair using territory_table_ids. Reject unknown or colliding codes."`
 }
 type ValueSide struct {
-	IDs     []string `json:"sample_ids" jsonschema:"One to eight contiguous civic-expand page IDs from the same query and day."`
-	Field   string   `json:"field,omitempty" jsonschema:"Required when multiple fields share this measurement ID."`
-	Decimal string   `json:"decimal,omitempty" jsonschema:"dot or comma for text fractions. Group separators are unsupported. JSON numbers always use dot."`
-	Flags   []string `json:"flags,omitempty" jsonschema:"Up to four projected note or flag fields. Any nonblank value excludes the observation."`
+	IntegerGrouping string `json:"integer_grouping,omitempty" jsonschema:"For integer_counts only. Optional separator between thousands in text counts. Does not reinterpret JSON numbers."`
+	counts          bool
+	IDs             []string `json:"sample_ids" jsonschema:"One to eight contiguous civic-expand page IDs from the same query and day."`
+	Field           string   `json:"field,omitempty" jsonschema:"Required when multiple fields share this measurement ID."`
+	Decimal         string   `json:"decimal,omitempty" jsonschema:"dot or comma for text fractions. Use integer_grouping separately for counts. JSON numbers always use dot."`
+	Flags           []string `json:"flags,omitempty" jsonschema:"Up to four projected note or flag fields. Any nonblank value excludes the observation."`
 }
 
 type ValueCheck struct {
-	Prior     *PriorEvidence `json:"prior_upstream,omitempty"`
-	Status    string         `json:"status"`
-	Units     UnitMatch      `json:"units"`
-	Left      ValueCoverage  `json:"left"`
-	Right     ValueCoverage  `json:"right"`
-	Common    int            `json:"common_keys"`
-	Excluded  int            `json:"excluded_common_keys"`
-	Compared  int            `json:"compared"`
-	Equal     int            `json:"equal"`
-	Different int            `json:"different"`
-	Note      string         `json:"note"`
+	Periods       *PeriodEvidence `json:"periods,omitempty"`
+	IntegerCounts bool            `json:"integer_counts,omitempty"`
+	Prior         *PriorEvidence  `json:"prior_upstream,omitempty"`
+	Status        string          `json:"status"`
+	Units         UnitMatch       `json:"units"`
+	Left          ValueCoverage   `json:"left"`
+	Right         ValueCoverage   `json:"right"`
+	Common        int             `json:"common_keys"`
+	Excluded      int             `json:"excluded_common_keys"`
+	Compared      int             `json:"compared"`
+	Equal         int             `json:"equal"`
+	Different     int             `json:"different"`
+	Note          string          `json:"note"`
 }
 type ValueCoverage struct {
 	Field      string           `json:"field"`
@@ -70,6 +77,12 @@ func valueMeasure(s SemanticSource, id string, side ValueSide) (Measure, error) 
 			}
 			m = v
 		}
+	}
+	if side.counts {
+		if m.Field == "" || (id != "reported_incidents" && id != "dwellings") || (m.Unit != "" && m.Unit != "count") {
+			return Measure{}, invalid("integer_counts requires reported_incidents or dwellings without a conflicting published unit")
+		}
+		m.Unit = "count"
 	}
 	c, ok := lookupUnit(m.Unit)
 	if m.Field == "" || !ok || c.use == describeOnly {
@@ -114,7 +127,11 @@ func (v *valueIndex) readNumber(row map[string]any, m Measure, side ValueSide) s
 		v.Missing++
 		return ""
 	}
-	if _, text := x.(string); text && strings.ContainsAny(raw, ",.") {
+	if _, text := x.(string); side.counts {
+		if ok {
+			raw, ok = countText(raw, side.IntegerGrouping, text)
+		}
+	} else if text && strings.ContainsAny(raw, ",.") {
 		switch side.Decimal {
 		case "dot":
 		case "comma":
@@ -188,6 +205,9 @@ func validateValueFields(m Measure, side ValueSide, keys []ValueKey, left bool, 
 func seriesColumns(m Measure, side ValueSide, keys []ValueKey, left bool, areas *territoryIndex) ([]string, error) {
 	if len(keys) < 1 || len(keys) > 5 || len(side.Flags) > 4 || side.Decimal != "" && side.Decimal != "dot" && side.Decimal != "comma" {
 		return nil, invalid("expected 1..5 keys, up to 4 flags and dot or comma decimals")
+	}
+	if side.counts && side.Decimal != "" || side.IntegerGrouping != "" && (!side.counts || (side.IntegerGrouping != "dot" && side.IntegerGrouping != "comma")) {
+		return nil, invalid("use integer_grouping only with integer_counts and without decimal")
 	}
 	fields := append([]string{m.Field}, side.Flags...)
 	municipal := false
@@ -318,6 +338,7 @@ func checkValues(a, b *valueIndex, units UnitMatch) *ValueCheck {
 }
 
 func compareSamples(ctx context.Context, root string, a, b SemanticSource, id string, q ValueRequest, areas *territoryIndex, fresh *Freshness) (*ValueCheck, error) {
+	q.Left.counts, q.Right.counts = q.IntegerCounts, q.IntegerCounts
 	l, err := valueMeasure(a, id, q.Left)
 	if err != nil {
 		return nil, err
@@ -340,6 +361,11 @@ func compareSamples(ctx context.Context, root string, a, b SemanticSource, id st
 		return nil, err
 	}
 	out := checkValues(x, y, units)
+	out.IntegerCounts = q.IntegerCounts
+	out.Periods, err = comparePeriods(x, y, q.Keys, fresh)
+	if err != nil {
+		return nil, err
+	}
 	if len(q.Prior) > 0 {
 		if fresh == nil || fresh.Downstream == "" || fresh.Reason == "reference_on_other_resource" {
 			return nil, invalid("prior upstream pages require a direct resource or dataset reference")

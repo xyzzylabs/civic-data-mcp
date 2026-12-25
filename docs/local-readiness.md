@@ -1,4 +1,4 @@
-# Local discovery and verification in 0.40.0
+# Local discovery and verification in 0.41.0
 
 For a provider-free deployment use the [universal build](modules.md). For independent readers, [choose domain executables](modules.md#domain-providers). The [universal planner and diagnostics](modules.md#upgrade-from-0330) use only operations routed to their store. The profiles below apply to the full distribution.
 
@@ -19,10 +19,10 @@ Profiles narrow tool discovery and direct dispatch. An evidence lookup can still
 With Go modules already cached, run from the project root. Choose a fresh output directory to keep the current binaries intact.
 
 ```sh
-bash scripts/build_local.sh bin/0.40.0
-bin/0.40.0/civic version
-bin/0.40.0/civic-data-mcp -version
-bin/0.40.0/civic -profile transport schemas | jq 'map(.name)'
+bash scripts/build_local.sh bin/0.41.0
+bin/0.41.0/civic version
+bin/0.41.0/civic-data-mcp -version
+bin/0.41.0/civic -profile transport schemas | jq 'map(.name)'
 ```
 
 The build script runs offline. For the full CLI and server it pins a source fingerprint over production Go files, pack JSON and Go module files. It excludes tests, local data and documentation. Direct builds can omit the fingerprint. Version commands also report the toolchain, executable SHA-256 and available Git metadata. Rebuilt binaries with different toolchains may have different hashes.
@@ -32,7 +32,7 @@ The build script runs offline. For the full CLI and server it pins a source fing
 Set `store` to the parent of the snapshot directories. Keep that path private.
 
 ```sh
-civic=bin/0.40.0/civic
+civic=bin/0.41.0/civic
 echo '{}' | "$civic" -store "$store" doctor
 echo '{"namespace":"traffic","month":"2024-10","road_clock":"Europe/Madrid","verify":true}' |
   "$civic" -store "$store" -profile transport doctor |
@@ -51,7 +51,7 @@ The following example assumes a prepared [monthly store](barcelona-traffic.md#ma
 
 ```sh
 set -eu
-civic=bin/0.40.0/civic
+civic=bin/0.41.0/civic
 plan=$(echo '{"question":"TRAMS Barcelona 2024-10","road_clock":"Europe/Madrid"}' |
   "$civic" -profile transport -store "$store" plan_query)
 echo "$plan" | jq -e '.status == "ready" and .tool == "read_traffic"'
@@ -62,7 +62,7 @@ echo "$answer" | jq '{evidence_id}' | "$civic" -store "$store" get_evidence |
   jq '{snapshot_id,result_sha256}'
 ```
 
-The MCP client can send the same arguments to `plan_query`, then pass `mobility_arguments` to the named tool. Run `bin/0.40.0/civic-data-mcp -store "$store" -profile transport` to start the server.
+The MCP client can send the same arguments to `plan_query`, then pass `mobility_arguments` to the named tool. Run `bin/0.41.0/civic-data-mcp -store "$store" -profile transport` to start the server.
 
 `search_datasets` can also return an edition with an `access` object. Inspect the scope, clock and any `requires` entries before using its arguments. Reference-only editions have an empty tool. Root editions continue to work with `describe_dataset`. For duplicate reference files, a unique matching capture date disambiguates the revision. The reader still validates the file and dictionary. A capture date cannot establish historical geometry validity.
 

@@ -39340,6 +39340,10 @@
             "object"
           ],
           "properties": {
+            "integer_counts": {
+              "type": "boolean",
+              "description": "Explicitly compare nonnegative counts for reported_incidents or dwellings after checking publisher definitions. Never overrides incompatible units."
+            },
             "prior_upstream_sample_ids": {
               "type": [
                 "null",
@@ -39356,6 +39360,14 @@
             "left": {
               "type": "object",
               "properties": {
+                "integer_grouping": {
+                  "type": "string",
+                  "description": "For integer_counts only. Optional separator between thousands in text counts. Does not reinterpret JSON numbers.",
+                  "enum": [
+                    "dot",
+                    "comma"
+                  ]
+                },
                 "sample_ids": {
                   "type": [
                     "null",
@@ -39375,7 +39387,7 @@
                 },
                 "decimal": {
                   "type": "string",
-                  "description": "dot or comma for text fractions. Group separators are unsupported. JSON numbers always use dot.",
+                  "description": "dot or comma for text fractions. Use integer_grouping separately for counts. JSON numbers always use dot.",
                   "enum": [
                     "dot",
                     "comma"
@@ -39401,6 +39413,14 @@
             "right": {
               "type": "object",
               "properties": {
+                "integer_grouping": {
+                  "type": "string",
+                  "description": "For integer_counts only. Optional separator between thousands in text counts. Does not reinterpret JSON numbers.",
+                  "enum": [
+                    "dot",
+                    "comma"
+                  ]
+                },
                 "sample_ids": {
                   "type": [
                     "null",
@@ -39420,7 +39440,7 @@
                 },
                 "decimal": {
                   "type": "string",
-                  "description": "dot or comma for text fractions. Group separators are unsupported. JSON numbers always use dot.",
+                  "description": "dot or comma for text fractions. Use integer_grouping separately for counts. JSON numbers always use dot.",
                   "enum": [
                     "dot",
                     "comma"
@@ -39451,6 +39471,21 @@
               "items": {
                 "type": "object",
                 "properties": {
+                  "month_ends": {
+                    "type": "object",
+                    "description": "Optional mapping from exact period labels to their final calendar month (1..12). Mark this key as month. Labels stay distinct.",
+                    "additionalProperties": {
+                      "type": "integer"
+                    }
+                  },
+                  "period": {
+                    "type": "string",
+                    "description": "Optional period component for a coverage check. Mark one year and optionally one month. Exact keys are unchanged.",
+                    "enum": [
+                      "year",
+                      "month"
+                    ]
+                  },
                   "left": {
                     "type": "string"
                   },
@@ -39669,6 +39704,10 @@
                 "object"
               ],
               "properties": {
+                "integer_counts": {
+                  "type": "boolean",
+                  "description": "Explicitly compare nonnegative counts for reported_incidents or dwellings after checking publisher definitions. Never overrides incompatible units."
+                },
                 "prior_upstream_sample_ids": {
                   "type": [
                     "null",
@@ -39682,6 +39721,10 @@
                 "left": {
                   "type": "object",
                   "properties": {
+                    "integer_grouping": {
+                      "type": "string",
+                      "description": "For integer_counts only. Optional separator between thousands in text counts. Does not reinterpret JSON numbers."
+                    },
                     "sample_ids": {
                       "type": [
                         "null",
@@ -39698,7 +39741,7 @@
                     },
                     "decimal": {
                       "type": "string",
-                      "description": "dot or comma for text fractions. Group separators are unsupported. JSON numbers always use dot."
+                      "description": "dot or comma for text fractions. Use integer_grouping separately for counts. JSON numbers always use dot."
                     },
                     "flags": {
                       "type": [
@@ -39719,6 +39762,10 @@
                 "right": {
                   "type": "object",
                   "properties": {
+                    "integer_grouping": {
+                      "type": "string",
+                      "description": "For integer_counts only. Optional separator between thousands in text counts. Does not reinterpret JSON numbers."
+                    },
                     "sample_ids": {
                       "type": [
                         "null",
@@ -39735,7 +39782,7 @@
                     },
                     "decimal": {
                       "type": "string",
-                      "description": "dot or comma for text fractions. Group separators are unsupported. JSON numbers always use dot."
+                      "description": "dot or comma for text fractions. Use integer_grouping separately for counts. JSON numbers always use dot."
                     },
                     "flags": {
                       "type": [
@@ -39761,6 +39808,17 @@
                   "items": {
                     "type": "object",
                     "properties": {
+                      "month_ends": {
+                        "type": "object",
+                        "description": "Optional mapping from exact period labels to their final calendar month (1..12). Mark this key as month. Labels stay distinct.",
+                        "additionalProperties": {
+                          "type": "integer"
+                        }
+                      },
+                      "period": {
+                        "type": "string",
+                        "description": "Optional period component for a coverage check. Mark one year and optionally one month. Exact keys are unchanged."
+                      },
                       "left": {
                         "type": "string"
                       },
@@ -40130,6 +40188,17 @@
                   "object"
                 ],
                 "properties": {
+                  "distribution_kind": {
+                    "type": "string",
+                    "description": "Selected CKAN resource download route. upstream_api targets the linked dataset and may apply different filters. publisher_file points to the local download. unknown means neither route was verified. Clocks do not date the download contents."
+                  },
+                  "datastore_active": {
+                    "type": [
+                      "null",
+                      "boolean"
+                    ],
+                    "description": "Whether CKAN advertises a DataStore for this resource. Its rows may differ from the linked download."
+                  },
                   "status": {
                     "type": "string"
                   },
@@ -40208,6 +40277,7 @@
                   }
                 },
                 "required": [
+                  "distribution_kind",
                   "status"
                 ],
                 "additionalProperties": false
@@ -40218,6 +40288,109 @@
                   "object"
                 ],
                 "properties": {
+                  "periods": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "properties": {
+                      "grain": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "reason": {
+                        "type": "string"
+                      },
+                      "left": {
+                        "type": "object",
+                        "properties": {
+                          "first": {
+                            "type": "string"
+                          },
+                          "last": {
+                            "type": "string"
+                          },
+                          "periods": {
+                            "type": "integer"
+                          },
+                          "invalid_period_keys": {
+                            "type": "integer"
+                          },
+                          "periods_after_other_end": {
+                            "type": "integer"
+                          },
+                          "keys_after_other_end": {
+                            "type": "integer"
+                          },
+                          "usable_after_other_end": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "periods",
+                          "invalid_period_keys",
+                          "periods_after_other_end",
+                          "keys_after_other_end",
+                          "usable_after_other_end"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "right": {
+                        "type": "object",
+                        "properties": {
+                          "first": {
+                            "type": "string"
+                          },
+                          "last": {
+                            "type": "string"
+                          },
+                          "periods": {
+                            "type": "integer"
+                          },
+                          "invalid_period_keys": {
+                            "type": "integer"
+                          },
+                          "periods_after_other_end": {
+                            "type": "integer"
+                          },
+                          "keys_after_other_end": {
+                            "type": "integer"
+                          },
+                          "usable_after_other_end": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "periods",
+                          "invalid_period_keys",
+                          "periods_after_other_end",
+                          "keys_after_other_end",
+                          "usable_after_other_end"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "shared_periods": {
+                        "type": "integer"
+                      },
+                      "note": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "grain",
+                      "status",
+                      "left",
+                      "right",
+                      "shared_periods",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "integer_counts": {
+                    "type": "boolean"
+                  },
                   "prior_upstream": {
                     "type": [
                       "null",

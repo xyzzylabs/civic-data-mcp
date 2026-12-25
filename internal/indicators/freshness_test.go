@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -146,7 +147,7 @@ func TestFreshnessPinnedCatalog(t *testing.T) {
 	const day = "2024-06-11"
 	const host = "https://analisi.transparenciacatalunya.cat"
 	const wrapper = `{"success":true,"result":{"count":2,"results":[
-        {"id":"a","url":"` + host + `/d/abcd-1234","metadata_modified":"2024-06-10","resources":[{"id":"r","last_modified":"2024-06-01T00:00:00Z"}]},
+        {"id":"a","url":"` + host + `/d/abcd-1234","metadata_modified":"2024-06-10","resources":[{"id":"r","last_modified":"2024-06-01T00:00:00Z","datastore_active":true,"url":"` + host + `/resource/abcd-1234.csv?$query=SELECT%20omitted_query_text"}]},
         {"id":"b","url":"` + host + `/d/abcd-1234","metadata_modified":"2024-06-10"}
     ]}}`
 	const original = `{"resultSetSize":1,"results":[{"resource":{"id":"abcd-1234","data_updated_at":"2024-06-08T00:00:00Z","metadata_updated_at":"2024-06-09"}}]}`
@@ -190,8 +191,15 @@ func TestFreshnessPinnedCatalog(t *testing.T) {
 	if f == nil || f.Downstream != "right" || f.MinimumHours == nil || *f.MinimumHours != 168 || f.Copy == nil || f.Copy.ResourceID != "r" || f.ValueEvidence != "" {
 		t.Fatal(f)
 	}
+	if f.DistributionKind != "upstream_api" || f.DatastoreActive == nil || !*f.DatastoreActive {
+		t.Fatal("lost direct resource target", f)
+	}
+	encoded, err := json.Marshal(result)
+	if err != nil || strings.Contains(string(encoded), "omitted_query_text") {
+		t.Fatal("leaked resource URL query", err)
+	}
 	q.FreshnessStatus = "unknown"
-	if a := audit(); a.Total != 1 || a.Rows[0].Right.Dataset != "b" || a.Rows[0].Freshness.Reason != "no_unambiguous_data_clock" {
+	if a := audit(); a.Total != 1 || a.Rows[0].Right.Dataset != "b" || a.Rows[0].Freshness.Reason != "no_unambiguous_data_clock" || a.Rows[0].Freshness.DistributionKind != "unknown" || a.Rows[0].Freshness.DatastoreActive != nil {
 		t.Fatal(a)
 	}
 	q.FreshnessStatus = "downstream_newer"

@@ -30,6 +30,24 @@ For a linked pair, [verify expanded values](sample-comparison.md) to add `freshn
 
 Inspect `values.prior_upstream`. Only usable keys present in all three windows where the upstream value changed can distinguish editions. Counts separate matches to earlier values, current values and neither. `no_comparable_changes` cannot establish which edition the copy represents. An older match can also result from differences in scope, calculation or rounding.
 
+## Verify the last reporting period
+
+A publisher can link straight to the upstream API while serving older rows through its own search endpoint. For CKAN resources, `freshness.distribution_kind` describes the download URL stored in `resource.url`. The values are `upstream_api` for the explicitly linked dataset endpoint, `publisher_file` for the selected local download path and `unknown` otherwise. The optional `datastore_active` flag comes from the same directory entry. Check the actual download separately. An API route alone cannot establish that its filters match the indexed table.
+
+Start with a [verified value comparison](sample-comparison.md) saved as `audit.json`. Set `period` to `year` on one key and optionally `month` on a second key. These keys apply to both sides. For an annual series already keyed on `any`, such as municipal electricity by sector, run the following command.
+
+```bash
+jq '(.values.keys[] | select(.left=="any")).period="year"' audit.json |
+  bin/civic -store "$store" audit_equivalence |
+  jq '.rows[] | {freshness, periods:.values.periods, comparison:.values.status}'
+```
+
+* The period check accepts four-digit years and calendar months 1–12. For a label field, supply a complete `month_ends` dictionary on the month key mapping exact labels to end months. For instance, `"abril-juny"` and `"gener-juny"` both end in June. They retain separate keys and contribute one distinct end month. No overlapping totals are added. Unmapped labels prevent a verdict. Year-only checks cannot detect a missing quarter in a shared year.
+* `downstream_coverage_lag` requires complete saved windows from offset zero on the same access day, a direct link, valid unambiguous keys, a usable shared observation and a usable later upstream value. `keys_after_other_end` includes flagged or missing values. `usable_after_other_end` excludes them. The status describes the selected windows. Review geography, filtering and publication cadence before generalizing to the entire resource.
+* `same_period_end` and `downstream_extends_further` describe only the end of the series. `unknown` includes a reason. Raw keys and exact comparisons are unchanged. Identifying which edition supplied older values requires the separate three-way check above.
+
+When looking for previous editions, distinguish an archived data export from a metadata change, a revision number or a historical observation in today's response. [Socrata's archive guide](https://support.socrata.com/hc/en-us/articles/9486838238743-Introducing-Dataset-Archiving) describes its change log and export steps. [System timestamps](https://dev.socrata.com/docs/system-fields) describe surviving records. A bulk replacement can reset them together. Both references were checked on 2026-12-25.
+
 ## Compare publisher records
 
 Use `list_directories` to find saved IDs. Pass one to 24 different `directory_ids` from the same directory URL and family in ascending access order. An optional exact `dataset_id` selects one record. With `changes_only:true`, unchanged timelines are omitted. Use `offset` and `limit` for pages of at most 20 records. Check `summary` for counts across the full selection.

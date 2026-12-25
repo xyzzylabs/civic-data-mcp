@@ -1,6 +1,6 @@
 # Universal host and optional providers
 
-Version 0.40.0 has two distributions. The universal host starts with three offline tools and zero regional providers. The full distribution retains its built-in registry, operator commands, profiles and opt-in acquisition. Both use the same [MCP transports](../internal/stdio/) and [pinned table readers](../internal/core/tables/).
+Version 0.41.0 has two distributions. The universal host starts with three offline tools and zero regional providers. The full distribution retains its built-in registry, operator commands, profiles and opt-in acquisition. Both use the same [MCP transports](../internal/stdio/) and [pinned table readers](../internal/core/tables/).
 
 For a working client configuration, try [one city with discovery](clients.md#select-one-city). To move an existing installation, see [upgrading from 0.33.0](#upgrade-from-0330).
 
@@ -63,7 +63,7 @@ CGO_ENABLED=0 go build -trimpath -o "$u/modules/civic-barcelona" ./cmd/civic-bar
 echo '{}' | "$u/civic" -store "$store" -module "$u/modules/civic-barcelona" list_modules
 ```
 
-For a new installation with all three regional executables, run `bash scripts/build_universal.sh bin/regions barcelona catalonia spain`. For both distributions and all 18 providers, use `bash scripts/build_local.sh bin/0.40.0`. In that layout the universal commands and their optional providers live under `bin/0.40.0/universal/`. Building a provider leaves it disabled.
+For a new installation with all three regional executables, run `bash scripts/build_universal.sh bin/regions barcelona catalonia spain`. For both distributions and all 18 providers, use `bash scripts/build_local.sh bin/0.41.0`. In that layout the universal commands and their optional providers live under `bin/0.41.0/universal/`. Building a provider leaves it disabled.
 
 | Provider | Added operations | Data |
 |---|---:|---|
@@ -188,7 +188,7 @@ To replay an existing weather request and its receipt with just one executable, 
 Providers use the default store unless assigned their own. Start the server with repeated flags. Use absolute provider paths and absolute paths for store overrides.
 
 ```sh
-u="$PWD/bin/0.40.0/universal"
+u="$PWD/bin/0.41.0/universal"
 "$u/civic-data-mcp" -store "$store" \
   -module "$u/modules/civic-barcelona" -module-store "barcelona=$city_store" \
   -module "$u/modules/civic-catalonia" -module-store "catalonia=$region_store"
