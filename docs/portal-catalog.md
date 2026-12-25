@@ -6,6 +6,8 @@ Use [expanded coverage](expanded-coverage.md) to revisit every `space_time` cand
 
 The [combined directory](portal-directory.md) adds publisher catalogues, audited pages, Idescat tables and separately verified local sources. It uses the same search tool and has its own catalogue ID.
 
+For all pairs at once, use [verify_catalog and read_catalog_matrix](scaling.md#verify-a-whole-catalog). The matrix keeps unmeasured checks separate from measured zero counts.
+
 ## Search an installed scan
 
 Set `audit` to a private scan directory with a store and the receipt from `-index`. Run from the repository root with jq.

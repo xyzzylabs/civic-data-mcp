@@ -60,7 +60,7 @@ func BuildInfo(binary bool) Build {
 }
 
 var profileTools = map[string]string{
-	"core":      "get_coverage get_evidence search_datasets describe_dataset query_data list_cities discover_sources plan_query doctor search_portal_catalog list_portals browse_portal describe_portal_dataset query_portal search_portal prepare_dataset",
+	"core":      "get_coverage get_evidence search_datasets describe_dataset query_data list_cities discover_sources plan_query doctor read_catalog_matrix search_portal_catalog list_portals browse_portal describe_portal_dataset query_portal search_portal prepare_dataset",
 	"geo":       "get_weather_coverage compare_periods query_spatial get_station_history join_sources resolve_place get_geojson diff_versions replay_portal search_idescat read_idescat plan_idescat_join get_portal_history plan_portal_join profile_portal join_portals aggregate_table check_compatibility capture_portal",
 	"transport": "read_traffic read_mobility_flows read_mobility_gauges list_gtfs_schedules read_gtfs_schedule match_gtfs_rt gtfs_route_reliability join_gtfs_context get_gtfs_history list_gtfs_rt read_gtfs_rt prepare_gtfs capture_gtfs",
 	"research":  "get_research_quality get_research_coverage read_research_panel aggregate_table check_compatibility join_portals profile_portal compare_periods query_spatial get_weather_coverage get_station_history join_sources diff_versions",

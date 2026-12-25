@@ -6,11 +6,12 @@ Use the optional online mode to explore [17 public data portals](docs/portals.md
 Export a measurement or comparison with its inputs for offline verification.
 [Research Edition](docs/research.md) builds a two-year Barcelona panel, including empty cells, gaps and quality masks. [Query replay](docs/replay.md) verifies portable join evidence in a clean store.
 
-[Version 0.29.0](docs/table-analytics.md) streams large CSV aggregates and equality joins. It checks actual matches, multiplicity and incomplete samples before joining. Build with cached dependencies using `bash scripts/build_local.sh bin/0.29.0`. See [profiles and diagnostics](docs/local-readiness.md) and [declarative CSV, JSON and GeoJSON imports](docs/packs.md#add-a-local-table-without-go).
+[Version 0.30.0](docs/scaling.md) streams spatial and temporal joins, reads flat Parquet tables and verifies join candidates across an entire saved catalog. Build with cached dependencies using `bash scripts/build_local.sh bin/0.30.0`. See [profiles and diagnostics](docs/local-readiness.md) and [declarative CSV, JSON and GeoJSON imports](docs/packs.md#add-a-local-table-without-go).
 
 | Tool | Example question |
 |---|---|
-| [`aggregate_table`](docs/table-analytics.md#count-or-summarize) | How many rows and valid measurements are there per group across several CSV partitions? |
+| [`aggregate_table`](docs/table-analytics.md#count-or-summarize) | How many rows and valid measurements are there per group across CSV or Parquet partitions? |
+| [`read_catalog_matrix`](docs/scaling.md#verify-a-whole-catalog) | Which pairs produced matches on their captured pages, and which require review? |
 | [`check_compatibility`](docs/table-analytics.md#check-before-joining) | Do the selected sources actually overlap, and which rows would repeat? |
 | [`doctor`](docs/local-readiness.md) | Which snapshots, dependencies, gaps and build fingerprints are present in this store? |
 | [`read_mobility_flows`](docs/mitms-flows.md) | Which Barcelona district pairs have published trips at a given departure hour? What is the sum of reported weights for 1 April 2024? |
@@ -119,7 +120,7 @@ jq '{capture_ids:[.capture_id]}' "$demo/years.json" |
 
 ## Join files and boundaries
 
-[Import local tables and export matches](docs/bulk-joins.md) with `import_table` and `export_join`. The same `profile_portal` and `join_portals` tools accept saved pages, whole files and ordered file partitions, up to 500,000 rows per file input. A [Barcelona example](docs/bulk-joins.md#assign-addresses-to-districts) places addresses inside administrative boundaries and compares the assignments with published codes. The CLI controls disk paths. The MCP server receives digest IDs.
+[Import local tables and export matches](docs/bulk-joins.md) with `import_table` and `export_join`. The same `profile_portal` and `join_portals` tools accept saved pages, whole files and ordered file partitions, up to 500,000 rows per materialized input. [Stream up to 10 million rows](docs/scaling.md#stream-the-left-table) on the left with explicit keys. A [Barcelona example](docs/bulk-joins.md#assign-addresses-to-districts) places addresses inside administrative boundaries and compares the assignments with published codes. The CLI controls disk paths. The MCP server receives digest IDs.
 
 ## Explore Catalonia
 
@@ -168,7 +169,7 @@ your MCP client with absolute paths for the executable and the store.
 Give the client the snapshot ID from the import. Supply the contents of
 `question.json` as the `get_coverage` arguments. Pass the returned
 `{"evidence_id":"…"}` to `get_evidence`. Use `search_datasets` to find publisher editions or supply the snapshot
-ID directly for the synthetic demo. This default configuration exposes 42 read-only tools. The operator can add
+ID directly for the synthetic demo. This default configuration exposes 43 read-only tools. The operator can add
 `-online` to enable nine additional tools with the built-in registry. The MCP tools that write to the local store are `capture_portal`, `prepare_dataset`, `prepare_gtfs` and `capture_gtfs`.
 Paths and custom packs stay under operator control.
 

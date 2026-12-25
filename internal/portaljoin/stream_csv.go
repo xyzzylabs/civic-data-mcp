@@ -25,13 +25,15 @@ const (
 )
 
 type csvScan struct {
-	fields      []string
-	visit       func(fields, row []string) error
-	bytes       int64
-	rows, cells int
+	fields       []string
+	parquetTypes []string
+	decoded      int64
+	visit        func(fields, row []string) error
+	bytes        int64
+	rows, cells  int
 }
 
-// scanCSV preserves the caller's file order and the first visible header's
+// scanCSV streams pinned CSV or flat Parquet tables and preserves the caller's file order and the first visible header's
 // order. Reordered columns in later parts are aligned by exact name. The
 // slices are borrowed only until visit returns. Discard provisional results
 // on any error, including a failed digest check after the last callback.
@@ -56,13 +58,13 @@ func scanCSV(ctx context.Context, root string, in Input, visit func(fields, row 
 		if err != nil {
 			return Scope{}, err
 		}
-		if p.Format != "csv" {
-			return Scope{}, invalid("streaming requires CSV tables")
+		if !p.streamable() {
+			return Scope{}, invalid("streaming requires CSV or flat Parquet tables")
 		}
 		if i == 0 {
 			first = p
-		} else if seen[p.SHA256] || p.DatasetID != first.DatasetID || p.AccessDate != first.AccessDate || !slices.Equal(p.Columns, first.Columns) {
-			return Scope{}, fail("incompatible_tables", "use distinct CSV partitions with matching dataset, date and projection")
+		} else if p.Format != first.Format || seen[p.SHA256] || p.DatasetID != first.DatasetID || p.AccessDate != first.AccessDate || !slices.Equal(p.Columns, first.Columns) {
+			return Scope{}, fail("incompatible_tables", "use distinct partitions with matching format, dataset, date and projection")
 		}
 		seen[p.SHA256] = true
 		info, err := s.part(ctx, filepath.Join(root, tableDir, id, "source"), p, id, "")
@@ -89,7 +91,7 @@ func (s *csvScan) part(ctx context.Context, path string, p TablePin, id, target 
 		return TableInfo{}, fail("missing_file", "expected a local regular file")
 	}
 	if st.Size() > maxCSVFileBytes || st.Size()+s.bytes > maxCSVTotalBytes {
-		return TableInfo{}, fail("budget_exceeded", "CSV exceeds file or combined byte budget")
+		return TableInfo{}, fail("budget_exceeded", "table exceeds file or combined byte budget")
 	}
 	f, err := os.Open(path)
 	if err != nil {
@@ -98,6 +100,9 @@ func (s *csvScan) part(ctx context.Context, path string, p TablePin, id, target 
 	defer f.Close()
 	if now, err := f.Stat(); err != nil || !os.SameFile(now, st) {
 		return TableInfo{}, fail("store_error", "table changed while opening")
+	}
+	if p.Format == "parquet" {
+		return s.parquetPart(ctx, f, st.Size(), p, id, target)
 	}
 	h := sha256.New()
 	var dst io.Writer = h
@@ -228,7 +233,7 @@ func (s *csvScan) projection(header, selected []string) ([]int, error) {
 	for i, k := range s.fields {
 		pos, ok := available[k]
 		if !ok || len(names) != len(s.fields) {
-			return nil, fail("incompatible_tables", "CSV partition schemas differ")
+			return nil, fail("incompatible_tables", "partition schemas differ")
 		}
 		cols[i] = pos
 	}

@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	Version   = "0.29.0"
+	Version   = "0.30.0"
 	operation = "get_coverage/v1"
 	rule      = "An installation-hour is occupied by at least one finite numeric minute value. Count all keyed numeric rows, including repeated (ID, instant) keys. Use [start,end) and elapsed hours."
 	ceiling   = "Distinct reporting IDs in this window multiplied by elapsed hours. Eligibility beyond reporting IDs is unknown."

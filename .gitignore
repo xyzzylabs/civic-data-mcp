@@ -57,3 +57,6 @@ mapping.json
 freeze.json
 verification.json
 receipt.json
+
+*.parquet
+*.parq

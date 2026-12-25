@@ -15,7 +15,7 @@ func csvPositions(fields, names []string) ([]int, error) {
 	for i, k := range names {
 		pos[i] = slices.Index(fields, k)
 		if pos[i] < 0 || strings.TrimSpace(k) == "" || slices.Contains(names[:i], k) {
-			return nil, invalid("unknown or repeated CSV column")
+			return nil, invalid("unknown or repeated table column")
 		}
 	}
 	return pos, nil
@@ -27,18 +27,17 @@ func csvValues(names []string, positions []int, row []string) Row {
 	}
 	values := make(Row, len(names))
 	for i, j := range positions {
-		values[names[i]] = strings.Clone(row[j])
+		values[names[i]] = streamCell(strings.Clone(row[j]))
 	}
 	return values
 }
 
-// Pinned CSV cells are always strings. A NUL cannot occur in a validated
-// CSV, so the separator is unambiguous. Match the JSON size checks in Side.key.
+// Streaming keys use text. A NUL cannot occur in a valid text value, so the separator is unambiguous. Match the JSON size checks in Side.key.
 func csvEqualityKey(row []string, pos []int) (string, string) {
 	var parts [4]string
 	for i, j := range pos {
 		s := row[j]
-		if strings.TrimSpace(s) == "" {
+		if s == parquetNull || strings.TrimSpace(s) == "" {
 			return "", "missing_key"
 		}
 		if len(s) > 510 {
@@ -112,7 +111,7 @@ func streamEquality(ctx context.Context, root string, q Request, emit func(Match
 		if err != nil {
 			return Result{}, true, err
 		}
-		if pin.Format != "csv" {
+		if !pin.streamable() {
 			return Result{}, false, nil
 		}
 	}

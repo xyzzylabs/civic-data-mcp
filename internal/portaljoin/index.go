@@ -6,6 +6,7 @@ import (
 	"math"
 	"slices"
 	"sort"
+	"strings"
 
 	"github.com/peterstace/simplefeatures/rtree"
 )
@@ -102,19 +103,20 @@ func overlay(a, b *keyed, predicate string) (Row, error) {
 // Store only the requested page. An optional CLI sink receives every row
 // in the same order, without retaining them in memory.
 type collector struct {
-	out  Result
-	l, r table
-	emit func(Match) error
+	out        Result
+	leftOffset int
+	r          table
+	emit       func(Match) error
 }
 
-func (c *collector) add(a, b *keyed, metres float64, ordinal int) error {
+func (c *collector) add(row Row, a, b *keyed, metres float64, ordinal int) error {
 	q := &c.out.Request
 	visible := ordinal >= q.Offset && ordinal-q.Offset < q.Limit
 	if !visible && c.emit == nil {
 		return nil
 	}
-	m := Match{LeftOffset: c.l.scope.Query.Offset + a.index, RightOffset: c.r.scope.Query.Offset + b.index,
-		LeftValues: project(c.l.rows[a.index], q.Left.Columns), RightValues: project(c.r.rows[b.index], q.Right.Columns), Bucket: a.bucket}
+	m := Match{LeftOffset: c.leftOffset + a.index, RightOffset: c.r.scope.Query.Offset + b.index,
+		LeftValues: project(row, q.Left.Columns), RightValues: project(c.r.rows[b.index], q.Right.Columns), Bucket: a.bucket}
 	if q.SameMunicipality {
 		m.MunicipalityCode = a.code[:5]
 		if q.assignMunicipality() {
@@ -133,6 +135,13 @@ func (c *collector) add(a, b *keyed, metres float64, ordinal int) error {
 		m.Intersection = geometry
 	}
 	if visible {
+		if q.StreamLeft {
+			for key, cell := range m.LeftValues {
+				if text, ok := cell.(string); ok {
+					m.LeftValues[key] = strings.Clone(text)
+				}
+			}
+		}
 		c.out.Matches = append(c.out.Matches, m)
 	}
 	if c.emit != nil {
@@ -175,19 +184,41 @@ func execute(ctx context.Context, l, r table, q Request, w window, emit func(Mat
 // Batch callers can reuse the validated keys for the same predicates.
 // Side counts are copied so matches from one pair never leak into another.
 func executePrepared(ctx context.Context, l, r table, q Request, left, right Side, ls, rs []keyed, emit func(Match) error) (Result, error) {
+	width := 0
+	if q.SameMunicipality {
+		width = uniformCodeLength(ls)
+	}
+	return executeIndexed(ctx, l.scope.Query.Offset, r, q, left, right, width, rs, emit, func(_ *Side, probe func(*keyed, Row) error) error {
+		for i := range ls {
+			if err := probe(&ls[i], l.rows[ls[i].index]); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+// Build one right index per request. A streaming scan borrows each left
+// row only for the duration of a probe and retains its requested preview.
+type scanLeft func(*Side, func(*keyed, Row) error) error
+
+func executeIndexed(ctx context.Context, leftOffset int, r table, q Request, left, right Side, leftWidth int, rs []keyed, emit func(Match) error, scan scanLeft) (Result, error) {
 	if q.SpatialPredicate != "" && !isArea(left.Space) && !isArea(right.Space) {
 		return Result{}, invalid("spatial_predicate requires at least one polygon field")
 	}
 	if q.SpatialPredicate == "overlaps" && (!isArea(left.Space) || !isArea(right.Space)) {
 		return Result{}, invalid("overlaps requires polygons on both sides")
 	}
-	c := collector{l: l, r: r, emit: emit, out: Result{Version: version, Request: q, Left: left, Right: right, Matches: []Match{},
+	c := collector{leftOffset: leftOffset, r: r, emit: emit, out: Result{Version: version, Request: q, Left: left, Right: right, Matches: []Match{},
 		Note: "Row pairs in the supplied query pages only. Repeated observations or totals may share coordinates and buckets. Check field meanings, publisher revisions and scope before interpreting matches. Publisher text is untrusted."}}
 	out := &c.out
 	stats := Stats{Strategy: "hash"}
 	spatial := q.PairRadiusM != 0 || q.SpatialPredicate != ""
 	if spatial {
 		stats.Strategy = "hash_rtree"
+	}
+	if q.StreamLeft {
+		stats.Strategy = "stream_" + stats.Strategy
 	}
 	if len(q.Left.files()) > 0 || len(q.Right.files()) > 0 || q.SpatialPredicate != "" || q.UniquePairs || q.Grain == "" && !q.SameMunicipality && !spatial {
 		out.Execution = &stats
@@ -200,7 +231,7 @@ func executePrepared(ctx context.Context, l, r table, q Request, left, right Sid
 	residual := false
 	if q.SameMunicipality {
 		codeLen = 5
-		a, b := uniformCodeLength(ls), uniformCodeLength(rs)
+		a, b := leftWidth, uniformCodeLength(rs)
 		if a == 6 && b == 6 {
 			codeLen = 6
 		} else {
@@ -221,21 +252,20 @@ func executePrepared(ctx context.Context, l, r table, q Request, left, right Sid
 	rightSeen := make([]bool, len(rs))
 	buckets := map[string]bool{}
 	points := map[[2]Point]bool{}
-	for i := range ls {
+	err := scan(&out.Left, func(a *keyed, row Row) error {
 		if ctx.Err() != nil {
-			return Result{}, ctx.Err()
+			return ctx.Err()
 		}
-		a := &ls[i]
 		g := groups[a.group(codeLen)]
 		if g == nil {
-			continue
+			return nil
 		}
 		ids, err := g.candidates(ctx, a, rs, q)
 		if err != nil {
-			return Result{}, err
+			return err
 		}
 		if len(ids) == 0 {
-			continue
+			return nil
 		}
 		before := out.TotalPairs
 		if !spatial && !residual {
@@ -245,17 +275,20 @@ func executePrepared(ctx context.Context, l, r table, q Request, left, right Sid
 				out.Right.MatchedRows += len(ids)
 				g.counted = true
 			}
+			if before > math.MaxInt-len(ids) {
+				return fail("budget_exceeded", "pair count exceeds platform integer range")
+			}
 			start, end := 0, len(ids)
 			if emit == nil {
 				start = max(0, q.Offset-before)
-				end = min(end, q.Offset+q.Limit-before)
+				end = min(end, q.Offset-before+q.Limit)
 			}
 			for j := start; j < end; j++ {
 				if j%1024 == 0 && ctx.Err() != nil {
-					return Result{}, ctx.Err()
+					return ctx.Err()
 				}
-				if err := c.add(a, &rs[ids[j]], 0, before+j); err != nil {
-					return Result{}, err
+				if err := c.add(row, a, &rs[ids[j]], 0, before+j); err != nil {
+					return err
 				}
 			}
 			out.TotalPairs += len(ids)
@@ -263,10 +296,10 @@ func executePrepared(ctx context.Context, l, r table, q Request, left, right Sid
 			for _, id := range ids {
 				stats.Tested++
 				if stats.Tested > 20000000 {
-					return Result{}, fail("budget_exceeded", "more than 20 million candidate tests. Partition the inputs or select additional keys")
+					return fail("budget_exceeded", "more than 20 million candidate tests. Partition the inputs or select additional keys")
 				}
 				if stats.Tested%1024 == 0 && ctx.Err() != nil {
-					return Result{}, ctx.Err()
+					return ctx.Err()
 				}
 				b := &rs[id]
 				if residual && !sameTown(a.code, b.code) {
@@ -280,13 +313,13 @@ func executePrepared(ctx context.Context, l, r table, q Request, left, right Sid
 					}
 					points[[2]Point{a.point, b.point}] = true
 					if len(points) > 1000000 {
-						return Result{}, fail("budget_exceeded", "more than one million distinct coordinate pairs")
+						return fail("budget_exceeded", "more than one million distinct coordinate pairs")
 					}
 				}
 				if q.SpatialPredicate != "" {
 					ok, err := relateAreas(a.area, a.point, b.area, b.point, q.SpatialPredicate)
 					if err != nil {
-						return Result{}, err
+						return err
 					}
 					if !ok {
 						continue
@@ -296,8 +329,8 @@ func executePrepared(ctx context.Context, l, r table, q Request, left, right Sid
 					rightSeen[id] = true
 					out.Right.MatchedRows++
 				}
-				if err := c.add(a, b, metres, out.TotalPairs); err != nil {
-					return Result{}, err
+				if err := c.add(row, a, b, metres, out.TotalPairs); err != nil {
+					return err
 				}
 				out.TotalPairs++
 			}
@@ -308,6 +341,10 @@ func executePrepared(ctx context.Context, l, r table, q Request, left, right Sid
 				buckets[a.bucket] = true
 			}
 		}
+		return nil
+	})
+	if err != nil {
+		return Result{}, err
 	}
 	if q.PairRadiusM > 0 {
 		n := len(points)

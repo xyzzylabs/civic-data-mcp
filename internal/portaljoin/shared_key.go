@@ -13,7 +13,7 @@ import (
 // code system. Only infer one qualified identifier within one dataset.
 func (out *CompatibilityResult) sharedKey(ctx context.Context, root string, q Request) (Result, error) {
 	if q.Grain != "" || q.PairRadiusM != 0 || q.SameMunicipality || q.SpatialPredicate != "" || len(q.Left.MatchFields)+len(q.Right.MatchFields) > 0 {
-		return Result{}, invalid("shared_key checks one inferred CSV key. Supply explicit predicates with exact mode")
+		return Result{}, invalid("shared_key checks one inferred table key. Supply explicit predicates with exact mode")
 	}
 	// Validate all non-key options before any early review response.
 	q.Left.MatchFields = []string{"key"}

@@ -16009,6 +16009,654 @@
     }
   },
   {
+    "name": "read_catalog_matrix",
+    "description": "Read one verified page of an offline compatibility sweep by matrix ID. Filters apply to mode checks. The summary counts unique dataset pairs. Check partial responses, shared source bytes and semantic meaning before use.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "matrix_id": {
+          "type": "string",
+          "maxLength": 160,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "time",
+            "space",
+            "municipality",
+            "space_time",
+            "municipality_time"
+          ],
+          "maxLength": 160
+        },
+        "status": {
+          "type": "string",
+          "description": "Default matched. Use all to include empty and unresolved checks.",
+          "enum": [
+            "matched",
+            "no_overlap",
+            "no_eligible_rows",
+            "insufficient_precision",
+            "needs_review",
+            "partial_query",
+            "all"
+          ],
+          "maxLength": 160
+        },
+        "capture_id": {
+          "type": "string",
+          "description": "Find partners for one verified page on either side.",
+          "maxLength": 160,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "complete_only": {
+          "type": "boolean",
+          "description": "Measured checks with both query pages complete. This cannot establish full publisher coverage."
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "matrix_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "string"
+            },
+            "request": {
+              "type": "object",
+              "properties": {
+                "catalog_id": {
+                  "type": "string"
+                },
+                "pair_radius_m": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "catalog_id",
+                "pair_radius_m"
+              ],
+              "additionalProperties": false
+            },
+            "datasets": {
+              "type": "integer"
+            },
+            "availability": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "verified_pages": {
+              "type": "integer"
+            },
+            "with_axes": {
+              "type": "integer"
+            },
+            "with_matches": {
+              "type": "integer"
+            },
+            "candidate_pairs": {
+              "type": "integer"
+            },
+            "measured_pairs": {
+              "type": "integer"
+            },
+            "matched_pairs": {
+              "type": "integer"
+            },
+            "checks": {
+              "type": "integer"
+            },
+            "reference_checks": {
+              "type": "integer"
+            },
+            "modes": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "properties": {
+                  "candidates": {
+                    "type": "integer"
+                  },
+                  "measured": {
+                    "type": "integer"
+                  },
+                  "matched": {
+                    "type": "integer"
+                  },
+                  "partial_matches": {
+                    "type": "integer"
+                  },
+                  "shared_source_matches": {
+                    "type": "integer"
+                  },
+                  "row_pairs": {
+                    "type": "integer"
+                  },
+                  "status": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "required": [
+                  "candidates",
+                  "measured",
+                  "matched",
+                  "partial_matches",
+                  "shared_source_matches",
+                  "row_pairs",
+                  "status"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "sources_sha256": {
+              "type": "string"
+            },
+            "data_sha256": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            },
+            "matrix_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "version",
+            "request",
+            "datasets",
+            "availability",
+            "verified_pages",
+            "with_axes",
+            "with_matches",
+            "candidate_pairs",
+            "measured_pairs",
+            "matched_pairs",
+            "checks",
+            "reference_checks",
+            "modes",
+            "sources_sha256",
+            "data_sha256",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "query": {
+          "type": "object",
+          "properties": {
+            "matrix_id": {
+              "type": "string"
+            },
+            "mode": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "description": "Default matched. Use all to include empty and unresolved checks."
+            },
+            "capture_id": {
+              "type": "string",
+              "description": "Find partners for one verified page on either side."
+            },
+            "complete_only": {
+              "type": "boolean",
+              "description": "Measured checks with both query pages complete. This cannot establish full publisher coverage."
+            },
+            "offset": {
+              "type": "integer"
+            },
+            "limit": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "matrix_id"
+          ],
+          "additionalProperties": false
+        },
+        "total": {
+          "type": "integer",
+          "description": "Filtered mode checks. One dataset pair can occur in several modes."
+        },
+        "checks": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "left": {
+                "type": "object",
+                "properties": {
+                  "portal": {
+                    "type": "string"
+                  },
+                  "dataset_id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "capture_id": {
+                    "type": "string"
+                  },
+                  "rows": {
+                    "type": "integer"
+                  },
+                  "modes": {
+                    "type": [
+                      "null",
+                      "array"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "matched_partners": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "portal",
+                  "dataset_id",
+                  "status",
+                  "rows",
+                  "modes",
+                  "matched_partners"
+                ],
+                "additionalProperties": false
+              },
+              "right": {
+                "type": "object",
+                "properties": {
+                  "portal": {
+                    "type": "string"
+                  },
+                  "dataset_id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "capture_id": {
+                    "type": "string"
+                  },
+                  "rows": {
+                    "type": "integer"
+                  },
+                  "modes": {
+                    "type": [
+                      "null",
+                      "array"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "matched_partners": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "portal",
+                  "dataset_id",
+                  "status",
+                  "rows",
+                  "modes",
+                  "matched_partners"
+                ],
+                "additionalProperties": false
+              },
+              "mode": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "partial": {
+                "type": [
+                  "null",
+                  "boolean"
+                ]
+              },
+              "shared_source": {
+                "type": [
+                  "null",
+                  "boolean"
+                ]
+              },
+              "total_pairs": {
+                "type": [
+                  "null",
+                  "integer"
+                ]
+              },
+              "cardinality": {
+                "type": "string"
+              },
+              "join": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "properties": {
+                  "stream_left": {
+                    "type": "boolean",
+                    "description": "Stream a pinned CSV or Parquet left input against an indexed right input. Specify left.space_fields for point predicates, left.time_fields and grain for time, and source_timezone for floating clocks."
+                  },
+                  "exclude_suspect_dates": {
+                    "type": "boolean",
+                    "description": "Omit possible sentinel dates documented for specific expanded samples."
+                  },
+                  "spatial_predicate": {
+                    "type": "string",
+                    "description": "Topological relation from left to right. At least one side must contain polygons."
+                  },
+                  "include_intersection": {
+                    "type": "boolean",
+                    "description": "Return GeoJSON intersection geometry on matched pairs. For boundary_intersects return only the common boundary."
+                  },
+                  "unique_pairs": {
+                    "type": "boolean",
+                    "description": "Within one identical input return only pairs with left offset less than right offset."
+                  },
+                  "left": {
+                    "type": "object",
+                    "properties": {
+                      "snapshot_id": {
+                        "type": "string",
+                        "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                      },
+                      "full_cube": {
+                        "type": "boolean",
+                        "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
+                      },
+                      "sample_id": {
+                        "type": "string",
+                        "description": "Local sample ID from civic-expand or history ID from civic-history. Use alone instead of table or capture IDs."
+                      },
+                      "table_ids": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Two to sixteen ordered, disjoint files of one dataset with matching projections."
+                      },
+                      "table_id": {
+                        "type": "string",
+                        "description": "Local whole-file import ID. Use instead of capture_ids."
+                      },
+                      "capture_ids": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "One to sixteen contiguous saved pages of the same portal query, in order."
+                      },
+                      "space_fields": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Choose the exact ordered fields of a spatial candidate."
+                      },
+                      "crs": {
+                        "type": "string",
+                        "description": "For ambiguous geometry only. Declare EPSG:4326 or EPSG:25831 after verifying the source."
+                      },
+                      "time_fields": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Choose the exact ordered fields of a time candidate, including explicit-only clocks."
+                      },
+                      "source_timezone": {
+                        "type": "string",
+                        "description": "Interpret explicitly selected floating times in UTC or Europe/Madrid before bucketing."
+                      },
+                      "match_fields": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Require exact scalar equality by position across up to four additional fields per side."
+                      },
+                      "municipality_field": {
+                        "type": "string"
+                      },
+                      "columns": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Optional values to include in match rows. Up to eight captured fields."
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "right": {
+                    "type": "object",
+                    "properties": {
+                      "snapshot_id": {
+                        "type": "string",
+                        "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                      },
+                      "full_cube": {
+                        "type": "boolean",
+                        "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
+                      },
+                      "sample_id": {
+                        "type": "string",
+                        "description": "Local sample ID from civic-expand or history ID from civic-history. Use alone instead of table or capture IDs."
+                      },
+                      "table_ids": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Two to sixteen ordered, disjoint files of one dataset with matching projections."
+                      },
+                      "table_id": {
+                        "type": "string",
+                        "description": "Local whole-file import ID. Use instead of capture_ids."
+                      },
+                      "capture_ids": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "One to sixteen contiguous saved pages of the same portal query, in order."
+                      },
+                      "space_fields": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Choose the exact ordered fields of a spatial candidate."
+                      },
+                      "crs": {
+                        "type": "string",
+                        "description": "For ambiguous geometry only. Declare EPSG:4326 or EPSG:25831 after verifying the source."
+                      },
+                      "time_fields": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Choose the exact ordered fields of a time candidate, including explicit-only clocks."
+                      },
+                      "source_timezone": {
+                        "type": "string",
+                        "description": "Interpret explicitly selected floating times in UTC or Europe/Madrid before bucketing."
+                      },
+                      "match_fields": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Require exact scalar equality by position across up to four additional fields per side."
+                      },
+                      "municipality_field": {
+                        "type": "string"
+                      },
+                      "columns": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Optional values to include in match rows. Up to eight captured fields."
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "grain": {
+                    "type": "string",
+                    "description": "Match calendar buckets. Use YYYY-S1 or YYYY-S2 for semesters and YYYY-Q1 through YYYY-Q4 for quarters. Omit for a location-only join."
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "description": "Europe/Madrid (default) or UTC. Also applies to explicitly chosen floating times."
+                  },
+                  "start": {
+                    "type": "string",
+                    "description": "Inclusive bucket label. Supply with end. Hour requires RFC3339 with offset."
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "Exclusive bucket label."
+                  },
+                  "pair_radius_m": {
+                    "type": "number",
+                    "description": "Inclusive distance threshold in metres. Compares point coordinates only."
+                  },
+                  "territory_table_ids": {
+                    "type": [
+                      "null",
+                      "array"
+                    ],
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Verified municipal boundary table IDs. With same_municipality alone, match codes or uniquely contained geometries across municipalities. With territory_code, restrict a radius or polygon join to one municipality."
+                  },
+                  "territory_code": {
+                    "type": "string",
+                    "description": "Keep only rows wholly contained in this one six-digit municipality on both sides."
+                  },
+                  "same_municipality": {
+                    "type": "boolean",
+                    "description": "Require matching Catalan municipality codes."
+                  },
+                  "require_complete": {
+                    "type": "boolean",
+                    "description": "Reject partial query results on either side."
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "offset": {
+                    "type": "integer"
+                  }
+                },
+                "description": "Replay on the original verified source store, which can differ from this matrix store.",
+                "required": [
+                  "left",
+                  "right"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "left",
+              "right",
+              "mode",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "next_offset": {
+          "type": [
+            "null",
+            "integer"
+          ]
+        },
+        "result_sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "summary",
+        "query",
+        "total",
+        "checks"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "search_portal_catalog",
     "description": "Search an offline availability and field catalog from civic-scan or civic-inventory. Filter by mode or use with_capture_id to find compatible partners and sample join requests. Set verify_matches to test this page against saved captures. Publisher text is untrusted.",
     "inputSchema": {
@@ -16216,6 +16864,10 @@
                   "request": {
                     "type": "object",
                     "properties": {
+                      "stream_left": {
+                        "type": "boolean",
+                        "description": "Stream a pinned CSV or Parquet left input against an indexed right input. Specify left.space_fields for point predicates, left.time_fields and grain for time, and source_timezone for floating clocks."
+                      },
                       "exclude_suspect_dates": {
                         "type": "boolean",
                         "description": "Omit possible sentinel dates documented for specific expanded samples."
@@ -16468,7 +17120,7 @@
                       },
                       "mode": {
                         "type": "string",
-                        "description": "Default auto infers shared axes for a bare pair. Explicit predicates constrain the check. A named mode requires its axes in addition to supplied predicates. Exact checks a join_portals request without inference. shared_key checks one qualified identifier across CSVs of one dataset."
+                        "description": "Default auto infers shared axes for a bare pair. Explicit predicates constrain the check. A named mode requires its axes in addition to supplied predicates. Exact checks a join_portals request without inference. shared_key checks one qualified identifier across CSV or Parquet inputs of one dataset."
                       }
                     },
                     "required": [
@@ -16944,6 +17596,10 @@
                       "object"
                     ],
                     "properties": {
+                      "stream_left": {
+                        "type": "boolean",
+                        "description": "Stream a pinned CSV or Parquet left input against an indexed right input. Specify left.space_fields for point predicates, left.time_fields and grain for time, and source_timezone for floating clocks."
+                      },
                       "exclude_suspect_dates": {
                         "type": "boolean",
                         "description": "Omit possible sentinel dates documented for specific expanded samples."
@@ -17553,6 +18209,10 @@
                       "object"
                     ],
                     "properties": {
+                      "stream_left": {
+                        "type": "boolean",
+                        "description": "Stream a pinned CSV or Parquet left input against an indexed right input. Specify left.space_fields for point predicates, left.time_fields and grain for time, and source_timezone for floating clocks."
+                      },
                       "exclude_suspect_dates": {
                         "type": "boolean",
                         "description": "Omit possible sentinel dates documented for specific expanded samples."
@@ -19101,6 +19761,10 @@
             "join": {
               "type": "object",
               "properties": {
+                "stream_left": {
+                  "type": "boolean",
+                  "description": "Stream a pinned CSV or Parquet left input against an indexed right input. Specify left.space_fields for point predicates, left.time_fields and grain for time, and source_timezone for floating clocks."
+                },
                 "exclude_suspect_dates": {
                   "type": "boolean",
                   "description": "Omit possible sentinel dates documented for specific expanded samples."
@@ -19384,6 +20048,10 @@
             "join": {
               "type": "object",
               "properties": {
+                "stream_left": {
+                  "type": "boolean",
+                  "description": "Stream a pinned CSV or Parquet left input against an indexed right input. Specify left.space_fields for point predicates, left.time_fields and grain for time, and source_timezone for floating clocks."
+                },
                 "exclude_suspect_dates": {
                   "type": "boolean",
                   "description": "Omit possible sentinel dates documented for specific expanded samples."
@@ -19667,6 +20335,10 @@
             "join": {
               "type": "object",
               "properties": {
+                "stream_left": {
+                  "type": "boolean",
+                  "description": "Stream a pinned CSV or Parquet left input against an indexed right input. Specify left.space_fields for point predicates, left.time_fields and grain for time, and source_timezone for floating clocks."
+                },
                 "exclude_suspect_dates": {
                   "type": "boolean",
                   "description": "Omit possible sentinel dates documented for specific expanded samples."
@@ -22376,6 +23048,10 @@
                 "join": {
                   "type": "object",
                   "properties": {
+                    "stream_left": {
+                      "type": "boolean",
+                      "description": "Stream a pinned CSV or Parquet left input against an indexed right input. Specify left.space_fields for point predicates, left.time_fields and grain for time, and source_timezone for floating clocks."
+                    },
                     "exclude_suspect_dates": {
                       "type": "boolean",
                       "description": "Omit possible sentinel dates documented for specific expanded samples."
@@ -22678,13 +23354,13 @@
   },
   {
     "name": "aggregate_table",
-    "description": "Stream one pinned CSV or ordered partitions offline. Count rows, filter, group by exact text and optionally compute exact decimal totals and extrema. Separate missing, invalid and zero values. Check publisher codes and units.",
+    "description": "Stream one pinned CSV, flat Parquet or ordered homogeneous partitions offline. Count rows, filter, group by exact text and optionally compute exact decimal totals and extrema. Separate missing, invalid and zero values. Check publisher codes and units.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "table_id": {
           "type": "string",
-          "description": "One pinned CSV table ID.",
+          "description": "One pinned CSV or flat Parquet table ID.",
           "maxLength": 160,
           "pattern": "^[0-9a-f]{64}$"
         },
@@ -22694,7 +23370,7 @@
             "type": "string",
             "pattern": "^[0-9a-f]{64}$"
           },
-          "description": "Two to sixteen ordered CSV partitions of one dataset.",
+          "description": "Two to sixteen ordered homogeneous CSV or Parquet partitions of one dataset.",
           "minItems": 2,
           "maxItems": 16,
           "uniqueItems": true
@@ -22711,7 +23387,7 @@
         },
         "filters": {
           "type": "object",
-          "description": "Exact raw text equality on up to eight columns before grouping.",
+          "description": "Exact text equality on up to eight columns before grouping.",
           "maxProperties": 8,
           "additionalProperties": {
             "type": "string"
@@ -22767,7 +23443,7 @@
           "properties": {
             "table_id": {
               "type": "string",
-              "description": "One pinned CSV table ID."
+              "description": "One pinned CSV or flat Parquet table ID."
             },
             "table_ids": {
               "type": [
@@ -22777,7 +23453,7 @@
               "items": {
                 "type": "string"
               },
-              "description": "Two to sixteen ordered CSV partitions of one dataset."
+              "description": "Two to sixteen ordered homogeneous CSV or Parquet partitions of one dataset."
             },
             "group_by": {
               "type": [
@@ -22791,7 +23467,7 @@
             },
             "filters": {
               "type": "object",
-              "description": "Exact raw text equality on up to eight columns before grouping.",
+              "description": "Exact text equality on up to eight columns before grouping.",
               "additionalProperties": {
                 "type": "string"
               }
@@ -23321,6 +23997,10 @@
         "selected_rows": {
           "type": "integer"
         },
+        "null_group_rows": {
+          "type": "integer",
+          "description": "Rows passing filters but excluded from grouping because at least one group key is null."
+        },
         "filtered_rows": {
           "type": "integer"
         },
@@ -23460,10 +24140,14 @@
   },
   {
     "name": "check_compatibility",
-    "description": "Check actual matches, multiplicity, incomplete inputs and source overlap before joining verified tables, packs or portal captures. A bare pair requests automatic axis selection. Provide match_fields for large CSVs. Replay the returned join with join_portals. Field agreement alone does not establish semantic compatibility.",
+    "description": "Check actual matches, multiplicity, incomplete inputs and source overlap before joining verified tables, packs or portal captures. A bare pair requests automatic axis selection. Use match_fields for large equality joins, or stream_left with explicit point and time fields. Replay the returned join with join_portals. Field agreement alone does not establish semantic compatibility.",
     "inputSchema": {
       "type": "object",
       "properties": {
+        "stream_left": {
+          "type": "boolean",
+          "description": "Stream a pinned CSV or Parquet left input against an indexed right input. Specify left.space_fields for point predicates, left.time_fields and grain for time, and source_timezone for floating clocks."
+        },
         "exclude_suspect_dates": {
           "type": "boolean",
           "description": "Omit possible sentinel dates documented for specific expanded samples."
@@ -23832,7 +24516,7 @@
         },
         "mode": {
           "type": "string",
-          "description": "Default auto infers shared axes for a bare pair. Explicit predicates constrain the check. A named mode requires its axes in addition to supplied predicates. Exact checks a join_portals request without inference. shared_key checks one qualified identifier across CSVs of one dataset.",
+          "description": "Default auto infers shared axes for a bare pair. Explicit predicates constrain the check. A named mode requires its axes in addition to supplied predicates. Exact checks a join_portals request without inference. shared_key checks one qualified identifier across CSV or Parquet inputs of one dataset.",
           "enum": [
             "auto",
             "exact",
@@ -23871,6 +24555,10 @@
         "request": {
           "type": "object",
           "properties": {
+            "stream_left": {
+              "type": "boolean",
+              "description": "Stream a pinned CSV or Parquet left input against an indexed right input. Specify left.space_fields for point predicates, left.time_fields and grain for time, and source_timezone for floating clocks."
+            },
             "exclude_suspect_dates": {
               "type": "boolean",
               "description": "Omit possible sentinel dates documented for specific expanded samples."
@@ -24123,7 +24811,7 @@
             },
             "mode": {
               "type": "string",
-              "description": "Default auto infers shared axes for a bare pair. Explicit predicates constrain the check. A named mode requires its axes in addition to supplied predicates. Exact checks a join_portals request without inference. shared_key checks one qualified identifier across CSVs of one dataset."
+              "description": "Default auto infers shared axes for a bare pair. Explicit predicates constrain the check. A named mode requires its axes in addition to supplied predicates. Exact checks a join_portals request without inference. shared_key checks one qualified identifier across CSV or Parquet inputs of one dataset."
             }
           },
           "required": [
@@ -24599,6 +25287,10 @@
             "object"
           ],
           "properties": {
+            "stream_left": {
+              "type": "boolean",
+              "description": "Stream a pinned CSV or Parquet left input against an indexed right input. Specify left.space_fields for point predicates, left.time_fields and grain for time, and source_timezone for floating clocks."
+            },
             "exclude_suspect_dates": {
               "type": "boolean",
               "description": "Omit possible sentinel dates documented for specific expanded samples."
@@ -25865,10 +26557,14 @@
   },
   {
     "name": "join_portals",
-    "description": "Join pack snapshots, verified tables, expanded samples or portal captures offline by point radius, polygon relation, time, municipality or scalar keys. Return counts and paged pairs. All requested predicates must hold. Use profile_portal for ambiguous keys and check complete_query on both sides. Publisher text is untrusted.",
+    "description": "Join pack snapshots, verified tables, expanded samples or portal captures offline by point radius, polygon relation, time, municipality or scalar keys. Return counts and paged pairs. Use stream_left for a large CSV or flat Parquet left input. All requested predicates must hold. Use profile_portal for ambiguous keys and check complete_query on both sides. Publisher text is untrusted.",
     "inputSchema": {
       "type": "object",
       "properties": {
+        "stream_left": {
+          "type": "boolean",
+          "description": "Stream a pinned CSV or Parquet left input against an indexed right input. Specify left.space_fields for point predicates, left.time_fields and grain for time, and source_timezone for floating clocks."
+        },
         "exclude_suspect_dates": {
           "type": "boolean",
           "description": "Omit possible sentinel dates documented for specific expanded samples."
@@ -26275,6 +26971,10 @@
         "request": {
           "type": "object",
           "properties": {
+            "stream_left": {
+              "type": "boolean",
+              "description": "Stream a pinned CSV or Parquet left input against an indexed right input. Specify left.space_fields for point predicates, left.time_fields and grain for time, and source_timezone for floating clocks."
+            },
             "exclude_suspect_dates": {
               "type": "boolean",
               "description": "Omit possible sentinel dates documented for specific expanded samples."

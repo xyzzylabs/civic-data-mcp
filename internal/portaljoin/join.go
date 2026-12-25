@@ -12,6 +12,7 @@ import (
 // Each enabled predicate must match. A join never silently falls back to
 // fewer predicates when one side lacks a usable key.
 type Request struct {
+	StreamLeft          bool     `json:"stream_left,omitempty" jsonschema:"Stream a pinned CSV or Parquet left input against an indexed right input. Specify left.space_fields for point predicates, left.time_fields and grain for time, and source_timezone for floating clocks."`
 	ExcludeSuspectDates bool     `json:"exclude_suspect_dates,omitempty" jsonschema:"Omit possible sentinel dates documented for specific expanded samples."`
 	SpatialPredicate    string   `json:"spatial_predicate,omitempty" jsonschema:"Topological relation from left to right. At least one side must contain polygons."`
 	IncludeIntersection bool     `json:"include_intersection,omitempty" jsonschema:"Return GeoJSON intersection geometry on matched pairs. For boundary_intersects return only the common boundary."`
@@ -97,6 +98,23 @@ func (w *window) useTerritories(q Request, t *Territories) error {
 
 func (q *Request) validate() (window, error) {
 	var w window
+	if q.StreamLeft {
+		if q.UniquePairs || q.Left.TableID == "" && len(q.Left.TableIDs) == 0 || q.Left.FullCube || q.Left.SnapshotID != "" || q.Left.SampleID != "" || q.Left.CaptureIDs != nil {
+			return w, invalid("stream_left requires a distinct left table_id or table_ids")
+		}
+		if q.SpatialPredicate == "" && q.PairRadiusM == 0 && q.Grain == "" && !q.SameMunicipality {
+			return w, invalid("stream_left requires a spatial, municipal or time predicate. Omit it for pure equality")
+		}
+		if q.Grain != "" && len(q.Left.TimeFields) == 0 {
+			return w, invalid("stream_left requires explicit left time_fields for grain")
+		}
+		if (q.SpatialPredicate != "" || q.PairRadiusM > 0 || q.assignMunicipality() && q.Left.MunicipalityField == "") && len(q.Left.SpaceFields) == 0 {
+			return w, invalid("stream_left requires explicit left space_fields for points")
+		}
+		if q.SameMunicipality && !q.assignMunicipality() && q.Left.MunicipalityField == "" {
+			return w, invalid("stream_left requires an explicit left municipality_field or municipal assignment")
+		}
+	}
 	if q.ExcludeSuspectDates && (q.Grain == "" || (q.Left.SampleID == "" && q.Right.SampleID == "")) {
 		return w, invalid("exclude_suspect_dates requires time and an expanded sample")
 	}
@@ -253,40 +271,50 @@ func (s Side) key(r Row, q Request, w window, source *time.Location, fields []st
 		if s.Scope.SampleID != "" && len(w.rejectDates) > 0 && slices.Contains(w.rejectDates, v.At.Format(time.DateOnly)) {
 			return k, "placeholder_time"
 		}
-		if v.Grain == "hour" {
-			v.At = v.At.In(w.loc)
-		} else if source != w.loc {
-			v.At = time.Date(v.At.Year(), v.At.Month(), v.At.Day(), 0, 0, 0, 0, w.loc)
+		if why := k.setBucket(v, q, w, source); why != "" {
+			return k, why
 		}
-		if q.Start != "" && (v.At.Before(w.start) || !v.At.Before(w.end)) {
-			return k, "outside_window"
-		}
-		if q.Grain == "hour" {
-			// Preserve the offset in both occurrences of a repeated local hour.
-			v.At = v.At.Truncate(time.Hour)
-		}
-		k.bucket = formatBucket(v.At, q.Grain)
 	}
+	why := k.setKeys(r, fields)
+	return k, why
+}
+func (k *keyed) setBucket(v Stamp, q Request, w window, source *time.Location) string {
+	if v.Grain == "hour" {
+		v.At = v.At.In(w.loc)
+	} else if source != w.loc {
+		v.At = time.Date(v.At.Year(), v.At.Month(), v.At.Day(), 0, 0, 0, 0, w.loc)
+	}
+	if q.Start != "" && (v.At.Before(w.start) || !v.At.Before(w.end)) {
+		return "outside_window"
+	}
+	if q.Grain == "hour" {
+		// Preserve the offset in both occurrences of a repeated local hour.
+		v.At = v.At.Truncate(time.Hour)
+	}
+	k.bucket = formatBucket(v.At, q.Grain)
+	return ""
+}
+func (k *keyed) setKeys(r Row, fields []string) string {
 	for i, f := range fields {
 		cell := r[f]
 		switch v := cell.(type) {
 		case nil:
-			return k, "missing_key"
+			return "missing_key"
 		case string:
 			if strings.TrimSpace(v) == "" {
-				return k, "missing_key"
+				return "missing_key"
 			}
 		case int, int64, float64, json.Number, bool:
 		default:
-			return k, "invalid_key"
+			return "invalid_key"
 		}
 		raw, err := json.Marshal(cell)
 		if err != nil || len(raw) > 512 {
-			return k, "invalid_key"
+			return "invalid_key"
 		}
 		k.extra[i] = string(raw)
 	}
-	return k, ""
+	return ""
 }
 
 func prepare(ctx context.Context, t table, in Input, q Request, w window) (Side, []keyed, error) {
@@ -368,34 +396,38 @@ func prepare(ctx context.Context, t table, in Input, q Request, w window) (Side,
 				return s, nil, fail("budget_exceeded", "more than two million polygon vertices on one side")
 			}
 		}
-		if q.assignMunicipality() {
-			code, why, err := w.territories.resolveMunicipality(ctx, &k)
-			if err != nil {
-				return s, nil, err
-			}
-			if why != "" {
-				s.Excluded[why]++
-				continue
-			}
-			k.code = code
-		} else if w.territories != nil {
-			code, reason, err := w.territories.locate(ctx, &k)
-			if err != nil {
-				return s, nil, err
-			}
-			if code != q.TerritoryCode {
-				if reason == "" {
-					reason = "outside_territory"
-				}
-				s.Excluded[reason]++
-				continue
-			}
+		why, err := k.applyTerritory(ctx, q, w)
+		if err != nil {
+			return s, nil, err
+		}
+		if why != "" {
+			s.Excluded[why]++
+			continue
 		}
 		k.index = i
 		keys = append(keys, k)
 	}
 	s.EligibleRows = len(keys)
 	return s, keys, nil
+}
+
+func (k *keyed) applyTerritory(ctx context.Context, q Request, w window) (string, error) {
+	if q.assignMunicipality() {
+		code, why, err := w.territories.resolveMunicipality(ctx, k)
+		if err != nil || why != "" {
+			return why, err
+		}
+		k.code = code
+	} else if w.territories != nil {
+		code, why, err := w.territories.locate(ctx, k)
+		if err != nil || why != "" {
+			return why, err
+		}
+		if code != q.TerritoryCode {
+			return "outside_territory", nil
+		}
+	}
+	return "", nil
 }
 
 func project(r Row, columns []string) Row {
@@ -446,6 +478,9 @@ func runWithIndex(ctx context.Context, root string, q Request, emit func(Match) 
 		if err := w.useTerritories(q, t); err != nil {
 			return Result{}, err
 		}
+	}
+	if q.StreamLeft {
+		return streamIndexed(ctx, root, q, w, emit)
 	}
 	if out, ok, err := streamEquality(ctx, root, q, emit); ok {
 		return out, err

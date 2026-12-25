@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -8,16 +10,17 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-
 	"time"
 
 	"github.com/xyzzylabs/civic-data-mcp/internal/bundle"
 	"github.com/xyzzylabs/civic-data-mcp/internal/packs"
+	"github.com/xyzzylabs/civic-data-mcp/internal/portalcatalog"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portaljoin"
 	"github.com/xyzzylabs/civic-data-mcp/internal/rail"
 	"github.com/xyzzylabs/civic-data-mcp/internal/railbike"
 	"github.com/xyzzylabs/civic-data-mcp/internal/service"
 	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/tabular"
 	"github.com/xyzzylabs/civic-data-mcp/internal/weather"
 )
 
@@ -57,6 +60,11 @@ const usage = `Usage:
   civic -store NEW_DIR import_replay -archive FILE.zip -sha256 HEX
   civic -store DIR import_gbfs -information FILE -status FILE < pins.json
   civic -store DIR import_table -archive FILE < table-pin.json
+  civic -store DIR verify_catalog -out MATRIX_STORE < sweep.json
+  civic -store MATRIX_STORE read_catalog_matrix < filters.json
+  civic -store DIR export_parquet -out NEW.parquet < table.json
+  civic -store DIR check_compatibility < pair.json
+  civic -store DIR aggregate_table < grouping.json
   civic -store DIR export_join -out NEW_FILE.ndjson < join.json
   civic -store DIR search_portal_catalog < catalog-query.json
   civic -store DIR get_portal_history < history.json
@@ -190,6 +198,31 @@ func run(args []string, in io.Reader) (any, error) {
 	}
 	if f.Arg(0) == "import_table" && f.NArg() == 3 && f.Arg(1) == "-archive" {
 		return portaljoin.ImportTable(*store, f.Arg(2), in)
+	}
+	if (f.Arg(0) == "export_parquet" || f.Arg(0) == "verify_catalog") && f.NArg() == 3 && f.Arg(1) == "-out" {
+		if *online || *pack != "" || *measurements != "" {
+			return nil, errors.New("use a local store only")
+		}
+		b, err := io.ReadAll(io.LimitReader(in, service.MaxRequest+1))
+		if err != nil || len(b) > service.MaxRequest || !tabular.UniqueJSON(b) {
+			return nil, errors.New("expected a single small JSON object with unique fields")
+		}
+		d := json.NewDecoder(bytes.NewReader(b))
+		d.DisallowUnknownFields()
+		if f.Arg(0) == "verify_catalog" {
+			var q portalcatalog.MatrixRequest
+			if d.Decode(&q) != nil {
+				return nil, errors.New("expected catalog_id and pair_radius_m")
+			}
+			return portalcatalog.VerifyCatalog(context.Background(), *store, f.Arg(2), q)
+		}
+		var q struct {
+			ID string `json:"table_id"`
+		}
+		if d.Decode(&q) != nil {
+			return nil, errors.New("expected a CSV table_id")
+		}
+		return portaljoin.ExportParquet(context.Background(), *store, q.ID, f.Arg(2))
 	}
 	if f.Arg(0) == "export_join" && f.NArg() == 3 && f.Arg(1) == "-out" {
 		b, err := io.ReadAll(io.LimitReader(in, service.MaxRequest+1))

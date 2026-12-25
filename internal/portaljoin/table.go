@@ -53,8 +53,8 @@ func decodePin(b []byte) (TablePin, error) {
 	if _, err := time.Parse(time.DateOnly, p.AccessDate); err != nil {
 		return p, invalid("access_date must be YYYY-MM-DD")
 	}
-	if !slices.Contains([]string{"csv", "json", "geojson"}, p.Format) {
-		return p, invalid("format must be csv, json or geojson")
+	if !slices.Contains([]string{"csv", "json", "geojson", "parquet"}, p.Format) {
+		return p, invalid("format must be csv, json, geojson or parquet")
 	}
 	if len(p.Columns) > 64 {
 		return p, invalid("project up to 64 fields")
@@ -66,6 +66,7 @@ func decodePin(b []byte) (TablePin, error) {
 	}
 	return p, nil
 }
+func (p TablePin) streamable() bool { return p.Format == "csv" || p.Format == "parquet" }
 func (p TablePin) limit() int64 {
 	if p.Format == "csv" {
 		return 192 << 20
@@ -152,7 +153,7 @@ func ImportTable(root, path string, in io.Reader) (TableInfo, error) {
 	}
 	dest := filepath.Join(dir, id)
 	verify := func() (TableInfo, error) {
-		if p.Format == "csv" {
+		if p.streamable() {
 			s, err := scanCSV(context.Background(), root, Input{TableID: id}, nil)
 			if err != nil {
 				return TableInfo{}, err
@@ -197,7 +198,7 @@ func ImportTable(root, path string, in io.Reader) (TableInfo, error) {
 
 func stageTable(path string, p TablePin, id, target string) (TableInfo, error) {
 	ctx := context.Background()
-	if p.Format == "csv" {
+	if p.streamable() {
 		var scan csvScan
 		return scan.part(ctx, path, p, id, target)
 	}
@@ -238,6 +239,9 @@ func readTable(ctx context.Context, root, id string) (table, error) {
 	if err != nil {
 		return table{}, err
 	}
+	if p.Format == "parquet" {
+		return readParquet(ctx, root, Input{TableID: id})
+	}
 	base := filepath.Join(root, tableDir, id)
 	data, err := fileBytes(filepath.Join(base, "source"), p.limit())
 	if err != nil {
@@ -260,6 +264,13 @@ func loadInput(ctx context.Context, root, id string, parts, ids []string, budget
 	}
 	if len(parts) < 2 || len(parts) > 16 {
 		return table{}, invalid("table_ids requires 2 to 16 partitions")
+	}
+	p, err := readTablePin(root, parts[0])
+	if err != nil {
+		return table{}, err
+	}
+	if p.Format == "parquet" {
+		return readParquet(ctx, root, Input{TableIDs: parts})
 	}
 	var merged table
 	var first TablePin

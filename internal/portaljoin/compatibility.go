@@ -15,7 +15,7 @@ import (
 // predicates are cumulative. A bare pair opts into conservative inference.
 type CompatibilityRequest struct {
 	Request
-	Mode string `json:"mode,omitempty" jsonschema:"Default auto infers shared axes for a bare pair. Explicit predicates constrain the check. A named mode requires its axes in addition to supplied predicates. Exact checks a join_portals request without inference. shared_key checks one qualified identifier across CSVs of one dataset."`
+	Mode string `json:"mode,omitempty" jsonschema:"Default auto infers shared axes for a bare pair. Explicit predicates constrain the check. A named mode requires its axes in addition to supplied predicates. Exact checks a join_portals request without inference. shared_key checks one qualified identifier across CSV or Parquet inputs of one dataset."`
 }
 
 func CompatibilityModes() []string {
@@ -153,20 +153,7 @@ func (out *CompatibilityResult) measured(r Result) {
 	}
 	// A repeated offset on a side exists iff the pair count exceeds the
 	// number of distinct matched rows on that side. No enumeration needed.
-	switch {
-	case r.Left.EligibleRows == 0 || r.Right.EligibleRows == 0:
-		out.Status = "no_eligible_rows"
-	case r.TotalPairs == 0:
-		out.Status = "no_overlap"
-	case r.TotalPairs == r.Left.MatchedRows && r.TotalPairs == r.Right.MatchedRows:
-		out.Cardinality = "one_to_one"
-	case r.TotalPairs == r.Left.MatchedRows:
-		out.Cardinality = "many_to_one"
-	case r.TotalPairs == r.Right.MatchedRows:
-		out.Cardinality = "one_to_many"
-	default:
-		out.Cardinality = "many_to_many"
-	}
+	out.Status, out.Cardinality = matchSummary(r.TotalPairs, r.Left.EligibleRows, r.Right.EligibleRows, r.Left.MatchedRows, r.Right.MatchedRows)
 	if r.TotalPairs > r.Left.MatchedRows {
 		out.Note += " Left rows repeat across pairs."
 	}
@@ -214,6 +201,12 @@ func (out *CompatibilityResult) check(ctx context.Context, root string, in Compa
 	q := in.Request
 	if in.Mode != "" && !slices.Contains(CompatibilityModes(), in.Mode) {
 		return Result{}, invalid("unknown compatibility mode")
+	}
+	if q.StreamLeft {
+		if in.Mode != "" && in.Mode != "exact" && in.Mode != "auto" {
+			return Result{}, invalid("stream_left requires explicit predicates. Omit mode or use exact")
+		}
+		return Join(ctx, root, q)
 	}
 	if in.Mode == "shared_key" {
 		return out.sharedKey(ctx, root, q)
