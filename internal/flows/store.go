@@ -1,5 +1,5 @@
 // Package flows reads the Ministry's daily basic district trip matrices.
-// Only the operator can supply files or fetch a bounded, reviewed prefix.
+// Only the operator can supply files or fetch one reviewed prefix or day.
 package flows
 
 import (
@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"time"
 
 	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
@@ -136,7 +137,11 @@ func fetch(ctx context.Context, p Artifact) (io.ReadCloser, error) {
 		contentRange = p.byteRange()
 		code = http.StatusPartialContent
 	}
-	client := http.Client{Timeout: 45 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	timeout := 45 * time.Second
+	if p.Bytes > maxPrefix {
+		timeout = 5 * time.Minute
+	}
+	client := http.Client{Timeout: timeout, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	res, err := client.Do(req)
 	if err != nil {
 		return nil, err
@@ -208,10 +213,27 @@ func Import(ctx context.Context, root, manifest, dir string) (Result, error) {
 		return Result{}, err
 	}
 	if root == "" || dir == "" && (!m.partial() || m.Synthetic) {
-		return Result{}, errors.New("specify store and a local directory for full or synthetic files")
+		return Result{}, errors.New("specify a store and use -dir for local files or a matching fetch mode")
 	}
+	return install(ctx, root, dir, m)
+}
+
+// FetchDay is an explicit opt-in to a single complete, size- and digest-pinned
+// district release. Import with an empty directory never enables this mode.
+func FetchDay(ctx context.Context, root, manifest string) (Result, error) {
+	m, err := parseManifest(manifest)
+	if err != nil {
+		return Result{}, err
+	}
+	if root == "" || m.partial() || m.Synthetic {
+		return Result{}, errors.New("-fetch-day requires a store and a complete non-synthetic daily manifest")
+	}
+	return install(ctx, root, "", m)
+}
+
+func install(ctx context.Context, root, dir string, m Manifest) (Result, error) {
 	parent := filepath.Join(root, "flows")
-	if err = os.MkdirAll(parent, 0700); err != nil {
+	if err := os.MkdirAll(parent, 0700); err != nil {
 		return Result{}, err
 	}
 	tmp, err := os.MkdirTemp(parent, ".import-")
@@ -219,7 +241,20 @@ func Import(ctx context.Context, root, manifest, dir string) (Result, error) {
 		return Result{}, err
 	}
 	defer os.RemoveAll(tmp)
-	for _, f := range m.files() {
+	files := m.files()
+	fullFetch := dir == "" && !m.partial()
+	if fullFetch {
+		// Check the small daily exclusions first, then both geography files.
+		slices.Reverse(files)
+	}
+	for i, f := range files {
+		if fullFetch && i == len(files)-1 {
+			// A valid digest alone cannot establish compatible zone definitions.
+			check := index{Inputs: m}
+			if err := check.geography(tmp); err != nil {
+				return Result{}, err
+			}
+		}
 		if err = stage(ctx, tmp, dir, f); err != nil {
 			return Result{}, fmt.Errorf("%s: %w", f.name, err)
 		}
@@ -245,7 +280,9 @@ func Import(ctx context.Context, root, manifest, dir string) (Result, error) {
 	return Read(ctx, root, Request{SnapshotID: id, Limit: 1})
 }
 
-func load(ctx context.Context, root, id string) (index, error) {
+func load(ctx context.Context, root, id string) (index, error) { return inspect(ctx, root, id, true) }
+
+func inspect(ctx context.Context, root, id string, verifyBytes bool) (index, error) {
 	if !snapshot.DigestPattern.MatchString(id) {
 		return index{}, bad("invalid snapshot_id")
 	}
@@ -265,7 +302,18 @@ func load(ctx context.Context, root, id string) (index, error) {
 		return index{}, &snapshot.Error{Code: "digest_mismatch", Message: "invalid or modified flow index"}
 	}
 	for _, part := range idx.Inputs.files() {
-		src, e := store.Open(filepath.Join(id, part.name))
+		path := filepath.Join(id, part.name)
+		stat, e := store.Lstat(path)
+		if e != nil || !stat.Mode().IsRegular() {
+			return index{}, bad("required flow input missing")
+		}
+		if !verifyBytes {
+			if stat.Size() != part.pin.Bytes {
+				return index{}, &snapshot.Error{Code: "digest_mismatch", Message: "flow size differs from the manifest"}
+			}
+			continue
+		}
+		src, e := store.Open(path)
 		if e != nil {
 			return index{}, bad("required flow input missing")
 		}

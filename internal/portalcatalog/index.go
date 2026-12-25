@@ -169,23 +169,7 @@ func Assemble(entries []Entry) Index {
 		stats.Attempts += len(e.Attempts)
 		stats.Status[e.Status]++
 	}
-	// Count each unordered pair once. Several modes can apply simultaneously.
-	for mode, n := range stats.Modes {
-		stats.Pairs[mode] = n * (n - 1) / 2
-	}
-	for i, e := range entries {
-		if len(e.Modes) == 0 {
-			continue
-		}
-		for j := 0; j < i; j++ {
-			for _, m := range e.Modes {
-				if slices.Contains(entries[j].Modes, m) {
-					stats.CompatiblePairs++
-					break
-				}
-			}
-		}
-	}
+	countPairs(entries, &stats)
 	return Index{Version: format, Stats: stats, Entries: entries}
 }
 

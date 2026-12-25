@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"fmt"
 	"regexp"
 	"slices"
@@ -19,9 +20,10 @@ import (
 const planZone = "Europe/Madrid"
 
 type PlanRequest struct {
+	Date        string   `json:"date,omitempty" jsonschema:"One MITMS departure date YYYY-MM-DD, without timezone conversion."`
 	Question    string   `json:"question,omitempty" jsonschema:"Local data question. Supply this or datasets."`
 	City        string   `json:"city,omitempty" jsonschema:"Installed city name or pack slug, e.g. Girona or mataro. Disambiguates shared source aliases."`
-	Language    string   `json:"language,omitempty" jsonschema:"en, es, ca or a small ru vocabulary. Omit for multilingual matching."`
+	Language    string   `json:"language,omitempty" jsonschema:"en, es, ca or ru. Omit for multilingual matching."`
 	Month       string   `json:"month,omitempty" jsonschema:"Whole YYYY-MM calendar month in Europe/Madrid"`
 	Year        string   `json:"year,omitempty" jsonschema:"Whole YYYY year or year identifying a pack edition. Mutually exclusive with month."`
 	Place       string   `json:"place,omitempty" jsonschema:"Local place to resolve. Add radius_m for points."`
@@ -60,17 +62,18 @@ type PlanSource struct {
 }
 
 type PlanResult struct {
-	Version          string             `json:"version"`
-	Status           string             `json:"status" jsonschema:"ready or blocked. Planning does not measure source coverage."`
-	Tool             string             `json:"tool,omitempty"`
-	Arguments        *fusion.Request    `json:"arguments,omitempty" jsonschema:"Executable join_sources arguments when ready."`
-	DataArguments    *DataRequest       `json:"data_arguments,omitempty" jsonschema:"Executable query_data arguments for a single local table."`
-	MapArguments     *places.MapRequest `json:"map_arguments,omitempty" jsonschema:"Executable get_geojson arguments for a point table."`
-	WeatherArguments *Request           `json:"weather_arguments,omitempty" jsonschema:"Executable get_weather_coverage arguments for monthly XEMA station or NASA POWER model data."`
-	Place            *places.Result     `json:"place,omitempty"`
-	Sources          []PlanSource       `json:"sources,omitempty"`
-	Assumptions      []string           `json:"assumptions,omitempty"`
-	Issues           []PlanIssue        `json:"issues,omitempty"`
+	MobilityArguments map[string]any     `json:"mobility_arguments,omitempty" jsonschema:"Executable arguments for the chosen native mobility reader."`
+	Version           string             `json:"version"`
+	Status            string             `json:"status" jsonschema:"ready or blocked. Planning does not measure source coverage."`
+	Tool              string             `json:"tool,omitempty"`
+	Arguments         *fusion.Request    `json:"arguments,omitempty" jsonschema:"Executable join_sources arguments when ready."`
+	DataArguments     *DataRequest       `json:"data_arguments,omitempty" jsonschema:"Executable query_data arguments for a single local table."`
+	MapArguments      *places.MapRequest `json:"map_arguments,omitempty" jsonschema:"Executable get_geojson arguments for a point table."`
+	WeatherArguments  *Request           `json:"weather_arguments,omitempty" jsonschema:"Executable get_weather_coverage arguments for monthly XEMA station or NASA POWER model data."`
+	Place             *places.Result     `json:"place,omitempty"`
+	Sources           []PlanSource       `json:"sources,omitempty"`
+	Assumptions       []string           `json:"assumptions,omitempty"`
+	Issues            []PlanIssue        `json:"issues,omitempty"`
 }
 
 func (p *PlanResult) block(code, field, message string, choices ...string) {
@@ -105,21 +108,7 @@ func planningLexicon(language, city string, local []snapshot.Snapshot) planLexic
 		for id, terms := range catalog.PlanningAliases(lang) {
 			l.add(id, terms...)
 		}
-		switch lang {
-		case "en":
-			l.add(catalog.BicingStatusID, "bikes", "bicycles")
-			l.add(catalog.WeatherID, "rain", "XEMA weather", "XEMA rainfall")
-			l.add(catalog.PortID, "rain", "Dispensari weather", "port rainfall")
-		case "es":
-			l.add(catalog.BicingStatusID, "bicis", "bicicletas")
-		case "ca":
-			l.add(catalog.BicingStatusID, "bicis", "bicicletes")
-		case "ru":
-			l.add(catalog.BicingStatusID, "велосипеды", "велосипедов", "велосипеды bicing", "доступность велосипедов", "bicing")
-			l.add(catalog.NoiseID, "шум", "шума", "уровень шума")
-			l.add(catalog.WeatherID, "погода", "дождь", "xema")
-			l.add(catalog.PortID, "погода", "дождь", "погода в порту", "dispensari")
-		}
+
 	}
 	for _, s := range local {
 		m := s.Source
@@ -133,37 +122,7 @@ func planningLexicon(language, city string, local []snapshot.Snapshot) planLexic
 			continue
 		}
 		l.add(m.DatasetID, m.DatasetID, m.Profile.Title)
-		if weather.IsPower(m) {
-			if language == "" || language == "en" {
-				l.add(m.DatasetID, "weather NASA POWER", "NASA POWER weather", "NASA POWER weather reanalysis")
-			}
-			if language == "" || language == "es" {
-				l.add(m.DatasetID, "tiempo NASA POWER", "meteorología NASA POWER")
-			}
-			if language == "" || language == "ca" {
-				l.add(m.DatasetID, "temps NASA POWER", "meteorologia NASA POWER")
-			}
-			if language == "" || language == "ru" {
-				l.add(m.DatasetID, "NASA POWER", "POWER", "MERRA-2", "погода NASA", "погода NASA POWER", "реанализ NASA")
-			}
-		}
-		if language == "" || language == "ru" {
-			switch strings.TrimPrefix(m.DatasetID, "pack:"+m.Profile.City+":") {
-			case "schools":
-				l.add(m.DatasetID, "школы", "школ", "учебные заведения", "образовательные учреждения")
-			case "xema-stations":
-				l.add(m.DatasetID, "метеостанции", "метеостанций", "станции XEMA")
-			case "xema":
-				l.add(m.DatasetID, "погода", "погоды", "XEMA")
-			case "air":
-				l.add(m.DatasetID, "качество воздуха", "качества воздуха")
-			}
-		}
-		for lang, terms := range m.Profile.Aliases {
-			if language == "" || language == lang {
-				l.add(m.DatasetID, terms...)
-			}
-		}
+		l.add(m.DatasetID, catalog.ProfileTerms(m.DatasetID, m.Profile, language)...)
 	}
 	for _, ids := range l {
 		slices.Sort(ids)
@@ -847,6 +806,9 @@ func (p *PlanResult) executable(q PlanRequest) {
 // PlanQuery discovers local sources and builds an executable request. It
 // never performs a join, downloads data or creates an evidence receipt.
 func PlanQuery(root string, q PlanRequest) (PlanResult, error) {
+	return planContext(context.Background(), root, q)
+}
+func planContext(ctx context.Context, root string, q PlanRequest) (PlanResult, error) {
 	p := PlanResult{Version: "plan_query/v1", Status: "blocked"}
 	if !slices.Contains([]string{"", "en", "es", "ca", "ru"}, q.Language) || len(q.Datasets) > 14 || len(q.SnapshotIDs) > 14 || len([]rune(q.Question)) > 160 {
 		return PlanResult{}, fail("invalid_request", "Expected a supported language, up to 14 datasets or pins, and a question up to 160 characters.")
@@ -857,10 +819,11 @@ func PlanQuery(root string, q PlanRequest) (PlanResult, error) {
 	}
 	slices.SortFunc(local, func(a, b snapshot.Snapshot) int { return strings.Compare(a.ID, b.ID) })
 	pins := map[string]string{}
+	var nested []string
 	for _, pin := range q.SnapshotIDs {
 		i := slices.IndexFunc(local, func(s snapshot.Snapshot) bool { return s.ID == pin })
 		if i < 0 {
-			p.block("unknown_snapshot", "snapshot_ids", "Choose an installed snapshot ID.", pin)
+			nested = append(nested, pin)
 			continue
 		}
 		id := local[i].Source.DatasetID
@@ -869,6 +832,7 @@ func PlanQuery(root string, q PlanRequest) (PlanResult, error) {
 		}
 		pins[id] = pin
 	}
+	p.day(&q)
 	words := p.calendar(&q)
 	p.identifyCity(&q, words, local, pins)
 	if len(p.Issues) > 0 {
@@ -877,6 +841,9 @@ func PlanQuery(root string, q PlanRequest) (PlanResult, error) {
 	ids := p.topics(&q, words, planningLexicon(q.Language, q.City, local), pins)
 	if len(p.Issues) > 0 {
 		return p, nil
+	}
+	if handled, err := p.mobility(ctx, root, q, ids, local, pins, nested); handled || err != nil {
+		return p, err
 	}
 	// Aliases can identify a city after the explicit city and pin checks.
 	// Only the Barcelona POWER model can accompany native Barcelona layers.

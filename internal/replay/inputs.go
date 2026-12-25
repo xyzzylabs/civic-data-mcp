@@ -12,6 +12,7 @@ import (
 	"github.com/xyzzylabs/civic-data-mcp/internal/portaljoin"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portals"
 	"github.com/xyzzylabs/civic-data-mcp/internal/rail"
+	"github.com/xyzzylabs/civic-data-mcp/internal/service"
 	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
@@ -55,7 +56,7 @@ func (v file) open() (*os.File, error) {
 	if err != nil {
 		return nil, err
 	}
-	if s, err := f.Stat(); err != nil || !s.Mode().IsRegular() || s.Size() > maxFile {
+	if s, err := f.Stat(); err != nil || !s.Mode().IsRegular() || s.Size() > fileLimit(v.Path) {
 		f.Close()
 		return nil, invalid("invalid dependency file")
 	}
@@ -79,8 +80,12 @@ func (in inputs) metadata(root, path, id string, out any) error {
 }
 
 func (in inputs) measurement(id string) error {
+	return in.snapshot("", id)
+}
+
+func (in inputs) snapshot(folder, id string) error {
 	var m snapshot.Manifest
-	prefix := id + "/"
+	prefix := folder + id + "/"
 	if err := in.metadata(in.layers, prefix+"manifest.json", id, &m); err != nil {
 		return err
 	}
@@ -204,7 +209,47 @@ func (in inputs) refs(fields map[string]any) error {
 	return nil
 }
 
-func dependencies(root, layers, tool string, request []byte) ([]file, error) {
+// Mobility snapshots live in separate namespaces. Source IDs come from the
+// validated typed reader results, never from arbitrary archive path fields.
+func (in inputs) collect(value any, fields map[string]any) error {
+	switch v := value.(type) {
+	case service.FlowResult:
+		id := v.Evidence.Query.SnapshotID
+		prefix := "flows/" + id + "/"
+		if err := in.add(in.root, prefix+"index.json", id); err != nil {
+			return err
+		}
+		files, err := v.Evidence.Inputs.ReplayFiles()
+		if err != nil {
+			return err
+		}
+		for name, digest := range files {
+			if err := in.add(in.root, prefix+name, digest); err != nil {
+				return err
+			}
+		}
+		return nil
+	case service.GaugeResult:
+		if err := in.snapshot("gauges/", v.Request.InventoryID); err != nil {
+			return err
+		}
+		return in.snapshot("gauges/", v.Request.ProfileID)
+	case service.TrafficResult:
+		q := v.Evidence.Request
+		for _, id := range []string{q.SnapshotID, q.MetadataID, q.GeometryID} {
+			if id != "" {
+				if err := in.snapshot("traffic/", id); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	default:
+		return in.refs(fields)
+	}
+}
+
+func dependencies(root, layers, tool string, request []byte, value any) ([]file, error) {
 	if layers == "" || tool != "join_gtfs_context" {
 		layers = root
 	}
@@ -213,7 +258,7 @@ func dependencies(root, layers, tool string, request []byte) ([]file, error) {
 	if json.Unmarshal(request, &fields) != nil {
 		return nil, invalid("invalid replay request")
 	}
-	if err := in.refs(fields); err != nil {
+	if err := in.collect(value, fields); err != nil {
 		return nil, err
 	}
 	if tool == "gtfs_route_reliability" || tool == "get_gtfs_history" {

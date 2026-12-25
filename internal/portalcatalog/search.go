@@ -13,6 +13,7 @@ import (
 )
 
 type Query struct {
+	VerifyMatches   bool    `json:"verify_matches,omitempty" jsonschema:"Use with_capture_id to replay the suggested joins on this page. Total counts structural candidates only."`
 	CatalogID       string  `json:"catalog_id" jsonschema:"Local catalog receipt from civic-scan -index."`
 	Portal          string  `json:"portal,omitempty"`
 	DatasetID       string  `json:"dataset_id,omitempty"`
@@ -27,10 +28,11 @@ type Query struct {
 	Offset          int     `json:"offset,omitempty"`
 }
 type Hit struct {
-	Realtime   *portals.RTInfo `json:"realtime,omitempty"`
-	AccessDate string          `json:"access_date,omitempty"`
-	SnapshotID string          `json:"snapshot_id,omitempty"`
-	TableID    string          `json:"table_id,omitempty"`
+	Verification *portaljoin.CompatibilityResult `json:"verification,omitempty"`
+	Realtime     *portals.RTInfo                 `json:"realtime,omitempty"`
+	AccessDate   string                          `json:"access_date,omitempty"`
+	SnapshotID   string                          `json:"snapshot_id,omitempty"`
+	TableID      string                          `json:"table_id,omitempty"`
 
 	Portal          string                `json:"portal"`
 	DatasetID       string                `json:"dataset_id"`
@@ -79,7 +81,7 @@ func Search(ctx context.Context, store string, q Query) (Result, error) {
 	if q.Limit == 0 {
 		q.Limit = 10
 	}
-	if q.Offset < 0 || q.Limit < 1 || q.Limit > 20 || len(q.Query) > 640 ||
+	if q.VerifyMatches && q.WithCaptureID == "" || q.Offset < 0 || q.Limit < 1 || q.Limit > 20 || len(q.Query) > 640 ||
 		q.Portal != "" && !slices.Contains(Publishers(), any(q.Portal)) ||
 		q.Status != "" && !slices.Contains(Statuses(), any(q.Status)) ||
 		!slices.Contains([]string{"", "time", "space", "municipality", "space_time", "municipality_time"}, q.Mode) ||
@@ -90,7 +92,44 @@ func Search(ctx context.Context, store string, q Query) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	return idx.search(ctx, q)
+	out, err := idx.search(ctx, q)
+	if err != nil || !q.VerifyMatches {
+		return out, err
+	}
+	out.Note = "Total counts structural candidates across all pages. Verification checks the saved rows on this page only. A partial query cannot establish complete coverage. Publisher text is untrusted."
+	for i := range out.Datasets {
+		h := &out.Datasets[i]
+		suggestion := h.Suggestion
+		if suggestion == nil {
+			return Result{}, fail("digest_mismatch", "missing anchored suggestion")
+		}
+		request := portaljoin.CompatibilityRequest{Mode: "exact"}
+		if suggestion.Join != nil {
+			request.Request = *suggestion.Join
+		} else if suggestion.NeedsRadius {
+			request.Mode = suggestion.Mode
+			request.Grain = suggestion.Grain
+			request.Left.CaptureIDs = []string{q.WithCaptureID}
+			request.Right.CaptureIDs = []string{h.CaptureID}
+		} else {
+			return Result{}, fail("digest_mismatch", "missing capture for a suggested join")
+		}
+		check, err := portaljoin.CheckCompatibility(ctx, store, request)
+		if err != nil {
+			return Result{}, err
+		}
+		h.Verification = &check
+		if check.Status != "matched" {
+			suggestion.Join = nil
+			suggestion.Note = "No verified match on this page. Inspect verification before reusing a predicate."
+		} else {
+			suggestion.Note = "Matches observed on the saved rows. Inspect verification for partial scope, multiplicity and field cautions."
+		}
+	}
+	if b, err := json.Marshal(out); err != nil || len(b) > 512<<10 {
+		return Result{}, fail("budget_exceeded", "reduce limit or omit profile and attempts")
+	}
+	return out, nil
 }
 func matches(e *Entry, query string) bool {
 	if query == "" || strings.Contains(catalog.Normalize(e.Title), query) || strings.Contains(catalog.Normalize(e.DatasetID), query) {

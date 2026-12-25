@@ -16,15 +16,22 @@ func main() {
 	root := flag.String("store", "", "private local store")
 	pins := flag.String("manifest", "", "reviewed MITMS source pins")
 	dir := flag.String("dir", "", "directory with all four verified input files")
-	fetch := flag.Bool("fetch-prefix", false, "download only the pinned prefix and its three references from MITMS")
+	prefix := flag.Bool("fetch-prefix", false, "download only the pinned prefix and its three references from MITMS")
+	day := flag.Bool("fetch-day", false, "download one complete pinned MITMS daily file and its three references")
 	flag.Parse()
-	if *root == "" || *pins == "" || (*dir != "") == *fetch || flag.NArg() != 0 {
+	if *root == "" || *pins == "" || !oneMode(*dir, *prefix, *day) || flag.NArg() != 0 {
 		flag.Usage()
 		os.Exit(2)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	v, err := flows.Import(ctx, *root, *pins, *dir)
+	var v flows.Result
+	var err error
+	if *day {
+		v, err = flows.FetchDay(ctx, *root, *pins)
+	} else {
+		v, err = flows.Import(ctx, *root, *pins, *dir)
+	}
 	if err == nil {
 		err = json.NewEncoder(os.Stdout).Encode(v)
 	}
@@ -32,4 +39,11 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+}
+
+func oneMode(dir string, prefix, day bool) bool {
+	if dir != "" {
+		return !prefix && !day
+	}
+	return prefix != day
 }

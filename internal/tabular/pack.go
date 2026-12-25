@@ -37,6 +37,10 @@ func ValidateProfile(file string, p *snapshot.Profile) error {
 		if p.Delimiter != "" && p.Delimiter != ";" && p.Delimiter != "," && p.Delimiter != "\t" && p.Delimiter != "|" {
 			return bad
 		}
+	case ".geojson":
+		if p.Delimiter != "" || !slices.Contains(p.Columns, "geometry") || p.Latitude == "geometry" || p.Longitude == "geometry" || p.Label == "geometry" || p.Date == "geometry" {
+			return bad
+		}
 	case ".json":
 		if p.Delimiter != "" {
 			return bad
@@ -63,7 +67,7 @@ func ValidateProfile(file string, p *snapshot.Profile) error {
 		}
 	}
 	for lang, aliases := range p.Aliases {
-		if !slices.Contains([]string{"en", "ca", "es"}, lang) || len(aliases) > 40 {
+		if !slices.Contains([]string{"en", "ca", "es", "ru"}, lang) || len(aliases) > 40 {
 			return bad
 		}
 		for _, a := range aliases {
@@ -111,4 +115,11 @@ func validPackRow(p *snapshot.Profile, month string, row []string) bool {
 		return err == nil && err2 == nil && math.Abs(lat) <= 90 && math.Abs(lon) <= 180
 	}
 	return true
+}
+
+// PackJoinable bounds materialization for the hash and R-tree join engine.
+// Larger tables still support streaming query_data.
+func PackJoinable(m snapshot.Manifest) bool {
+	return m.Profile != nil && m.Parser == packParser && m.Transform == Version &&
+		m.Counts.Rows > 0 && m.Counts.Rows <= 500000 && len(m.Profile.Columns) <= 4000000/m.Counts.Rows
 }

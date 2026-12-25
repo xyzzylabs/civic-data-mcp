@@ -131,7 +131,7 @@ func (q *Request) validate() (window, error) {
 	if q.Limit == 0 {
 		q.Limit = 10
 	}
-	if q.Limit < 1 || q.Limit > 20 || q.Offset < 0 || int64(q.Offset) > 250000000000 {
+	if q.Limit < 1 || q.Limit > 20 || q.Offset < 0 || int64(q.Offset) > 100000000000000 {
 		return w, invalid("invalid result pagination")
 	}
 	if len(q.Left.MatchFields) != len(q.Right.MatchFields) || len(q.Left.MatchFields) > 4 {
@@ -446,6 +446,9 @@ func runWithIndex(ctx context.Context, root string, q Request, emit func(Match) 
 		if err := w.useTerritories(q, t); err != nil {
 			return Result{}, err
 		}
+	}
+	if out, ok, err := streamEquality(ctx, root, q, emit); ok {
+		return out, err
 	}
 	budget := byteLimit
 	l, err := loadSide(ctx, root, q.Left, &budget)

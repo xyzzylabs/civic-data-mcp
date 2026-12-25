@@ -2,6 +2,7 @@
 package service
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"regexp"
@@ -16,7 +17,7 @@ import (
 )
 
 const (
-	Version   = "0.26.0"
+	Version   = "0.29.0"
 	operation = "get_coverage/v1"
 	rule      = "An installation-hour is occupied by at least one finite numeric minute value. Count all keyed numeric rows, including repeated (ID, instant) keys. Use [start,end) and elapsed hours."
 	ceiling   = "Distinct reporting IDs in this window multiplied by elapsed hours. Eligibility beyond reporting IDs is unknown."
@@ -76,6 +77,9 @@ type Coverage struct {
 }
 
 type Receipt struct {
+	Flows           *FlowResult         `json:"mobility_flows,omitempty"`
+	Traffic         *TrafficResult      `json:"traffic,omitempty"`
+	Gauges          *GaugeResult        `json:"mobility_gauges,omitempty"`
 	Diff            *DiffResult         `json:"diff,omitempty"`
 	Join            *fusion.Result      `json:"join,omitempty"`
 	Data            *DataPage           `json:"data,omitempty"`
@@ -87,7 +91,7 @@ type Receipt struct {
 	Version         string              `json:"version"`
 	SnapshotID      string              `json:"snapshot_id"`
 	EvidenceID      string              `json:"evidence_id"`
-	Source          snapshot.Manifest   `json:"source"`
+	Source          snapshot.Manifest   `json:"source,omitzero"`
 	ResultSHA256    string              `json:"result_sha256"`
 	Result          *Coverage           `json:"result,omitempty"`
 	History         *History            `json:"history,omitempty"`
@@ -177,6 +181,13 @@ var locator = regexp.MustCompile("^ev1" + locatorSuffix)
 var weatherLocator = regexp.MustCompile("^wx1" + locatorSuffix)
 
 func GetEvidence(root string, q Lookup) (Receipt, error) {
+	return getEvidenceContext(context.Background(), root, q)
+}
+
+func getEvidenceContext(ctx context.Context, root string, q Lookup) (Receipt, error) {
+	if strings.HasPrefix(q.EvidenceID, "mob1.") {
+		return mobilityEvidence(ctx, root, q.EvidenceID)
+	}
 	if strings.HasPrefix(q.EvidenceID, "dif1.") {
 		return diffEvidence(root, q.EvidenceID)
 	}

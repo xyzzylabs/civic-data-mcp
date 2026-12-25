@@ -71,6 +71,7 @@ func (a Engine) Discover(root string, q Search) (Inventory, error) {
 	if err != nil {
 		return out, err
 	}
+	ru := catalog.PlanningAliases("ru")
 	en, ca, es := catalog.PlanningAliases("en"), catalog.PlanningAliases("ca"), catalog.PlanningAliases("es")
 	for _, s := range a.Pack.Sources {
 		if q.Year != "" && (s.Profile == nil || s.Profile.Edition != q.Year) {
@@ -83,15 +84,13 @@ func (a Engine) Discover(root string, q Search) (Inventory, error) {
 		terms := []string{s.Key, s.DatasetID, s.Input.File}
 		if s.Profile != nil {
 			title = s.Profile.Title
-			for _, names := range s.Profile.Aliases {
-				terms = append(terms, names...)
-			}
+			terms = append(terms, catalog.ProfileTerms(s.DatasetID, s.Profile, "")...)
 		} else {
 			publisher = catalog.PublisherFor(s.DatasetID)
 			if names := en[s.DatasetID]; len(names) >= 3 {
 				title = names[2]
 			}
-			for _, names := range [][]string{en[s.DatasetID], es[s.DatasetID], ca[s.DatasetID]} {
+			for _, names := range [][]string{en[s.DatasetID], es[s.DatasetID], ca[s.DatasetID], ru[s.DatasetID]} {
 				terms = append(terms, names...)
 			}
 		}

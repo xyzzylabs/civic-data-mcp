@@ -45,6 +45,9 @@ func DescribeDataset(root string, q DatasetRequest) (Description, error) {
 		}
 		v.Table = &idx
 		v.Tools = []string{"query_data"}
+		if m.Profile != nil && tabular.PackJoinable(m) {
+			v.Tools = append(v.Tools, "profile_portal", "join_portals")
+		}
 	case snapshot.Transform, snapshot.LevelTransform:
 		v.Tools = []string{"get_coverage", "query_spatial"}
 	case snapshot.EnergyTransform:
@@ -301,6 +304,13 @@ func sourceEvidence(root, id string) (Receipt, error) {
 		d, err := DescribeDataset(root, DatasetRequest{locator})
 		if err != nil {
 			return Receipt{}, err
+		}
+		if id != d.EvidenceID && tabular.PackJoinable(d.Source) {
+			// Releases before 0.28 did not include direct portal join tools.
+			d.Tools = slices.DeleteFunc(d.Tools, func(name string) bool { return name == "profile_portal" || name == "join_portals" })
+			d.EvidenceID = ""
+			b, _ := json.Marshal(d)
+			d.EvidenceID = "ds1." + locator + "." + snapshot.Hash(b)
 		}
 		if id != d.EvidenceID {
 			// Replay only the historical tool lists emitted by earlier releases.

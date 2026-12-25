@@ -204,7 +204,7 @@ func TestWeatherSources(t *testing.T) {
 func TestRegisteredSources(t *testing.T) {
 	// Each row represents a distinct dataset or direct feed. Annual editions
 	// and supplementary catalogue responses share the same dataset ID.
-	if len(datasets) != 37 || PublisherFor("unregistered") != "" {
+	if len(datasets) != 38 || PublisherFor("unregistered") != "" {
 		t.Fatal("unexpected catalogue size or default publisher")
 	}
 	root := t.TempDir()
@@ -214,7 +214,7 @@ func TestRegisteredSources(t *testing.T) {
 			t.Fatalf("invalid catalogue identity: %v", d)
 		}
 		seen[d.id] = true
-		for _, lang := range []string{"en", "es", "ca"} {
+		for _, lang := range []string{"en", "es", "ca", "ru"} {
 			names := aliases[lang][d.id]
 			if len(names) == 0 {
 				t.Fatalf("missing %s aliases for %s", lang, d.id)

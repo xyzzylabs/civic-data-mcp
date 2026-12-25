@@ -132,6 +132,19 @@ func verify(src string, dst io.Writer, digest string) (int64, error) {
 }
 
 func Import(root, manifest, archive, month string, adapter Adapter) (Snapshot, error) {
+	pin, date, err := selectPin(manifest, filepath.Base(archive))
+	if err != nil {
+		return Snapshot{}, err
+	}
+	return ImportPinned(root, archive, month, adapter, pin, date)
+}
+
+// ImportPinned accepts a reviewed pin from an operator pack. File-based
+// imports go through the same staging, verification and replay path.
+func ImportPinned(root, archive, month string, adapter Adapter, pin Pin, date string) (Snapshot, error) {
+	if _, err := time.Parse(time.DateOnly, date); err != nil || pin.File != filepath.Base(archive) || !DigestPattern.MatchString(pin.SHA256) {
+		return Snapshot{}, fail("invalid_manifest", "expected matching archive name, SHA-256 and access date")
+	}
 	var empty Snapshot
 	var start, end time.Time
 	if adapter.WholeFile {
@@ -144,10 +157,6 @@ func Import(root, manifest, archive, month string, adapter Adapter) (Snapshot, e
 		if err != nil {
 			return empty, err
 		}
-	}
-	pin, date, err := selectPin(manifest, filepath.Base(archive))
-	if err != nil {
-		return empty, err
 	}
 	m, err := adapter.Describe(pin, start)
 	if err != nil {
@@ -225,7 +234,7 @@ func filenames(m Manifest) (string, string) {
 		return "source.ics", "index.json"
 	case ".csv":
 		return "source.csv", "index.json"
-	case ".json":
+	case ".json", ".geojson":
 		return "source.json", "index.json"
 	}
 	return "archive.7z", "index.json"
@@ -270,21 +279,11 @@ func List(root string) ([]Snapshot, error) {
 			continue
 		}
 		id := entry.Name()
-		m, err := readManifest(root, id)
+		candidate, err := Inspect(root, id)
 		if err != nil {
 			return nil, err
 		}
-		raw, index := filenames(m)
-		for _, name := range []string{raw, index} {
-			stat, err := os.Lstat(filepath.Join(root, id, name))
-			if err != nil {
-				return nil, fileError(err)
-			}
-			if !stat.Mode().IsRegular() || (name == raw && stat.Size() != m.Bytes) {
-				return nil, fail("digest_mismatch", "invalid snapshot backing file")
-			}
-		}
-		results = append(results, Snapshot{ID: id, Source: m})
+		results = append(results, candidate)
 	}
 	return results, nil
 }
@@ -349,3 +348,29 @@ func DecodeHours(m Manifest, b []byte) (Manifest, []Hour, error) {
 
 // Filenames returns the archived input and derived index names for a manifest.
 func Filenames(m Manifest) (string, string) { return filenames(m) }
+
+// Inspect checks one descriptor and its backing files without reading the data.
+func Inspect(root, id string) (Snapshot, error) {
+	if !DigestPattern.MatchString(id) {
+		return Snapshot{}, fail("invalid_request", "invalid snapshot ID")
+	}
+	dir, err := os.Lstat(filepath.Join(root, id))
+	if err != nil || !dir.IsDir() {
+		return Snapshot{}, fail("missing_file", "snapshot directory unavailable")
+	}
+	m, err := readManifest(root, id)
+	if err != nil {
+		return Snapshot{}, err
+	}
+	raw, index := filenames(m)
+	for _, name := range []string{raw, index} {
+		stat, err := os.Lstat(filepath.Join(root, id, name))
+		if err != nil {
+			return Snapshot{}, fileError(err)
+		}
+		if !stat.Mode().IsRegular() || (name == raw && stat.Size() != m.Bytes) {
+			return Snapshot{}, fail("digest_mismatch", "invalid snapshot backing file")
+		}
+	}
+	return Snapshot{ID: id, Source: m}, nil
+}

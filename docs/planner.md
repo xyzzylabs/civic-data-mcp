@@ -6,6 +6,19 @@ references. It never fetches a source or executes the proposed analysis.
 Run the proposed tool to verify the selected source bytes. Measurement and
 table tools issue receipts. A map carries the input snapshot ID.
 
+## Plan a mobility read
+
+After [local import](mobility.md), use a single topic and inspect `status`, `issues` and `assumptions`. A ready result supplies `tool` and `mobility_arguments`. The [example](local-readiness.md#from-a-question-to-a-verified-page) runs the plan and verifies the returned receipt.
+
+| Reader | Request |
+|---|---|
+| District trips | `{"question":"viajes entre distritos","language":"es","date":"2024-04-01"}` |
+| Current traffic | `{"question":"пробки в октябре 2024","language":"ru","road_clock":"Europe/Madrid"}` |
+| Travel times | `{"question":"ITINERARIS","month":"2024-06","road_clock":"Europe/Madrid"}` |
+| Gauge profiles | `{"question":"perfils d’aforament","language":"ca","month":"2024-04"}` |
+
+For a single city release, the planner can infer a unique installed edition. A whole month or year cannot be answered with one daily file. Prefer a complete MITMS file to a prefix for the same date and municipality. To inspect an incomplete sample, explicitly pin its ID in `snapshot_ids`. Ambiguous revisions require a pin. No traffic timezone is inferred. A plan for a tool outside the selected profile reports `profile_required`. Root tables keep the existing native join planner. The nested readers do not authorize a new cross-source join.
+
 ## Try a district
 
 Set `store` to the directory holding the imported Barcelona snapshots.
@@ -183,8 +196,7 @@ echo '{"city":"reus","datasets":["air","NASA POWER"],"month":"2025-04"}' |
 | Prepared [XEMA example table](../examples/xema-points.json) | `{"city":"barcelona","question":"punts XEMA","language":"ca"}` |
 
 The parser uses complete catalogue aliases, names and IDs. It recognizes
-English, Spanish and Catalan and a small Russian vocabulary for noise,
-Bicing, weather, schools and air quality. Omit `language` to search all dictionaries. Use
+English, Spanish, Catalan and Russian aliases for registered sources. Omit `language` to search all dictionaries. Use
 `datasets` for exact topic control, `city` to restrict pack aliases and
 `snapshot_ids` to pin one revision per source or dependency. Unknown
 words, incompatible periods, missing references and ambiguous selections

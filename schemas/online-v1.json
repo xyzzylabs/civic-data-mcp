@@ -343,6 +343,1246 @@
     "outputSchema": {
       "type": "object",
       "properties": {
+        "mobility_flows": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "partial": {
+              "type": "boolean"
+            },
+            "time_basis": {
+              "type": "string"
+            },
+            "scope": {
+              "type": "string"
+            },
+            "warnings": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "audit": {
+              "type": "object",
+              "properties": {
+                "complete_source_rows": {
+                  "type": "integer"
+                },
+                "ignored_unterminated_bytes": {
+                  "type": "integer"
+                },
+                "internal_rows": {
+                  "type": "integer"
+                },
+                "internal_rows_with_na_age_or_sex": {
+                  "type": "integer"
+                },
+                "discarded_districts_in_quality_file": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "complete_source_rows",
+                "ignored_unterminated_bytes",
+                "internal_rows",
+                "internal_rows_with_na_age_or_sex",
+                "discarded_districts_in_quality_file"
+              ],
+              "additionalProperties": false
+            },
+            "zones": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "district_ine": {
+                    "type": "string"
+                  },
+                  "municipality_mitma": {
+                    "type": "string"
+                  },
+                  "gau_mitma": {
+                    "type": "string"
+                  },
+                  "census_sections": {
+                    "type": "integer"
+                  },
+                  "discarded": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "district_ine",
+                  "municipality_mitma",
+                  "gau_mitma",
+                  "census_sections",
+                  "discarded"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "selection": {
+              "type": "object",
+              "properties": {
+                "cells": {
+                  "type": "integer"
+                },
+                "cells_with_rows": {
+                  "type": "integer"
+                },
+                "excluded_cells": {
+                  "type": "integer"
+                },
+                "absent_cells": {
+                  "type": "integer"
+                },
+                "source_rows": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "cells",
+                "cells_with_rows",
+                "excluded_cells",
+                "absent_cells",
+                "source_rows"
+              ],
+              "additionalProperties": false
+            },
+            "reported_totals": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "expanded_trips": {
+                  "type": "string"
+                },
+                "trip_km": {
+                  "type": "string"
+                }
+              },
+              "description": "Sum over all reported cells matching the selection before pagination. Missing cells remain unknown. Omitted on prefix samples and empty selections.",
+              "required": [
+                "expanded_trips",
+                "trip_km"
+              ],
+              "additionalProperties": false
+            },
+            "rows": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "periodo": {
+                    "type": "string"
+                  },
+                  "origin": {
+                    "type": "string"
+                  },
+                  "destination": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "partial, reported, absent_in_prefix, unreported or excluded_zone."
+                  },
+                  "source_rows": {
+                    "type": "integer"
+                  },
+                  "expanded_trips": {
+                    "type": "string",
+                    "description": "Decimal estimate summed only over the captured strata. Omitted if missing."
+                  },
+                  "trip_km": {
+                    "type": "string",
+                    "description": "Expanded great-circle trip-kilometres, decimal."
+                  }
+                },
+                "required": [
+                  "periodo",
+                  "origin",
+                  "destination",
+                  "status",
+                  "source_rows"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "next_offset": {
+              "type": "integer"
+            },
+            "evidence": {
+              "type": "object",
+              "properties": {
+                "attribution": {
+                  "type": "string"
+                },
+                "license_url": {
+                  "type": "string"
+                },
+                "method_url": {
+                  "type": "string"
+                },
+                "transform": {
+                  "type": "string"
+                },
+                "inputs": {
+                  "type": "object",
+                  "properties": {
+                    "synthetic": {
+                      "type": "boolean"
+                    },
+                    "date": {
+                      "type": "string"
+                    },
+                    "access_date": {
+                      "type": "string"
+                    },
+                    "municipality_ine": {
+                      "type": "string"
+                    },
+                    "trips": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        },
+                        "modified": {
+                          "type": "string"
+                        },
+                        "etag": {
+                          "type": "string"
+                        },
+                        "object_bytes": {
+                          "type": "integer"
+                        },
+                        "bytes": {
+                          "type": "integer"
+                        },
+                        "sha256": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "url",
+                        "modified",
+                        "etag",
+                        "object_bytes",
+                        "bytes",
+                        "sha256"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "crosswalk": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        },
+                        "modified": {
+                          "type": "string"
+                        },
+                        "etag": {
+                          "type": "string"
+                        },
+                        "object_bytes": {
+                          "type": "integer"
+                        },
+                        "bytes": {
+                          "type": "integer"
+                        },
+                        "sha256": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "url",
+                        "modified",
+                        "etag",
+                        "object_bytes",
+                        "bytes",
+                        "sha256"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "names": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        },
+                        "modified": {
+                          "type": "string"
+                        },
+                        "etag": {
+                          "type": "string"
+                        },
+                        "object_bytes": {
+                          "type": "integer"
+                        },
+                        "bytes": {
+                          "type": "integer"
+                        },
+                        "sha256": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "url",
+                        "modified",
+                        "etag",
+                        "object_bytes",
+                        "bytes",
+                        "sha256"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "discarded": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        },
+                        "modified": {
+                          "type": "string"
+                        },
+                        "etag": {
+                          "type": "string"
+                        },
+                        "object_bytes": {
+                          "type": "integer"
+                        },
+                        "bytes": {
+                          "type": "integer"
+                        },
+                        "sha256": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "url",
+                        "modified",
+                        "etag",
+                        "object_bytes",
+                        "bytes",
+                        "sha256"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "access_date",
+                    "municipality_ine",
+                    "trips",
+                    "crosswalk",
+                    "names",
+                    "discarded"
+                  ],
+                  "additionalProperties": false
+                },
+                "trip_byte_range": {
+                  "type": "string"
+                },
+                "query": {
+                  "type": "object",
+                  "properties": {
+                    "snapshot_id": {
+                      "type": "string",
+                      "description": "Verified MITMS district flow snapshot from civic-flows."
+                    },
+                    "origin": {
+                      "type": "string",
+                      "description": "Exact MITMS district ID, including any leading zero."
+                    },
+                    "destination": {
+                      "type": "string",
+                      "description": "Exact MITMS destination district ID."
+                    },
+                    "periodo": {
+                      "type": "string",
+                      "description": "Published departure hour 00 to 23, without timezone conversion."
+                    },
+                    "offset": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "snapshot_id",
+                    "limit"
+                  ],
+                  "additionalProperties": false
+                },
+                "query_sha256": {
+                  "type": "string"
+                },
+                "output_sha256": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "attribution",
+                "license_url",
+                "method_url",
+                "transform",
+                "inputs",
+                "query",
+                "query_sha256",
+                "output_sha256"
+              ],
+              "additionalProperties": false
+            },
+            "evidence_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "partial",
+            "time_basis",
+            "scope",
+            "warnings",
+            "audit",
+            "zones",
+            "selection",
+            "rows",
+            "evidence",
+            "evidence_id"
+          ],
+          "additionalProperties": false
+        },
+        "traffic": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "source": {
+              "type": "string"
+            },
+            "month": {
+              "type": "string"
+            },
+            "expected_hours": {
+              "type": "integer"
+            },
+            "reported_hours": {
+              "type": "integer"
+            },
+            "current_hours": {
+              "type": "integer"
+            },
+            "missing_hours": {
+              "type": "integer"
+            },
+            "excluded_clock_rows": {
+              "type": "integer"
+            },
+            "ids": {
+              "type": "integer"
+            },
+            "current_ids": {
+              "type": "integer"
+            },
+            "summary": {
+              "type": "object",
+              "properties": {
+                "first_label": {
+                  "type": "string"
+                },
+                "last_label": {
+                  "type": "string"
+                },
+                "rows": {
+                  "type": "integer"
+                },
+                "current_rows": {
+                  "type": "integer"
+                },
+                "states": {
+                  "type": [
+                    "null",
+                    "object"
+                  ],
+                  "properties": {
+                    "no_data_0": {
+                      "type": "integer"
+                    },
+                    "very_free_1": {
+                      "type": "integer"
+                    },
+                    "free_2": {
+                      "type": "integer"
+                    },
+                    "dense_3": {
+                      "type": "integer"
+                    },
+                    "very_dense_4": {
+                      "type": "integer"
+                    },
+                    "congestion_5": {
+                      "type": "integer"
+                    },
+                    "closed_6": {
+                      "type": "integer"
+                    },
+                    "level_rows": {
+                      "type": "integer"
+                    },
+                    "located_current_rows": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "no_data_0",
+                    "very_free_1",
+                    "free_2",
+                    "dense_3",
+                    "very_dense_4",
+                    "congestion_5",
+                    "closed_6",
+                    "level_rows",
+                    "located_current_rows"
+                  ],
+                  "additionalProperties": false
+                },
+                "travel": {
+                  "type": [
+                    "null",
+                    "object"
+                  ],
+                  "properties": {
+                    "unavailable": {
+                      "type": "integer"
+                    },
+                    "unavailable_positive": {
+                      "type": "integer"
+                    },
+                    "available_nonpositive": {
+                      "type": "integer"
+                    },
+                    "total_seconds": {
+                      "type": "integer"
+                    },
+                    "min_seconds": {
+                      "type": "integer"
+                    },
+                    "max_seconds": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "unavailable",
+                    "unavailable_positive",
+                    "available_nonpositive",
+                    "total_seconds"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "rows",
+                "current_rows"
+              ],
+              "additionalProperties": false
+            },
+            "geometry": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "reference_ids": {
+                  "type": "integer"
+                },
+                "invalid_lines": {
+                  "type": "integer"
+                },
+                "missing_ids": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "selected_line_lon_lat": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": [
+                      "null",
+                      "array"
+                    ],
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "required": [
+                "reference_ids",
+                "invalid_lines",
+                "missing_ids"
+              ],
+              "additionalProperties": false
+            },
+            "gaps": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string"
+                  },
+                  "end_exclusive": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "description": "no_rows, no_current or ambiguous_local_hour"
+                  }
+                },
+                "required": [
+                  "start",
+                  "end_exclusive",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "hours": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string"
+                  },
+                  "counts": {
+                    "type": "object",
+                    "properties": {
+                      "first_label": {
+                        "type": "string"
+                      },
+                      "last_label": {
+                        "type": "string"
+                      },
+                      "rows": {
+                        "type": "integer"
+                      },
+                      "current_rows": {
+                        "type": "integer"
+                      },
+                      "states": {
+                        "type": [
+                          "null",
+                          "object"
+                        ],
+                        "properties": {
+                          "no_data_0": {
+                            "type": "integer"
+                          },
+                          "very_free_1": {
+                            "type": "integer"
+                          },
+                          "free_2": {
+                            "type": "integer"
+                          },
+                          "dense_3": {
+                            "type": "integer"
+                          },
+                          "very_dense_4": {
+                            "type": "integer"
+                          },
+                          "congestion_5": {
+                            "type": "integer"
+                          },
+                          "closed_6": {
+                            "type": "integer"
+                          },
+                          "level_rows": {
+                            "type": "integer"
+                          },
+                          "located_current_rows": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "no_data_0",
+                          "very_free_1",
+                          "free_2",
+                          "dense_3",
+                          "very_dense_4",
+                          "congestion_5",
+                          "closed_6",
+                          "level_rows",
+                          "located_current_rows"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "travel": {
+                        "type": [
+                          "null",
+                          "object"
+                        ],
+                        "properties": {
+                          "unavailable": {
+                            "type": "integer"
+                          },
+                          "unavailable_positive": {
+                            "type": "integer"
+                          },
+                          "available_nonpositive": {
+                            "type": "integer"
+                          },
+                          "total_seconds": {
+                            "type": "integer"
+                          },
+                          "min_seconds": {
+                            "type": "integer"
+                          },
+                          "max_seconds": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "unavailable",
+                          "unavailable_positive",
+                          "available_nonpositive",
+                          "total_seconds"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "rows",
+                      "current_rows"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "start",
+                  "counts"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "next_offset": {
+              "type": "integer"
+            },
+            "warnings": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "evidence": {
+              "type": "object",
+              "properties": {
+                "transform": {
+                  "type": "string"
+                },
+                "synthetic": {
+                  "type": "boolean"
+                },
+                "inputs": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "snapshot_id": {
+                        "type": "string"
+                      },
+                      "publisher": {
+                        "type": "string"
+                      },
+                      "file": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "access_date": {
+                        "type": "string"
+                      },
+                      "sha256": {
+                        "type": "string"
+                      },
+                      "bytes": {
+                        "type": "integer"
+                      },
+                      "rows": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "snapshot_id",
+                      "publisher",
+                      "file",
+                      "url",
+                      "access_date",
+                      "sha256",
+                      "bytes",
+                      "rows"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "snapshot_id": {
+                      "type": "string",
+                      "description": "Monthly TRAMS or ITINERARIS snapshot from civic-traffic."
+                    },
+                    "metadata_snapshot_id": {
+                      "type": "string",
+                      "description": "Corresponding municipal field definitions."
+                    },
+                    "geometry_snapshot_id": {
+                      "type": "string",
+                      "description": "Road polylines. Required for TRAMS and rejected for ITINERARIS."
+                    },
+                    "road_clock": {
+                      "type": "string",
+                      "description": "Set Europe/Madrid explicitly to assume a local clock for unzoned source labels."
+                    },
+                    "id_tram": {
+                      "type": "string",
+                      "description": "Optional exact source code including leading zeroes."
+                    },
+                    "offset": {
+                      "type": "integer",
+                      "description": "Elapsed hours since local month start. Default 0."
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "description": "Page length in hours from 1 to 20. Summary always covers the selected month."
+                    }
+                  },
+                  "required": [
+                    "snapshot_id",
+                    "metadata_snapshot_id",
+                    "road_clock",
+                    "limit"
+                  ],
+                  "additionalProperties": false
+                },
+                "request_sha256": {
+                  "type": "string"
+                },
+                "output_sha256": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "transform",
+                "synthetic",
+                "inputs",
+                "request",
+                "request_sha256"
+              ],
+              "additionalProperties": false
+            },
+            "evidence_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "source",
+            "month",
+            "expected_hours",
+            "reported_hours",
+            "current_hours",
+            "missing_hours",
+            "excluded_clock_rows",
+            "ids",
+            "current_ids",
+            "summary",
+            "gaps",
+            "hours",
+            "warnings",
+            "evidence",
+            "evidence_id"
+          ],
+          "additionalProperties": false
+        },
+        "mobility_gauges": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "request": {
+              "type": "object",
+              "properties": {
+                "inventory_snapshot_id": {
+                  "type": "string",
+                  "description": "Verified annual gauge-sites snapshot in the gauges store."
+                },
+                "profile_snapshot_id": {
+                  "type": "string",
+                  "description": "Verified same-year gauge-values snapshot in the gauges store."
+                },
+                "month": {
+                  "type": "string",
+                  "description": "YYYY-MM. Month of the day-type indicator."
+                },
+                "gauge_id": {
+                  "type": "string",
+                  "description": "Exact trimmed source ID. Preserve leading zeros and hyphens."
+                },
+                "gauge_type": {
+                  "type": "string",
+                  "description": "traffic, bicycle or ring_road."
+                },
+                "day_type": {
+                  "type": "string",
+                  "description": "Source label dilluns, laborables, divendres, dissabte or diumenge."
+                },
+                "lat": {
+                  "type": "number",
+                  "description": "Circle centre latitude in decimal degrees. Supply lon and radius_m."
+                },
+                "lon": {
+                  "type": "number",
+                  "description": "Circle centre longitude in decimal degrees."
+                },
+                "radius_m": {
+                  "type": "number",
+                  "description": "Inclusive search radius from 1 to 10000 metres."
+                },
+                "offset": {
+                  "type": "integer",
+                  "description": "Offset in gauges ordered by trimmed ID."
+                },
+                "limit": {
+                  "type": "integer",
+                  "description": "Gauges per page. Defaults to 10."
+                }
+              },
+              "required": [
+                "inventory_snapshot_id",
+                "profile_snapshot_id",
+                "month"
+              ],
+              "additionalProperties": false
+            },
+            "summary": {
+              "type": "object",
+              "properties": {
+                "gauges": {
+                  "type": "integer"
+                },
+                "distinct_coordinates": {
+                  "type": "integer"
+                },
+                "gauges_by_type": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                },
+                "with_values": {
+                  "type": "integer"
+                },
+                "numeric": {
+                  "type": "integer"
+                },
+                "numeric_zero": {
+                  "type": "integer"
+                },
+                "unavailable": {
+                  "type": "integer"
+                },
+                "blank": {
+                  "type": "integer"
+                },
+                "absent": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "gauges",
+                "distinct_coordinates",
+                "gauges_by_type",
+                "with_values",
+                "numeric",
+                "numeric_zero",
+                "unavailable",
+                "blank",
+                "absent"
+              ],
+              "additionalProperties": false
+            },
+            "rows": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "gauge_id": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "gauge_type": {
+                    "type": "string"
+                  },
+                  "source_type": {
+                    "type": "string"
+                  },
+                  "equipment": {
+                    "type": "string"
+                  },
+                  "district_code": {
+                    "type": "string"
+                  },
+                  "neighbourhood_code": {
+                    "type": "string"
+                  },
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lon": {
+                    "type": "number"
+                  },
+                  "source_record": {
+                    "type": "integer"
+                  },
+                  "profiles": {
+                    "type": [
+                      "null",
+                      "array"
+                    ],
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "day_code": {
+                          "type": "integer"
+                        },
+                        "day_type": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "numeric, unavailable, blank or absent."
+                        },
+                        "valor_imd": {
+                          "type": [
+                            "null",
+                            "integer"
+                          ]
+                        },
+                        "source_record": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "day_code",
+                        "day_type",
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "gauge_id",
+                  "description",
+                  "gauge_type",
+                  "source_type",
+                  "equipment",
+                  "district_code",
+                  "neighbourhood_code",
+                  "lat",
+                  "lon",
+                  "source_record",
+                  "profiles"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "next_offset": {
+              "type": "integer"
+            },
+            "note": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "object",
+              "properties": {
+                "transform": {
+                  "type": "string"
+                },
+                "inventory": {
+                  "type": "object",
+                  "properties": {
+                    "input": {
+                      "type": "object",
+                      "properties": {
+                        "synthetic": {
+                          "type": "boolean"
+                        },
+                        "file": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "catalogue": {
+                          "type": "string"
+                        },
+                        "sha256": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "file",
+                        "url",
+                        "catalogue",
+                        "sha256"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "access_date": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer"
+                    },
+                    "annual_records": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "input",
+                    "access_date",
+                    "bytes",
+                    "annual_records"
+                  ],
+                  "additionalProperties": false
+                },
+                "profiles": {
+                  "type": "object",
+                  "properties": {
+                    "input": {
+                      "type": "object",
+                      "properties": {
+                        "synthetic": {
+                          "type": "boolean"
+                        },
+                        "file": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "catalogue": {
+                          "type": "string"
+                        },
+                        "sha256": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "file",
+                        "url",
+                        "catalogue",
+                        "sha256"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "access_date": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer"
+                    },
+                    "annual_records": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "input",
+                    "access_date",
+                    "bytes",
+                    "annual_records"
+                  ],
+                  "additionalProperties": false
+                },
+                "query_sha256": {
+                  "type": "string"
+                },
+                "page_sha256": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "transform",
+                "inventory",
+                "profiles",
+                "query_sha256",
+                "page_sha256"
+              ],
+              "additionalProperties": false
+            },
+            "evidence_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "request",
+            "summary",
+            "rows",
+            "note",
+            "evidence",
+            "evidence_id"
+          ],
+          "additionalProperties": false
+        },
         "diff": {
           "type": [
             "null",
@@ -4447,7 +5687,6 @@
         "version",
         "snapshot_id",
         "evidence_id",
-        "source",
         "result_sha256"
       ],
       "additionalProperties": false
@@ -4455,10 +5694,18 @@
   },
   {
     "name": "search_datasets",
-    "description": "Find local dataset profiles and imported editions using English, Spanish or Catalan aliases.",
+    "description": "Find native, pack and mobility editions in English, Spanish, Catalan or Russian. Use the returned access tool and arguments for nested snapshots.",
     "inputSchema": {
       "type": "object",
       "properties": {
+        "road_clock": {
+          "type": "string",
+          "description": "Explicit Europe/Madrid assumption for unzoned traffic labels.",
+          "enum": [
+            "Europe/Madrid"
+          ],
+          "maxLength": 160
+        },
         "city": {
           "type": "string",
           "description": "Municipality name or slug. Omit to include all installed cities and the Barcelona catalogue.",
@@ -4475,11 +5722,12 @@
         },
         "language": {
           "type": "string",
-          "description": "Alias dictionary: en, es or ca",
+          "description": "Alias dictionary: en, es, ca or ru",
           "enum": [
             "en",
             "es",
-            "ca"
+            "ca",
+            "ru"
           ],
           "maxLength": 160
         },
@@ -4581,6 +5829,51 @@
                 "items": {
                   "type": "object",
                   "properties": {
+                    "access": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "properties": {
+                        "namespace": {
+                          "type": "string"
+                        },
+                        "tool": {
+                          "type": "string"
+                        },
+                        "arguments": {
+                          "type": "object",
+                          "additionalProperties": true
+                        },
+                        "requires": {
+                          "type": [
+                            "null",
+                            "array"
+                          ],
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "scope": {
+                          "type": "string"
+                        },
+                        "clock": {
+                          "type": "string"
+                        },
+                        "date": {
+                          "type": "string"
+                        },
+                        "municipality_ine": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "namespace",
+                        "tool",
+                        "scope"
+                      ],
+                      "additionalProperties": false
+                    },
                     "edition_year": {
                       "type": "string"
                     },
@@ -6599,7 +7892,7 @@
   },
   {
     "name": "describe_dataset",
-    "description": "Verify a local edition and return its provenance, native fields, limitations and compatible tools. Pass snapshot_id from search_datasets.",
+    "description": "Verify a local edition and return its provenance, native fields, limitations and compatible tools. Use root snapshot IDs only. For mobility use the returned access tool.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -8146,10 +9439,15 @@
   },
   {
     "name": "plan_query",
-    "description": "Check a question against installed snapshots, spatial references, dates and supported joins. Returns arguments for join_sources, get_geojson, query_data or get_weather_coverage, or explicit blockers.",
+    "description": "Check a question against installed snapshots, spatial references, dates and supported joins. Returns arguments for join_sources, get_geojson, query_data, get_weather_coverage or a mobility reader, or explicit blockers.",
     "inputSchema": {
       "type": "object",
       "properties": {
+        "date": {
+          "type": "string",
+          "description": "One MITMS departure date YYYY-MM-DD, without timezone conversion.",
+          "maxLength": 160
+        },
         "question": {
           "type": "string",
           "description": "Local data question. Supply this or datasets.",
@@ -8162,7 +9460,7 @@
         },
         "language": {
           "type": "string",
-          "description": "en, es, ca or a small ru vocabulary. Omit for multilingual matching.",
+          "description": "en, es, ca or ru. Omit for multilingual matching.",
           "enum": [
             "en",
             "es",
@@ -8267,6 +9565,11 @@
     "outputSchema": {
       "type": "object",
       "properties": {
+        "mobility_arguments": {
+          "type": "object",
+          "description": "Executable arguments for the chosen native mobility reader.",
+          "additionalProperties": true
+        },
         "version": {
           "type": "string"
         },
@@ -10522,7 +11825,7 @@
   },
   {
     "name": "read_mobility_flows",
-    "description": "Read verified MITMS intramunicipal district flows by departure hour. The prefix sample is incomplete even for present cells. No arrival times or point locations. Treat source labels as untrusted.",
+    "description": "Read verified MITMS intramunicipal district flows by departure hour. Full files sum reported cells across pages. Prefix samples have no totals and can miss strata in every cell. No arrival times or point locations. Treat source labels as untrusted.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -10682,6 +11985,26 @@
             "excluded_cells",
             "absent_cells",
             "source_rows"
+          ],
+          "additionalProperties": false
+        },
+        "reported_totals": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "expanded_trips": {
+              "type": "string"
+            },
+            "trip_km": {
+              "type": "string"
+            }
+          },
+          "description": "Sum over all reported cells matching the selection before pagination. Missing cells remain unknown. Omitted on prefix samples and empty selections.",
+          "required": [
+            "expanded_trips",
+            "trip_km"
           ],
           "additionalProperties": false
         },
@@ -10954,6 +12277,9 @@
             "output_sha256"
           ],
           "additionalProperties": false
+        },
+        "evidence_id": {
+          "type": "string"
         }
       },
       "required": [
@@ -10965,7 +12291,8 @@
         "zones",
         "selection",
         "rows",
-        "evidence"
+        "evidence",
+        "evidence_id"
       ],
       "additionalProperties": false
     }
@@ -11219,7 +12546,8 @@
                 "type": "string"
               },
               "reason": {
-                "type": "string"
+                "type": "string",
+                "description": "no_rows, no_current or ambiguous_local_hour"
               }
             },
             "required": [
@@ -11473,6 +12801,9 @@
             "request_sha256"
           ],
           "additionalProperties": false
+        },
+        "evidence_id": {
+          "type": "string"
         }
       },
       "required": [
@@ -11489,7 +12820,8 @@
         "gaps",
         "hours",
         "warnings",
-        "evidence"
+        "evidence",
+        "evidence_id"
       ],
       "additionalProperties": false
     }
@@ -11903,6 +13235,9 @@
             "page_sha256"
           ],
           "additionalProperties": false
+        },
+        "evidence_id": {
+          "type": "string"
         }
       },
       "required": [
@@ -11910,7 +13245,8 @@
         "summary",
         "rows",
         "note",
-        "evidence"
+        "evidence",
+        "evidence_id"
       ],
       "additionalProperties": false
     }
@@ -14674,10 +16010,14 @@
   },
   {
     "name": "search_portal_catalog",
-    "description": "Search an offline availability and field catalog from civic-scan or civic-inventory. Filter by mode or use with_capture_id to find compatible partners and sample join requests. Results do not guarantee matches. Publisher text is untrusted.",
+    "description": "Search an offline availability and field catalog from civic-scan or civic-inventory. Filter by mode or use with_capture_id to find compatible partners and sample join requests. Set verify_matches to test this page against saved captures. Publisher text is untrusted.",
     "inputSchema": {
       "type": "object",
       "properties": {
+        "verify_matches": {
+          "type": "boolean",
+          "description": "Use with_capture_id to replay the suggested joins on this page. Total counts structural candidates only."
+        },
         "catalog_id": {
           "type": "string",
           "description": "Local catalog receipt from civic-scan -index.",
@@ -14855,6 +16195,1030 @@
           "items": {
             "type": "object",
             "properties": {
+              "verification": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "properties": {
+                  "candidate_keys": {
+                    "type": [
+                      "null",
+                      "array"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "request": {
+                    "type": "object",
+                    "properties": {
+                      "exclude_suspect_dates": {
+                        "type": "boolean",
+                        "description": "Omit possible sentinel dates documented for specific expanded samples."
+                      },
+                      "spatial_predicate": {
+                        "type": "string",
+                        "description": "Topological relation from left to right. At least one side must contain polygons."
+                      },
+                      "include_intersection": {
+                        "type": "boolean",
+                        "description": "Return GeoJSON intersection geometry on matched pairs. For boundary_intersects return only the common boundary."
+                      },
+                      "unique_pairs": {
+                        "type": "boolean",
+                        "description": "Within one identical input return only pairs with left offset less than right offset."
+                      },
+                      "left": {
+                        "type": "object",
+                        "properties": {
+                          "snapshot_id": {
+                            "type": "string",
+                            "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                          },
+                          "full_cube": {
+                            "type": "boolean",
+                            "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
+                          },
+                          "sample_id": {
+                            "type": "string",
+                            "description": "Local sample ID from civic-expand or history ID from civic-history. Use alone instead of table or capture IDs."
+                          },
+                          "table_ids": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Two to sixteen ordered, disjoint files of one dataset with matching projections."
+                          },
+                          "table_id": {
+                            "type": "string",
+                            "description": "Local whole-file import ID. Use instead of capture_ids."
+                          },
+                          "capture_ids": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "One to sixteen contiguous saved pages of the same portal query, in order."
+                          },
+                          "space_fields": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Choose the exact ordered fields of a spatial candidate."
+                          },
+                          "crs": {
+                            "type": "string",
+                            "description": "For ambiguous geometry only. Declare EPSG:4326 or EPSG:25831 after verifying the source."
+                          },
+                          "time_fields": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Choose the exact ordered fields of a time candidate, including explicit-only clocks."
+                          },
+                          "source_timezone": {
+                            "type": "string",
+                            "description": "Interpret explicitly selected floating times in UTC or Europe/Madrid before bucketing."
+                          },
+                          "match_fields": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Require exact scalar equality by position across up to four additional fields per side."
+                          },
+                          "municipality_field": {
+                            "type": "string"
+                          },
+                          "columns": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Optional values to include in match rows. Up to eight captured fields."
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "right": {
+                        "type": "object",
+                        "properties": {
+                          "snapshot_id": {
+                            "type": "string",
+                            "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                          },
+                          "full_cube": {
+                            "type": "boolean",
+                            "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
+                          },
+                          "sample_id": {
+                            "type": "string",
+                            "description": "Local sample ID from civic-expand or history ID from civic-history. Use alone instead of table or capture IDs."
+                          },
+                          "table_ids": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Two to sixteen ordered, disjoint files of one dataset with matching projections."
+                          },
+                          "table_id": {
+                            "type": "string",
+                            "description": "Local whole-file import ID. Use instead of capture_ids."
+                          },
+                          "capture_ids": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "One to sixteen contiguous saved pages of the same portal query, in order."
+                          },
+                          "space_fields": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Choose the exact ordered fields of a spatial candidate."
+                          },
+                          "crs": {
+                            "type": "string",
+                            "description": "For ambiguous geometry only. Declare EPSG:4326 or EPSG:25831 after verifying the source."
+                          },
+                          "time_fields": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Choose the exact ordered fields of a time candidate, including explicit-only clocks."
+                          },
+                          "source_timezone": {
+                            "type": "string",
+                            "description": "Interpret explicitly selected floating times in UTC or Europe/Madrid before bucketing."
+                          },
+                          "match_fields": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Require exact scalar equality by position across up to four additional fields per side."
+                          },
+                          "municipality_field": {
+                            "type": "string"
+                          },
+                          "columns": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Optional values to include in match rows. Up to eight captured fields."
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "grain": {
+                        "type": "string",
+                        "description": "Match calendar buckets. Use YYYY-S1 or YYYY-S2 for semesters and YYYY-Q1 through YYYY-Q4 for quarters. Omit for a location-only join."
+                      },
+                      "timezone": {
+                        "type": "string",
+                        "description": "Europe/Madrid (default) or UTC. Also applies to explicitly chosen floating times."
+                      },
+                      "start": {
+                        "type": "string",
+                        "description": "Inclusive bucket label. Supply with end. Hour requires RFC3339 with offset."
+                      },
+                      "end": {
+                        "type": "string",
+                        "description": "Exclusive bucket label."
+                      },
+                      "pair_radius_m": {
+                        "type": "number",
+                        "description": "Inclusive distance threshold in metres. Compares point coordinates only."
+                      },
+                      "territory_table_ids": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Verified municipal boundary table IDs. With same_municipality alone, match codes or uniquely contained geometries across municipalities. With territory_code, restrict a radius or polygon join to one municipality."
+                      },
+                      "territory_code": {
+                        "type": "string",
+                        "description": "Keep only rows wholly contained in this one six-digit municipality on both sides."
+                      },
+                      "same_municipality": {
+                        "type": "boolean",
+                        "description": "Require matching Catalan municipality codes."
+                      },
+                      "require_complete": {
+                        "type": "boolean",
+                        "description": "Reject partial query results on either side."
+                      },
+                      "limit": {
+                        "type": "integer"
+                      },
+                      "offset": {
+                        "type": "integer"
+                      },
+                      "mode": {
+                        "type": "string",
+                        "description": "Default auto infers shared axes for a bare pair. Explicit predicates constrain the check. A named mode requires its axes in addition to supplied predicates. Exact checks a join_portals request without inference. shared_key checks one qualified identifier across CSVs of one dataset."
+                      }
+                    },
+                    "required": [
+                      "left",
+                      "right"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "left": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "properties": {
+                      "portal": {
+                        "type": "string"
+                      },
+                      "dataset_id": {
+                        "type": "string"
+                      },
+                      "complete_query": {
+                        "type": "boolean"
+                      },
+                      "rows": {
+                        "type": "integer"
+                      },
+                      "eligible_rows": {
+                        "type": "integer"
+                      },
+                      "matched_rows": {
+                        "type": "integer"
+                      },
+                      "unmatched_rows": {
+                        "type": "integer",
+                        "description": "Eligible rows without a partner. Excludes rejected rows."
+                      },
+                      "excluded": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "integer"
+                        }
+                      },
+                      "cautions": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "space": {
+                        "type": [
+                          "null",
+                          "object"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
+                          "fields": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "crs": {
+                            "type": "string"
+                          },
+                          "explicit_only": {
+                            "type": "boolean"
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "valid_rows": {
+                            "type": "integer"
+                          },
+                          "missing_rows": {
+                            "type": "integer"
+                          },
+                          "invalid_rows": {
+                            "type": "integer"
+                          },
+                          "unresolved_rows": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "fields",
+                          "valid_rows",
+                          "missing_rows",
+                          "invalid_rows"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "time": {
+                        "type": [
+                          "null",
+                          "object"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
+                          "fields": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "crs": {
+                            "type": "string"
+                          },
+                          "explicit_only": {
+                            "type": "boolean"
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "valid_rows": {
+                            "type": "integer"
+                          },
+                          "missing_rows": {
+                            "type": "integer"
+                          },
+                          "invalid_rows": {
+                            "type": "integer"
+                          },
+                          "unresolved_rows": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "fields",
+                          "valid_rows",
+                          "missing_rows",
+                          "invalid_rows"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "municipality": {
+                        "type": [
+                          "null",
+                          "object"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
+                          "fields": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "crs": {
+                            "type": "string"
+                          },
+                          "explicit_only": {
+                            "type": "boolean"
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "valid_rows": {
+                            "type": "integer"
+                          },
+                          "missing_rows": {
+                            "type": "integer"
+                          },
+                          "invalid_rows": {
+                            "type": "integer"
+                          },
+                          "unresolved_rows": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "fields",
+                          "valid_rows",
+                          "missing_rows",
+                          "invalid_rows"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "portal",
+                      "dataset_id",
+                      "complete_query",
+                      "rows",
+                      "eligible_rows",
+                      "matched_rows",
+                      "unmatched_rows",
+                      "excluded"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "right": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "properties": {
+                      "portal": {
+                        "type": "string"
+                      },
+                      "dataset_id": {
+                        "type": "string"
+                      },
+                      "complete_query": {
+                        "type": "boolean"
+                      },
+                      "rows": {
+                        "type": "integer"
+                      },
+                      "eligible_rows": {
+                        "type": "integer"
+                      },
+                      "matched_rows": {
+                        "type": "integer"
+                      },
+                      "unmatched_rows": {
+                        "type": "integer",
+                        "description": "Eligible rows without a partner. Excludes rejected rows."
+                      },
+                      "excluded": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "integer"
+                        }
+                      },
+                      "cautions": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "space": {
+                        "type": [
+                          "null",
+                          "object"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
+                          "fields": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "crs": {
+                            "type": "string"
+                          },
+                          "explicit_only": {
+                            "type": "boolean"
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "valid_rows": {
+                            "type": "integer"
+                          },
+                          "missing_rows": {
+                            "type": "integer"
+                          },
+                          "invalid_rows": {
+                            "type": "integer"
+                          },
+                          "unresolved_rows": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "fields",
+                          "valid_rows",
+                          "missing_rows",
+                          "invalid_rows"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "time": {
+                        "type": [
+                          "null",
+                          "object"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
+                          "fields": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "crs": {
+                            "type": "string"
+                          },
+                          "explicit_only": {
+                            "type": "boolean"
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "valid_rows": {
+                            "type": "integer"
+                          },
+                          "missing_rows": {
+                            "type": "integer"
+                          },
+                          "invalid_rows": {
+                            "type": "integer"
+                          },
+                          "unresolved_rows": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "fields",
+                          "valid_rows",
+                          "missing_rows",
+                          "invalid_rows"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "municipality": {
+                        "type": [
+                          "null",
+                          "object"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
+                          "fields": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "crs": {
+                            "type": "string"
+                          },
+                          "explicit_only": {
+                            "type": "boolean"
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "valid_rows": {
+                            "type": "integer"
+                          },
+                          "missing_rows": {
+                            "type": "integer"
+                          },
+                          "invalid_rows": {
+                            "type": "integer"
+                          },
+                          "unresolved_rows": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "fields",
+                          "valid_rows",
+                          "missing_rows",
+                          "invalid_rows"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "portal",
+                      "dataset_id",
+                      "complete_query",
+                      "rows",
+                      "eligible_rows",
+                      "matched_rows",
+                      "unmatched_rows",
+                      "excluded"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "partial": {
+                    "type": [
+                      "null",
+                      "boolean"
+                    ]
+                  },
+                  "total_pairs": {
+                    "type": [
+                      "null",
+                      "integer"
+                    ]
+                  },
+                  "matched_buckets": {
+                    "type": [
+                      "null",
+                      "integer"
+                    ]
+                  },
+                  "cardinality": {
+                    "type": "string"
+                  },
+                  "shared_source": {
+                    "type": "boolean",
+                    "description": "At least one identical source digest on both sides. A shared response can also be metadata."
+                  },
+                  "same_dataset": {
+                    "type": "boolean"
+                  },
+                  "execution": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "properties": {
+                      "strategy": {
+                        "type": "string"
+                      },
+                      "right_key_groups": {
+                        "type": "integer"
+                      },
+                      "tested_pairs": {
+                        "type": "integer",
+                        "description": "Exact pair tests after indexing. Pure equality joins can count entire groups without pair tests."
+                      }
+                    },
+                    "required": [
+                      "strategy",
+                      "right_key_groups",
+                      "tested_pairs"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "join": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "properties": {
+                      "exclude_suspect_dates": {
+                        "type": "boolean",
+                        "description": "Omit possible sentinel dates documented for specific expanded samples."
+                      },
+                      "spatial_predicate": {
+                        "type": "string",
+                        "description": "Topological relation from left to right. At least one side must contain polygons."
+                      },
+                      "include_intersection": {
+                        "type": "boolean",
+                        "description": "Return GeoJSON intersection geometry on matched pairs. For boundary_intersects return only the common boundary."
+                      },
+                      "unique_pairs": {
+                        "type": "boolean",
+                        "description": "Within one identical input return only pairs with left offset less than right offset."
+                      },
+                      "left": {
+                        "type": "object",
+                        "properties": {
+                          "snapshot_id": {
+                            "type": "string",
+                            "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                          },
+                          "full_cube": {
+                            "type": "boolean",
+                            "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
+                          },
+                          "sample_id": {
+                            "type": "string",
+                            "description": "Local sample ID from civic-expand or history ID from civic-history. Use alone instead of table or capture IDs."
+                          },
+                          "table_ids": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Two to sixteen ordered, disjoint files of one dataset with matching projections."
+                          },
+                          "table_id": {
+                            "type": "string",
+                            "description": "Local whole-file import ID. Use instead of capture_ids."
+                          },
+                          "capture_ids": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "One to sixteen contiguous saved pages of the same portal query, in order."
+                          },
+                          "space_fields": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Choose the exact ordered fields of a spatial candidate."
+                          },
+                          "crs": {
+                            "type": "string",
+                            "description": "For ambiguous geometry only. Declare EPSG:4326 or EPSG:25831 after verifying the source."
+                          },
+                          "time_fields": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Choose the exact ordered fields of a time candidate, including explicit-only clocks."
+                          },
+                          "source_timezone": {
+                            "type": "string",
+                            "description": "Interpret explicitly selected floating times in UTC or Europe/Madrid before bucketing."
+                          },
+                          "match_fields": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Require exact scalar equality by position across up to four additional fields per side."
+                          },
+                          "municipality_field": {
+                            "type": "string"
+                          },
+                          "columns": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Optional values to include in match rows. Up to eight captured fields."
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "right": {
+                        "type": "object",
+                        "properties": {
+                          "snapshot_id": {
+                            "type": "string",
+                            "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                          },
+                          "full_cube": {
+                            "type": "boolean",
+                            "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
+                          },
+                          "sample_id": {
+                            "type": "string",
+                            "description": "Local sample ID from civic-expand or history ID from civic-history. Use alone instead of table or capture IDs."
+                          },
+                          "table_ids": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Two to sixteen ordered, disjoint files of one dataset with matching projections."
+                          },
+                          "table_id": {
+                            "type": "string",
+                            "description": "Local whole-file import ID. Use instead of capture_ids."
+                          },
+                          "capture_ids": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "One to sixteen contiguous saved pages of the same portal query, in order."
+                          },
+                          "space_fields": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Choose the exact ordered fields of a spatial candidate."
+                          },
+                          "crs": {
+                            "type": "string",
+                            "description": "For ambiguous geometry only. Declare EPSG:4326 or EPSG:25831 after verifying the source."
+                          },
+                          "time_fields": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Choose the exact ordered fields of a time candidate, including explicit-only clocks."
+                          },
+                          "source_timezone": {
+                            "type": "string",
+                            "description": "Interpret explicitly selected floating times in UTC or Europe/Madrid before bucketing."
+                          },
+                          "match_fields": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Require exact scalar equality by position across up to four additional fields per side."
+                          },
+                          "municipality_field": {
+                            "type": "string"
+                          },
+                          "columns": {
+                            "type": [
+                              "null",
+                              "array"
+                            ],
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Optional values to include in match rows. Up to eight captured fields."
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "grain": {
+                        "type": "string",
+                        "description": "Match calendar buckets. Use YYYY-S1 or YYYY-S2 for semesters and YYYY-Q1 through YYYY-Q4 for quarters. Omit for a location-only join."
+                      },
+                      "timezone": {
+                        "type": "string",
+                        "description": "Europe/Madrid (default) or UTC. Also applies to explicitly chosen floating times."
+                      },
+                      "start": {
+                        "type": "string",
+                        "description": "Inclusive bucket label. Supply with end. Hour requires RFC3339 with offset."
+                      },
+                      "end": {
+                        "type": "string",
+                        "description": "Exclusive bucket label."
+                      },
+                      "pair_radius_m": {
+                        "type": "number",
+                        "description": "Inclusive distance threshold in metres. Compares point coordinates only."
+                      },
+                      "territory_table_ids": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Verified municipal boundary table IDs. With same_municipality alone, match codes or uniquely contained geometries across municipalities. With territory_code, restrict a radius or polygon join to one municipality."
+                      },
+                      "territory_code": {
+                        "type": "string",
+                        "description": "Keep only rows wholly contained in this one six-digit municipality on both sides."
+                      },
+                      "same_municipality": {
+                        "type": "boolean",
+                        "description": "Require matching Catalan municipality codes."
+                      },
+                      "require_complete": {
+                        "type": "boolean",
+                        "description": "Reject partial query results on either side."
+                      },
+                      "limit": {
+                        "type": "integer"
+                      },
+                      "offset": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "left",
+                      "right"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "join_result_sha256": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "result_sha256": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "version",
+                  "request",
+                  "status",
+                  "note"
+                ],
+                "additionalProperties": false
+              },
               "realtime": {
                 "type": [
                   "null",
@@ -15208,6 +17572,10 @@
                       "left": {
                         "type": "object",
                         "properties": {
+                          "snapshot_id": {
+                            "type": "string",
+                            "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                          },
                           "full_cube": {
                             "type": "boolean",
                             "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
@@ -15297,6 +17665,10 @@
                       "right": {
                         "type": "object",
                         "properties": {
+                          "snapshot_id": {
+                            "type": "string",
+                            "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                          },
                           "full_cube": {
                             "type": "boolean",
                             "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
@@ -16748,6 +19120,10 @@
                 "left": {
                   "type": "object",
                   "properties": {
+                    "snapshot_id": {
+                      "type": "string",
+                      "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                    },
                     "full_cube": {
                       "type": "boolean",
                       "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
@@ -16837,6 +19213,10 @@
                 "right": {
                   "type": "object",
                   "properties": {
+                    "snapshot_id": {
+                      "type": "string",
+                      "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                    },
                     "full_cube": {
                       "type": "boolean",
                       "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
@@ -17023,6 +19403,10 @@
                 "left": {
                   "type": "object",
                   "properties": {
+                    "snapshot_id": {
+                      "type": "string",
+                      "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                    },
                     "full_cube": {
                       "type": "boolean",
                       "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
@@ -17112,6 +19496,10 @@
                 "right": {
                   "type": "object",
                   "properties": {
+                    "snapshot_id": {
+                      "type": "string",
+                      "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                    },
                     "full_cube": {
                       "type": "boolean",
                       "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
@@ -17298,6 +19686,10 @@
                 "left": {
                   "type": "object",
                   "properties": {
+                    "snapshot_id": {
+                      "type": "string",
+                      "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                    },
                     "full_cube": {
                       "type": "boolean",
                       "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
@@ -17387,6 +19779,10 @@
                 "right": {
                   "type": "object",
                   "properties": {
+                    "snapshot_id": {
+                      "type": "string",
+                      "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                    },
                     "full_cube": {
                       "type": "boolean",
                       "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
@@ -17681,6 +20077,54 @@
             "scope": {
               "type": "object",
               "properties": {
+                "pack": {
+                  "type": [
+                    "null",
+                    "object"
+                  ],
+                  "properties": {
+                    "snapshot_id": {
+                      "type": "string"
+                    },
+                    "city": {
+                      "type": "string"
+                    },
+                    "publisher": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "access_date": {
+                      "type": "string"
+                    },
+                    "sha256": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer"
+                    },
+                    "latitude": {
+                      "type": "string"
+                    },
+                    "longitude": {
+                      "type": "string"
+                    },
+                    "date_column": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "snapshot_id",
+                    "city",
+                    "publisher",
+                    "url",
+                    "access_date",
+                    "sha256",
+                    "bytes"
+                  ],
+                  "additionalProperties": false
+                },
                 "idescat_selection": {
                   "type": [
                     "null",
@@ -18605,6 +21049,54 @@
             "scope": {
               "type": "object",
               "properties": {
+                "pack": {
+                  "type": [
+                    "null",
+                    "object"
+                  ],
+                  "properties": {
+                    "snapshot_id": {
+                      "type": "string"
+                    },
+                    "city": {
+                      "type": "string"
+                    },
+                    "publisher": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "access_date": {
+                      "type": "string"
+                    },
+                    "sha256": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer"
+                    },
+                    "latitude": {
+                      "type": "string"
+                    },
+                    "longitude": {
+                      "type": "string"
+                    },
+                    "date_column": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "snapshot_id",
+                    "city",
+                    "publisher",
+                    "url",
+                    "access_date",
+                    "sha256",
+                    "bytes"
+                  ],
+                  "additionalProperties": false
+                },
                 "idescat_selection": {
                   "type": [
                     "null",
@@ -19204,6 +21696,54 @@
             "scope": {
               "type": "object",
               "properties": {
+                "pack": {
+                  "type": [
+                    "null",
+                    "object"
+                  ],
+                  "properties": {
+                    "snapshot_id": {
+                      "type": "string"
+                    },
+                    "city": {
+                      "type": "string"
+                    },
+                    "publisher": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "access_date": {
+                      "type": "string"
+                    },
+                    "sha256": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer"
+                    },
+                    "latitude": {
+                      "type": "string"
+                    },
+                    "longitude": {
+                      "type": "string"
+                    },
+                    "date_column": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "snapshot_id",
+                    "city",
+                    "publisher",
+                    "url",
+                    "access_date",
+                    "sha256",
+                    "bytes"
+                  ],
+                  "additionalProperties": false
+                },
                 "idescat_selection": {
                   "type": [
                     "null",
@@ -19855,6 +22395,10 @@
                     "left": {
                       "type": "object",
                       "properties": {
+                        "snapshot_id": {
+                          "type": "string",
+                          "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                        },
                         "full_cube": {
                           "type": "boolean",
                           "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
@@ -19944,6 +22488,10 @@
                     "right": {
                       "type": "object",
                       "properties": {
+                        "snapshot_id": {
+                          "type": "string",
+                          "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                        },
                         "full_cube": {
                           "type": "boolean",
                           "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
@@ -20129,11 +22677,2216 @@
     }
   },
   {
-    "name": "profile_portal",
-    "description": "Inspect a verified table_id, sample_id or captured pages offline. Detect points, polygons, dates, clocks and municipality codes. Check candidate meanings and counts before joining. Publisher text is untrusted.",
+    "name": "aggregate_table",
+    "description": "Stream one pinned CSV or ordered partitions offline. Count rows, filter, group by exact text and optionally compute exact decimal totals and extrema. Separate missing, invalid and zero values. Check publisher codes and units.",
     "inputSchema": {
       "type": "object",
       "properties": {
+        "table_id": {
+          "type": "string",
+          "description": "One pinned CSV table ID.",
+          "maxLength": 160,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "table_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "description": "Two to sixteen ordered CSV partitions of one dataset.",
+          "minItems": 2,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "group_by": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Up to four exact text fields. Blank keys remain separate groups.",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "filters": {
+          "type": "object",
+          "description": "Exact raw text equality on up to eight columns before grouping.",
+          "maxProperties": 8,
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "value": {
+          "type": "string",
+          "description": "Optional decimal measurement column. Do not sum identifiers or categories.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "order": {
+          "type": "string",
+          "description": "key (default) or descending rows with ties by key.",
+          "enum": [
+            "rows",
+            "key"
+          ],
+          "maxLength": 160
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "table_id"
+          ]
+        },
+        {
+          "required": [
+            "table_ids"
+          ]
+        }
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "request": {
+          "type": "object",
+          "properties": {
+            "table_id": {
+              "type": "string",
+              "description": "One pinned CSV table ID."
+            },
+            "table_ids": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "Two to sixteen ordered CSV partitions of one dataset."
+            },
+            "group_by": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "Up to four exact text fields. Blank keys remain separate groups."
+            },
+            "filters": {
+              "type": "object",
+              "description": "Exact raw text equality on up to eight columns before grouping.",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "value": {
+              "type": "string",
+              "description": "Optional decimal measurement column. Do not sum identifiers or categories."
+            },
+            "order": {
+              "type": "string",
+              "description": "key (default) or descending rows with ties by key."
+            },
+            "offset": {
+              "type": "integer"
+            },
+            "limit": {
+              "type": "integer"
+            }
+          },
+          "additionalProperties": false
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "pack": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "snapshot_id": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "publisher": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "access_date": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string"
+                },
+                "bytes": {
+                  "type": "integer"
+                },
+                "latitude": {
+                  "type": "string"
+                },
+                "longitude": {
+                  "type": "string"
+                },
+                "date_column": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "snapshot_id",
+                "city",
+                "publisher",
+                "url",
+                "access_date",
+                "sha256",
+                "bytes"
+              ],
+              "additionalProperties": false
+            },
+            "idescat_selection": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "table_id": {
+                  "type": "string"
+                },
+                "division": {
+                  "type": "string"
+                },
+                "available_divisions": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "code": {
+                  "type": "string"
+                },
+                "broader": {
+                  "type": "boolean"
+                },
+                "time_fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "table_id",
+                "division",
+                "available_divisions",
+                "broader"
+              ],
+              "additionalProperties": false
+            },
+            "history": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "base_sample_id": {
+                  "type": "string"
+                },
+                "sampled_rows": {
+                  "type": "integer"
+                },
+                "duplicates": {
+                  "type": "integer"
+                },
+                "primary_rows": {
+                  "type": "integer"
+                },
+                "primary_total": {
+                  "type": "integer"
+                },
+                "resources": {
+                  "type": "integer"
+                },
+                "cautions": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "base_sample_id",
+                "sampled_rows",
+                "duplicates",
+                "primary_rows",
+                "primary_total",
+                "resources",
+                "cautions"
+              ],
+              "additionalProperties": false
+            },
+            "sample_id": {
+              "type": "string"
+            },
+            "sample_sources": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "fetched_at": {
+                    "type": "string"
+                  },
+                  "resolved_url": {
+                    "type": "string"
+                  },
+                  "extract": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "properties": {
+                      "sha256": {
+                        "type": "string"
+                      },
+                      "bytes": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "sha256",
+                      "bytes"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "access_date": {
+                    "type": "string"
+                  },
+                  "sha256": {
+                    "type": "string"
+                  },
+                  "bytes": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "url",
+                  "access_date",
+                  "sha256",
+                  "bytes"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "tables": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "table_id": {
+                    "type": "string"
+                  },
+                  "pin": {
+                    "type": "object",
+                    "properties": {
+                      "dataset_id": {
+                        "type": "string"
+                      },
+                      "format": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "access_date": {
+                        "type": "string"
+                      },
+                      "sha256": {
+                        "type": "string"
+                      },
+                      "columns": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "dataset_id",
+                      "format",
+                      "url",
+                      "access_date",
+                      "sha256"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "rows": {
+                    "type": "integer"
+                  },
+                  "bytes": {
+                    "type": "integer"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "table_id",
+                  "pin",
+                  "rows",
+                  "bytes"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "table": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "table_id": {
+                  "type": "string"
+                },
+                "pin": {
+                  "type": "object",
+                  "properties": {
+                    "dataset_id": {
+                      "type": "string"
+                    },
+                    "format": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "access_date": {
+                      "type": "string"
+                    },
+                    "sha256": {
+                      "type": "string"
+                    },
+                    "columns": {
+                      "type": [
+                        "null",
+                        "array"
+                      ],
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "dataset_id",
+                    "format",
+                    "url",
+                    "access_date",
+                    "sha256"
+                  ],
+                  "additionalProperties": false
+                },
+                "rows": {
+                  "type": "integer"
+                },
+                "bytes": {
+                  "type": "integer"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "table_id",
+                "pin",
+                "rows",
+                "bytes"
+              ],
+              "additionalProperties": false
+            },
+            "portal": {
+              "type": "string"
+            },
+            "dataset_id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "mode": {
+              "type": "string"
+            },
+            "first_request": {
+              "type": "object",
+              "properties": {
+                "preferred_municipality": {
+                  "type": "string",
+                  "description": "Idescat three-part table ID only. Prefer this six-digit municipality if the municipal division is published. Otherwise allow a coarser division. Use filters.MUN for a strict match."
+                },
+                "group_by": {
+                  "type": "string",
+                  "description": "Generalitat only. Count records grouped by one exact field name. Omit columns."
+                },
+                "portal": {
+                  "type": "string"
+                },
+                "query": {
+                  "type": "string"
+                },
+                "dataset_id": {
+                  "type": "string"
+                },
+                "resource_id": {
+                  "type": "string",
+                  "description": "Select a resource returned by describe_portal_dataset."
+                },
+                "filters": {
+                  "type": "object",
+                  "description": "Exact scalar matches keyed by published field or dimension. Values are strings.",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "columns": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "limit": {
+                  "type": "integer"
+                },
+                "offset": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "portal"
+              ],
+              "additionalProperties": false
+            },
+            "pages": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "capture_id": {
+                    "type": "string"
+                  },
+                  "offset": {
+                    "type": "integer"
+                  },
+                  "rows": {
+                    "type": "integer"
+                  },
+                  "sources": {
+                    "type": [
+                      "null",
+                      "array"
+                    ],
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "fetched_at": {
+                          "type": "string"
+                        },
+                        "resolved_url": {
+                          "type": "string"
+                        },
+                        "extract": {
+                          "type": [
+                            "null",
+                            "object"
+                          ],
+                          "properties": {
+                            "sha256": {
+                              "type": "string"
+                            },
+                            "bytes": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "sha256",
+                            "bytes"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "access_date": {
+                          "type": "string"
+                        },
+                        "sha256": {
+                          "type": "string"
+                        },
+                        "bytes": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "url",
+                        "access_date",
+                        "sha256",
+                        "bytes"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "capture_id",
+                  "offset",
+                  "rows",
+                  "sources"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "rows": {
+              "type": "integer"
+            },
+            "complete_query": {
+              "type": "boolean"
+            },
+            "publisher_total": {
+              "type": [
+                "null",
+                "integer"
+              ]
+            },
+            "more": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "portal",
+            "dataset_id",
+            "title",
+            "mode",
+            "first_request",
+            "pages",
+            "rows",
+            "complete_query",
+            "more"
+          ],
+          "additionalProperties": false
+        },
+        "selected_rows": {
+          "type": "integer"
+        },
+        "filtered_rows": {
+          "type": "integer"
+        },
+        "numeric": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "valid": {
+              "type": "integer"
+            },
+            "missing": {
+              "type": "integer"
+            },
+            "invalid": {
+              "type": "integer"
+            },
+            "zeros": {
+              "type": "integer"
+            },
+            "sum": {
+              "type": "string"
+            },
+            "min": {
+              "type": "string"
+            },
+            "max": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "valid",
+            "missing",
+            "invalid",
+            "zeros"
+          ],
+          "additionalProperties": false
+        },
+        "total_groups": {
+          "type": "integer"
+        },
+        "groups": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": [
+                  "null",
+                  "array"
+                ],
+                "items": {
+                  "type": "string"
+                }
+              },
+              "rows": {
+                "type": "integer"
+              },
+              "numeric": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "properties": {
+                  "valid": {
+                    "type": "integer"
+                  },
+                  "missing": {
+                    "type": "integer"
+                  },
+                  "invalid": {
+                    "type": "integer"
+                  },
+                  "zeros": {
+                    "type": "integer"
+                  },
+                  "sum": {
+                    "type": "string"
+                  },
+                  "min": {
+                    "type": "string"
+                  },
+                  "max": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "valid",
+                  "missing",
+                  "invalid",
+                  "zeros"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "key",
+              "rows"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "groups_sha256": {
+          "type": "string",
+          "description": "SHA-256 of every group in key order as Go JSON lines, independent of pagination."
+        },
+        "next_offset": {
+          "type": [
+            "null",
+            "integer"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "result_sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "request",
+        "scope",
+        "selected_rows",
+        "filtered_rows",
+        "total_groups",
+        "groups",
+        "groups_sha256",
+        "note"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "check_compatibility",
+    "description": "Check actual matches, multiplicity, incomplete inputs and source overlap before joining verified tables, packs or portal captures. A bare pair requests automatic axis selection. Provide match_fields for large CSVs. Replay the returned join with join_portals. Field agreement alone does not establish semantic compatibility.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "exclude_suspect_dates": {
+          "type": "boolean",
+          "description": "Omit possible sentinel dates documented for specific expanded samples."
+        },
+        "spatial_predicate": {
+          "type": "string",
+          "description": "Topological relation from left to right. At least one side must contain polygons.",
+          "enum": [
+            "intersects",
+            "contains",
+            "within",
+            "covers",
+            "covered_by",
+            "touches",
+            "overlaps",
+            "boundary_intersects"
+          ],
+          "maxLength": 160
+        },
+        "include_intersection": {
+          "type": "boolean",
+          "description": "Return GeoJSON intersection geometry on matched pairs. For boundary_intersects return only the common boundary."
+        },
+        "unique_pairs": {
+          "type": "boolean",
+          "description": "Within one identical input return only pairs with left offset less than right offset."
+        },
+        "left": {
+          "type": "object",
+          "properties": {
+            "snapshot_id": {
+              "type": "string",
+              "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs.",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "full_cube": {
+              "type": "boolean",
+              "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
+            },
+            "sample_id": {
+              "type": "string",
+              "description": "Local sample ID from civic-expand or history ID from civic-history. Use alone instead of table or capture IDs.",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "table_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "description": "Two to sixteen ordered, disjoint files of one dataset with matching projections.",
+              "minItems": 2,
+              "maxItems": 16,
+              "uniqueItems": true
+            },
+            "table_id": {
+              "type": "string",
+              "description": "Local whole-file import ID. Use instead of capture_ids.",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "capture_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "description": "One to sixteen contiguous saved pages of the same portal query, in order.",
+              "minItems": 1,
+              "maxItems": 16,
+              "uniqueItems": true
+            },
+            "space_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Choose the exact ordered fields of a spatial candidate.",
+              "minItems": 1,
+              "maxItems": 2,
+              "uniqueItems": true
+            },
+            "crs": {
+              "type": "string",
+              "description": "For ambiguous geometry only. Declare EPSG:4326 or EPSG:25831 after verifying the source.",
+              "enum": [
+                "EPSG:4326",
+                "EPSG:25831"
+              ]
+            },
+            "time_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Choose the exact ordered fields of a time candidate, including explicit-only clocks.",
+              "minItems": 1,
+              "maxItems": 4,
+              "uniqueItems": true
+            },
+            "source_timezone": {
+              "type": "string",
+              "description": "Interpret explicitly selected floating times in UTC or Europe/Madrid before bucketing.",
+              "enum": [
+                "Europe/Madrid",
+                "UTC"
+              ]
+            },
+            "match_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Require exact scalar equality by position across up to four additional fields per side.",
+              "minItems": 1,
+              "maxItems": 4,
+              "uniqueItems": true
+            },
+            "municipality_field": {
+              "type": "string"
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Optional values to include in match rows. Up to eight captured fields.",
+              "minItems": 1,
+              "maxItems": 8,
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "snapshot_id"
+              ]
+            },
+            {
+              "required": [
+                "sample_id"
+              ]
+            },
+            {
+              "required": [
+                "table_id"
+              ]
+            },
+            {
+              "required": [
+                "table_ids"
+              ]
+            },
+            {
+              "required": [
+                "capture_ids"
+              ]
+            }
+          ]
+        },
+        "right": {
+          "type": "object",
+          "properties": {
+            "snapshot_id": {
+              "type": "string",
+              "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs.",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "full_cube": {
+              "type": "boolean",
+              "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
+            },
+            "sample_id": {
+              "type": "string",
+              "description": "Local sample ID from civic-expand or history ID from civic-history. Use alone instead of table or capture IDs.",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "table_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "description": "Two to sixteen ordered, disjoint files of one dataset with matching projections.",
+              "minItems": 2,
+              "maxItems": 16,
+              "uniqueItems": true
+            },
+            "table_id": {
+              "type": "string",
+              "description": "Local whole-file import ID. Use instead of capture_ids.",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "capture_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "description": "One to sixteen contiguous saved pages of the same portal query, in order.",
+              "minItems": 1,
+              "maxItems": 16,
+              "uniqueItems": true
+            },
+            "space_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Choose the exact ordered fields of a spatial candidate.",
+              "minItems": 1,
+              "maxItems": 2,
+              "uniqueItems": true
+            },
+            "crs": {
+              "type": "string",
+              "description": "For ambiguous geometry only. Declare EPSG:4326 or EPSG:25831 after verifying the source.",
+              "enum": [
+                "EPSG:4326",
+                "EPSG:25831"
+              ]
+            },
+            "time_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Choose the exact ordered fields of a time candidate, including explicit-only clocks.",
+              "minItems": 1,
+              "maxItems": 4,
+              "uniqueItems": true
+            },
+            "source_timezone": {
+              "type": "string",
+              "description": "Interpret explicitly selected floating times in UTC or Europe/Madrid before bucketing.",
+              "enum": [
+                "Europe/Madrid",
+                "UTC"
+              ]
+            },
+            "match_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Require exact scalar equality by position across up to four additional fields per side.",
+              "minItems": 1,
+              "maxItems": 4,
+              "uniqueItems": true
+            },
+            "municipality_field": {
+              "type": "string"
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Optional values to include in match rows. Up to eight captured fields.",
+              "minItems": 1,
+              "maxItems": 8,
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "snapshot_id"
+              ]
+            },
+            {
+              "required": [
+                "sample_id"
+              ]
+            },
+            {
+              "required": [
+                "table_id"
+              ]
+            },
+            {
+              "required": [
+                "table_ids"
+              ]
+            },
+            {
+              "required": [
+                "capture_ids"
+              ]
+            }
+          ]
+        },
+        "grain": {
+          "type": "string",
+          "description": "Match calendar buckets. Use YYYY-S1 or YYYY-S2 for semesters and YYYY-Q1 through YYYY-Q4 for quarters. Omit for a location-only join.",
+          "enum": [
+            "hour",
+            "day",
+            "month",
+            "quarter",
+            "semester",
+            "year"
+          ],
+          "maxLength": 160
+        },
+        "timezone": {
+          "type": "string",
+          "description": "Europe/Madrid (default) or UTC. Also applies to explicitly chosen floating times.",
+          "enum": [
+            "Europe/Madrid",
+            "UTC"
+          ],
+          "maxLength": 160
+        },
+        "start": {
+          "type": "string",
+          "description": "Inclusive bucket label. Supply with end. Hour requires RFC3339 with offset.",
+          "maxLength": 160
+        },
+        "end": {
+          "type": "string",
+          "description": "Exclusive bucket label.",
+          "maxLength": 160
+        },
+        "pair_radius_m": {
+          "type": "number",
+          "description": "Inclusive distance threshold in metres. Compares point coordinates only.",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "territory_table_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "description": "Verified municipal boundary table IDs. With same_municipality alone, match codes or uniquely contained geometries across municipalities. With territory_code, restrict a radius or polygon join to one municipality.",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "territory_code": {
+          "type": "string",
+          "description": "Keep only rows wholly contained in this one six-digit municipality on both sides.",
+          "maxLength": 160,
+          "pattern": "^[0-9]{6}$"
+        },
+        "same_municipality": {
+          "type": "boolean",
+          "description": "Require matching Catalan municipality codes."
+        },
+        "require_complete": {
+          "type": "boolean",
+          "description": "Reject partial query results on either side."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000000000
+        },
+        "mode": {
+          "type": "string",
+          "description": "Default auto infers shared axes for a bare pair. Explicit predicates constrain the check. A named mode requires its axes in addition to supplied predicates. Exact checks a join_portals request without inference. shared_key checks one qualified identifier across CSVs of one dataset.",
+          "enum": [
+            "auto",
+            "exact",
+            "shared_key",
+            "equality",
+            "time",
+            "municipality",
+            "municipality_time",
+            "space",
+            "space_time"
+          ],
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "candidate_keys": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "version": {
+          "type": "string"
+        },
+        "request": {
+          "type": "object",
+          "properties": {
+            "exclude_suspect_dates": {
+              "type": "boolean",
+              "description": "Omit possible sentinel dates documented for specific expanded samples."
+            },
+            "spatial_predicate": {
+              "type": "string",
+              "description": "Topological relation from left to right. At least one side must contain polygons."
+            },
+            "include_intersection": {
+              "type": "boolean",
+              "description": "Return GeoJSON intersection geometry on matched pairs. For boundary_intersects return only the common boundary."
+            },
+            "unique_pairs": {
+              "type": "boolean",
+              "description": "Within one identical input return only pairs with left offset less than right offset."
+            },
+            "left": {
+              "type": "object",
+              "properties": {
+                "snapshot_id": {
+                  "type": "string",
+                  "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                },
+                "full_cube": {
+                  "type": "boolean",
+                  "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
+                },
+                "sample_id": {
+                  "type": "string",
+                  "description": "Local sample ID from civic-expand or history ID from civic-history. Use alone instead of table or capture IDs."
+                },
+                "table_ids": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Two to sixteen ordered, disjoint files of one dataset with matching projections."
+                },
+                "table_id": {
+                  "type": "string",
+                  "description": "Local whole-file import ID. Use instead of capture_ids."
+                },
+                "capture_ids": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "One to sixteen contiguous saved pages of the same portal query, in order."
+                },
+                "space_fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Choose the exact ordered fields of a spatial candidate."
+                },
+                "crs": {
+                  "type": "string",
+                  "description": "For ambiguous geometry only. Declare EPSG:4326 or EPSG:25831 after verifying the source."
+                },
+                "time_fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Choose the exact ordered fields of a time candidate, including explicit-only clocks."
+                },
+                "source_timezone": {
+                  "type": "string",
+                  "description": "Interpret explicitly selected floating times in UTC or Europe/Madrid before bucketing."
+                },
+                "match_fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Require exact scalar equality by position across up to four additional fields per side."
+                },
+                "municipality_field": {
+                  "type": "string"
+                },
+                "columns": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Optional values to include in match rows. Up to eight captured fields."
+                }
+              },
+              "additionalProperties": false
+            },
+            "right": {
+              "type": "object",
+              "properties": {
+                "snapshot_id": {
+                  "type": "string",
+                  "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                },
+                "full_cube": {
+                  "type": "boolean",
+                  "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
+                },
+                "sample_id": {
+                  "type": "string",
+                  "description": "Local sample ID from civic-expand or history ID from civic-history. Use alone instead of table or capture IDs."
+                },
+                "table_ids": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Two to sixteen ordered, disjoint files of one dataset with matching projections."
+                },
+                "table_id": {
+                  "type": "string",
+                  "description": "Local whole-file import ID. Use instead of capture_ids."
+                },
+                "capture_ids": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "One to sixteen contiguous saved pages of the same portal query, in order."
+                },
+                "space_fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Choose the exact ordered fields of a spatial candidate."
+                },
+                "crs": {
+                  "type": "string",
+                  "description": "For ambiguous geometry only. Declare EPSG:4326 or EPSG:25831 after verifying the source."
+                },
+                "time_fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Choose the exact ordered fields of a time candidate, including explicit-only clocks."
+                },
+                "source_timezone": {
+                  "type": "string",
+                  "description": "Interpret explicitly selected floating times in UTC or Europe/Madrid before bucketing."
+                },
+                "match_fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Require exact scalar equality by position across up to four additional fields per side."
+                },
+                "municipality_field": {
+                  "type": "string"
+                },
+                "columns": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Optional values to include in match rows. Up to eight captured fields."
+                }
+              },
+              "additionalProperties": false
+            },
+            "grain": {
+              "type": "string",
+              "description": "Match calendar buckets. Use YYYY-S1 or YYYY-S2 for semesters and YYYY-Q1 through YYYY-Q4 for quarters. Omit for a location-only join."
+            },
+            "timezone": {
+              "type": "string",
+              "description": "Europe/Madrid (default) or UTC. Also applies to explicitly chosen floating times."
+            },
+            "start": {
+              "type": "string",
+              "description": "Inclusive bucket label. Supply with end. Hour requires RFC3339 with offset."
+            },
+            "end": {
+              "type": "string",
+              "description": "Exclusive bucket label."
+            },
+            "pair_radius_m": {
+              "type": "number",
+              "description": "Inclusive distance threshold in metres. Compares point coordinates only."
+            },
+            "territory_table_ids": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "Verified municipal boundary table IDs. With same_municipality alone, match codes or uniquely contained geometries across municipalities. With territory_code, restrict a radius or polygon join to one municipality."
+            },
+            "territory_code": {
+              "type": "string",
+              "description": "Keep only rows wholly contained in this one six-digit municipality on both sides."
+            },
+            "same_municipality": {
+              "type": "boolean",
+              "description": "Require matching Catalan municipality codes."
+            },
+            "require_complete": {
+              "type": "boolean",
+              "description": "Reject partial query results on either side."
+            },
+            "limit": {
+              "type": "integer"
+            },
+            "offset": {
+              "type": "integer"
+            },
+            "mode": {
+              "type": "string",
+              "description": "Default auto infers shared axes for a bare pair. Explicit predicates constrain the check. A named mode requires its axes in addition to supplied predicates. Exact checks a join_portals request without inference. shared_key checks one qualified identifier across CSVs of one dataset."
+            }
+          },
+          "required": [
+            "left",
+            "right"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "type": "string"
+        },
+        "left": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "portal": {
+              "type": "string"
+            },
+            "dataset_id": {
+              "type": "string"
+            },
+            "complete_query": {
+              "type": "boolean"
+            },
+            "rows": {
+              "type": "integer"
+            },
+            "eligible_rows": {
+              "type": "integer"
+            },
+            "matched_rows": {
+              "type": "integer"
+            },
+            "unmatched_rows": {
+              "type": "integer",
+              "description": "Eligible rows without a partner. Excludes rejected rows."
+            },
+            "excluded": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "cautions": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "space": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "crs": {
+                  "type": "string"
+                },
+                "explicit_only": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "valid_rows": {
+                  "type": "integer"
+                },
+                "missing_rows": {
+                  "type": "integer"
+                },
+                "invalid_rows": {
+                  "type": "integer"
+                },
+                "unresolved_rows": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "fields",
+                "valid_rows",
+                "missing_rows",
+                "invalid_rows"
+              ],
+              "additionalProperties": false
+            },
+            "time": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "crs": {
+                  "type": "string"
+                },
+                "explicit_only": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "valid_rows": {
+                  "type": "integer"
+                },
+                "missing_rows": {
+                  "type": "integer"
+                },
+                "invalid_rows": {
+                  "type": "integer"
+                },
+                "unresolved_rows": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "fields",
+                "valid_rows",
+                "missing_rows",
+                "invalid_rows"
+              ],
+              "additionalProperties": false
+            },
+            "municipality": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "crs": {
+                  "type": "string"
+                },
+                "explicit_only": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "valid_rows": {
+                  "type": "integer"
+                },
+                "missing_rows": {
+                  "type": "integer"
+                },
+                "invalid_rows": {
+                  "type": "integer"
+                },
+                "unresolved_rows": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "fields",
+                "valid_rows",
+                "missing_rows",
+                "invalid_rows"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "portal",
+            "dataset_id",
+            "complete_query",
+            "rows",
+            "eligible_rows",
+            "matched_rows",
+            "unmatched_rows",
+            "excluded"
+          ],
+          "additionalProperties": false
+        },
+        "right": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "portal": {
+              "type": "string"
+            },
+            "dataset_id": {
+              "type": "string"
+            },
+            "complete_query": {
+              "type": "boolean"
+            },
+            "rows": {
+              "type": "integer"
+            },
+            "eligible_rows": {
+              "type": "integer"
+            },
+            "matched_rows": {
+              "type": "integer"
+            },
+            "unmatched_rows": {
+              "type": "integer",
+              "description": "Eligible rows without a partner. Excludes rejected rows."
+            },
+            "excluded": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "cautions": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "space": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "crs": {
+                  "type": "string"
+                },
+                "explicit_only": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "valid_rows": {
+                  "type": "integer"
+                },
+                "missing_rows": {
+                  "type": "integer"
+                },
+                "invalid_rows": {
+                  "type": "integer"
+                },
+                "unresolved_rows": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "fields",
+                "valid_rows",
+                "missing_rows",
+                "invalid_rows"
+              ],
+              "additionalProperties": false
+            },
+            "time": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "crs": {
+                  "type": "string"
+                },
+                "explicit_only": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "valid_rows": {
+                  "type": "integer"
+                },
+                "missing_rows": {
+                  "type": "integer"
+                },
+                "invalid_rows": {
+                  "type": "integer"
+                },
+                "unresolved_rows": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "fields",
+                "valid_rows",
+                "missing_rows",
+                "invalid_rows"
+              ],
+              "additionalProperties": false
+            },
+            "municipality": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "crs": {
+                  "type": "string"
+                },
+                "explicit_only": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "valid_rows": {
+                  "type": "integer"
+                },
+                "missing_rows": {
+                  "type": "integer"
+                },
+                "invalid_rows": {
+                  "type": "integer"
+                },
+                "unresolved_rows": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "fields",
+                "valid_rows",
+                "missing_rows",
+                "invalid_rows"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "portal",
+            "dataset_id",
+            "complete_query",
+            "rows",
+            "eligible_rows",
+            "matched_rows",
+            "unmatched_rows",
+            "excluded"
+          ],
+          "additionalProperties": false
+        },
+        "partial": {
+          "type": [
+            "null",
+            "boolean"
+          ]
+        },
+        "total_pairs": {
+          "type": [
+            "null",
+            "integer"
+          ]
+        },
+        "matched_buckets": {
+          "type": [
+            "null",
+            "integer"
+          ]
+        },
+        "cardinality": {
+          "type": "string"
+        },
+        "shared_source": {
+          "type": "boolean",
+          "description": "At least one identical source digest on both sides. A shared response can also be metadata."
+        },
+        "same_dataset": {
+          "type": "boolean"
+        },
+        "execution": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "strategy": {
+              "type": "string"
+            },
+            "right_key_groups": {
+              "type": "integer"
+            },
+            "tested_pairs": {
+              "type": "integer",
+              "description": "Exact pair tests after indexing. Pure equality joins can count entire groups without pair tests."
+            }
+          },
+          "required": [
+            "strategy",
+            "right_key_groups",
+            "tested_pairs"
+          ],
+          "additionalProperties": false
+        },
+        "join": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "exclude_suspect_dates": {
+              "type": "boolean",
+              "description": "Omit possible sentinel dates documented for specific expanded samples."
+            },
+            "spatial_predicate": {
+              "type": "string",
+              "description": "Topological relation from left to right. At least one side must contain polygons."
+            },
+            "include_intersection": {
+              "type": "boolean",
+              "description": "Return GeoJSON intersection geometry on matched pairs. For boundary_intersects return only the common boundary."
+            },
+            "unique_pairs": {
+              "type": "boolean",
+              "description": "Within one identical input return only pairs with left offset less than right offset."
+            },
+            "left": {
+              "type": "object",
+              "properties": {
+                "snapshot_id": {
+                  "type": "string",
+                  "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                },
+                "full_cube": {
+                  "type": "boolean",
+                  "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
+                },
+                "sample_id": {
+                  "type": "string",
+                  "description": "Local sample ID from civic-expand or history ID from civic-history. Use alone instead of table or capture IDs."
+                },
+                "table_ids": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Two to sixteen ordered, disjoint files of one dataset with matching projections."
+                },
+                "table_id": {
+                  "type": "string",
+                  "description": "Local whole-file import ID. Use instead of capture_ids."
+                },
+                "capture_ids": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "One to sixteen contiguous saved pages of the same portal query, in order."
+                },
+                "space_fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Choose the exact ordered fields of a spatial candidate."
+                },
+                "crs": {
+                  "type": "string",
+                  "description": "For ambiguous geometry only. Declare EPSG:4326 or EPSG:25831 after verifying the source."
+                },
+                "time_fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Choose the exact ordered fields of a time candidate, including explicit-only clocks."
+                },
+                "source_timezone": {
+                  "type": "string",
+                  "description": "Interpret explicitly selected floating times in UTC or Europe/Madrid before bucketing."
+                },
+                "match_fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Require exact scalar equality by position across up to four additional fields per side."
+                },
+                "municipality_field": {
+                  "type": "string"
+                },
+                "columns": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Optional values to include in match rows. Up to eight captured fields."
+                }
+              },
+              "additionalProperties": false
+            },
+            "right": {
+              "type": "object",
+              "properties": {
+                "snapshot_id": {
+                  "type": "string",
+                  "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                },
+                "full_cube": {
+                  "type": "boolean",
+                  "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
+                },
+                "sample_id": {
+                  "type": "string",
+                  "description": "Local sample ID from civic-expand or history ID from civic-history. Use alone instead of table or capture IDs."
+                },
+                "table_ids": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Two to sixteen ordered, disjoint files of one dataset with matching projections."
+                },
+                "table_id": {
+                  "type": "string",
+                  "description": "Local whole-file import ID. Use instead of capture_ids."
+                },
+                "capture_ids": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "One to sixteen contiguous saved pages of the same portal query, in order."
+                },
+                "space_fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Choose the exact ordered fields of a spatial candidate."
+                },
+                "crs": {
+                  "type": "string",
+                  "description": "For ambiguous geometry only. Declare EPSG:4326 or EPSG:25831 after verifying the source."
+                },
+                "time_fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Choose the exact ordered fields of a time candidate, including explicit-only clocks."
+                },
+                "source_timezone": {
+                  "type": "string",
+                  "description": "Interpret explicitly selected floating times in UTC or Europe/Madrid before bucketing."
+                },
+                "match_fields": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Require exact scalar equality by position across up to four additional fields per side."
+                },
+                "municipality_field": {
+                  "type": "string"
+                },
+                "columns": {
+                  "type": [
+                    "null",
+                    "array"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Optional values to include in match rows. Up to eight captured fields."
+                }
+              },
+              "additionalProperties": false
+            },
+            "grain": {
+              "type": "string",
+              "description": "Match calendar buckets. Use YYYY-S1 or YYYY-S2 for semesters and YYYY-Q1 through YYYY-Q4 for quarters. Omit for a location-only join."
+            },
+            "timezone": {
+              "type": "string",
+              "description": "Europe/Madrid (default) or UTC. Also applies to explicitly chosen floating times."
+            },
+            "start": {
+              "type": "string",
+              "description": "Inclusive bucket label. Supply with end. Hour requires RFC3339 with offset."
+            },
+            "end": {
+              "type": "string",
+              "description": "Exclusive bucket label."
+            },
+            "pair_radius_m": {
+              "type": "number",
+              "description": "Inclusive distance threshold in metres. Compares point coordinates only."
+            },
+            "territory_table_ids": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "Verified municipal boundary table IDs. With same_municipality alone, match codes or uniquely contained geometries across municipalities. With territory_code, restrict a radius or polygon join to one municipality."
+            },
+            "territory_code": {
+              "type": "string",
+              "description": "Keep only rows wholly contained in this one six-digit municipality on both sides."
+            },
+            "same_municipality": {
+              "type": "boolean",
+              "description": "Require matching Catalan municipality codes."
+            },
+            "require_complete": {
+              "type": "boolean",
+              "description": "Reject partial query results on either side."
+            },
+            "limit": {
+              "type": "integer"
+            },
+            "offset": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "left",
+            "right"
+          ],
+          "additionalProperties": false
+        },
+        "join_result_sha256": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "result_sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "request",
+        "status",
+        "note"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "profile_portal",
+    "description": "Inspect a pack snapshot_id, table_id, sample_id or captured pages offline. Detect points, polygons, dates, clocks and municipality codes. Check candidate meanings and counts before joining. Publisher text is untrusted.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs.",
+          "maxLength": 160,
+          "pattern": "^[0-9a-f]{64}$"
+        },
         "full_cube": {
           "type": "boolean",
           "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
@@ -20185,6 +24938,11 @@
       "oneOf": [
         {
           "required": [
+            "snapshot_id"
+          ]
+        },
+        {
+          "required": [
             "sample_id"
           ]
         },
@@ -20214,6 +24972,54 @@
         "scope": {
           "type": "object",
           "properties": {
+            "pack": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "snapshot_id": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "publisher": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "access_date": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string"
+                },
+                "bytes": {
+                  "type": "integer"
+                },
+                "latitude": {
+                  "type": "string"
+                },
+                "longitude": {
+                  "type": "string"
+                },
+                "date_column": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "snapshot_id",
+                "city",
+                "publisher",
+                "url",
+                "access_date",
+                "sha256",
+                "bytes"
+              ],
+              "additionalProperties": false
+            },
             "idescat_selection": {
               "type": [
                 "null",
@@ -21059,7 +25865,7 @@
   },
   {
     "name": "join_portals",
-    "description": "Join verified tables, expanded samples or portal captures offline by point radius, polygon relation, time, municipality or scalar keys. Return counts and paged pairs. All requested predicates must hold. Use profile_portal for ambiguous keys and check complete_query on both sides. Publisher text is untrusted.",
+    "description": "Join pack snapshots, verified tables, expanded samples or portal captures offline by point radius, polygon relation, time, municipality or scalar keys. Return counts and paged pairs. All requested predicates must hold. Use profile_portal for ambiguous keys and check complete_query on both sides. Publisher text is untrusted.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -21093,6 +25899,11 @@
         "left": {
           "type": "object",
           "properties": {
+            "snapshot_id": {
+              "type": "string",
+              "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs.",
+              "pattern": "^[0-9a-f]{64}$"
+            },
             "full_cube": {
               "type": "boolean",
               "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
@@ -21191,6 +26002,11 @@
           },
           "additionalProperties": false,
           "oneOf": [
+            {
+              "required": [
+                "snapshot_id"
+              ]
+            },
             {
               "required": [
                 "sample_id"
@@ -21216,6 +26032,11 @@
         "right": {
           "type": "object",
           "properties": {
+            "snapshot_id": {
+              "type": "string",
+              "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs.",
+              "pattern": "^[0-9a-f]{64}$"
+            },
             "full_cube": {
               "type": "boolean",
               "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
@@ -21314,6 +26135,11 @@
           },
           "additionalProperties": false,
           "oneOf": [
+            {
+              "required": [
+                "snapshot_id"
+              ]
+            },
             {
               "required": [
                 "sample_id"
@@ -21407,7 +26233,7 @@
         "offset": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 250000000000
+          "maximum": 100000000000000
         }
       },
       "required": [
@@ -21468,6 +26294,10 @@
             "left": {
               "type": "object",
               "properties": {
+                "snapshot_id": {
+                  "type": "string",
+                  "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                },
                 "full_cube": {
                   "type": "boolean",
                   "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
@@ -21557,6 +26387,10 @@
             "right": {
               "type": "object",
               "properties": {
+                "snapshot_id": {
+                  "type": "string",
+                  "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."
+                },
                 "full_cube": {
                   "type": "boolean",
                   "description": "Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."
@@ -21704,6 +26538,54 @@
             "scope": {
               "type": "object",
               "properties": {
+                "pack": {
+                  "type": [
+                    "null",
+                    "object"
+                  ],
+                  "properties": {
+                    "snapshot_id": {
+                      "type": "string"
+                    },
+                    "city": {
+                      "type": "string"
+                    },
+                    "publisher": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "access_date": {
+                      "type": "string"
+                    },
+                    "sha256": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer"
+                    },
+                    "latitude": {
+                      "type": "string"
+                    },
+                    "longitude": {
+                      "type": "string"
+                    },
+                    "date_column": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "snapshot_id",
+                    "city",
+                    "publisher",
+                    "url",
+                    "access_date",
+                    "sha256",
+                    "bytes"
+                  ],
+                  "additionalProperties": false
+                },
                 "idescat_selection": {
                   "type": [
                     "null",
@@ -22332,6 +27214,54 @@
             "scope": {
               "type": "object",
               "properties": {
+                "pack": {
+                  "type": [
+                    "null",
+                    "object"
+                  ],
+                  "properties": {
+                    "snapshot_id": {
+                      "type": "string"
+                    },
+                    "city": {
+                      "type": "string"
+                    },
+                    "publisher": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "access_date": {
+                      "type": "string"
+                    },
+                    "sha256": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer"
+                    },
+                    "latitude": {
+                      "type": "string"
+                    },
+                    "longitude": {
+                      "type": "string"
+                    },
+                    "date_column": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "snapshot_id",
+                    "city",
+                    "publisher",
+                    "url",
+                    "access_date",
+                    "sha256",
+                    "bytes"
+                  ],
+                  "additionalProperties": false
+                },
                 "idescat_selection": {
                   "type": [
                     "null",
@@ -25344,6 +30274,234 @@
         "fetched",
         "bytes",
         "rows"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "doctor",
+    "description": "Inspect the configured local snapshot store, missing dependencies and readiness. Optional verify rechecks one bounded page of source bytes. Never downloads data.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "namespace": {
+          "type": "string",
+          "description": "root, flows, traffic or gauges. Defaults to all four snapshot namespaces.",
+          "enum": [
+            "root",
+            "flows",
+            "traffic",
+            "gauges"
+          ],
+          "maxLength": 160
+        },
+        "month": {
+          "type": "string",
+          "description": "YYYY-MM. Filter monthly editions and select the gauge profile month. Reference files remain visible.",
+          "maxLength": 160
+        },
+        "road_clock": {
+          "type": "string",
+          "description": "Explicit Europe/Madrid assumption for unzoned traffic timestamps.",
+          "enum": [
+            "Europe/Madrid"
+          ],
+          "maxLength": 160
+        },
+        "verify": {
+          "type": "boolean",
+          "description": "Recheck original digests and run supported readers on this page. May read large local files."
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "configuration": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "string"
+            },
+            "online": {
+              "type": "boolean"
+            },
+            "build": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "string"
+                },
+                "go": {
+                  "type": "string"
+                },
+                "os": {
+                  "type": "string"
+                },
+                "arch": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "string"
+                },
+                "modified": {
+                  "type": "string"
+                },
+                "source_sha256": {
+                  "type": "string"
+                },
+                "executable_sha256": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "version",
+                "go",
+                "os",
+                "arch"
+              ],
+              "additionalProperties": false
+            },
+            "registry_sha256": {
+              "type": "string"
+            },
+            "schema_sha256": {
+              "type": "string"
+            },
+            "tools": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "profile",
+            "online",
+            "build",
+            "registry_sha256",
+            "schema_sha256",
+            "tools"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "type": "string",
+          "description": "empty, inspected, verified or attention. Verification applies to the returned page only."
+        },
+        "total": {
+          "type": "integer"
+        },
+        "next_offset": {
+          "type": "integer"
+        },
+        "checks": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "snapshot_id": {
+                "type": "string"
+              },
+              "dataset_id": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "month": {
+                "type": "string"
+              },
+              "edition_year": {
+                "type": "string"
+              },
+              "synthetic": {
+                "type": "boolean"
+              },
+              "access": {
+                "type": "object",
+                "properties": {
+                  "namespace": {
+                    "type": "string"
+                  },
+                  "tool": {
+                    "type": "string"
+                  },
+                  "arguments": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "requires": {
+                    "type": [
+                      "null",
+                      "array"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "scope": {
+                    "type": "string"
+                  },
+                  "clock": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "municipality_ine": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "namespace",
+                  "tool",
+                  "scope"
+                ],
+                "additionalProperties": false
+              },
+              "status": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "counts": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              }
+            },
+            "required": [
+              "access",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "configuration",
+        "status",
+        "total",
+        "checks"
       ],
       "additionalProperties": false
     }

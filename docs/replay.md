@@ -1,6 +1,6 @@
 # Reproduce a join in a new store
 
-Use `export_replay` with the **original JSON query**. It runs one offline operation and saves its request, answer and verified dependencies. Use [`export_evidence`](versions.md) when working from an existing evidence ID. Both export paths are operator-only CLI commands. Neither is exposed to MCP clients.
+Use `export_replay` with the **original JSON query**. It runs one offline operation and saves its request, answer and verified dependencies. Use [`export_evidence`](versions.md) for existing evidence IDs backed by root-level measurement snapshots. For mobility IDs use [mobility replay](#mobility-replay). Both export paths are operator-only CLI commands. Neither is exposed to MCP clients.
 
 ## Verify the complete round trip
 
@@ -31,7 +31,10 @@ Import verifies the detached archive pin before reading the ZIP. It checks every
 
 | Operations | Included inputs |
 |---|---|
-| `join_portals`, `export_join`, `profile_portal` | Requested capture pages, full cubes, expanded samples, imported tables and ordered partitions, polygon tables, history manifests, base samples and original page bodies as applicable |
+| `read_mobility_flows` | Flow index, complete or prefix gzip, census crosswalk, names and day-specific district exclusions |
+| `read_traffic` | Monthly traffic snapshot, field dictionary and TRAMS geometry where applicable |
+| `read_mobility_gauges` | Annual inventory and profile snapshots |
+| `join_portals`, `export_join`, `profile_portal` | Requested capture pages, full cubes, expanded samples, imported tables and ordered partitions, local pack snapshots, polygon tables, history manifests, base samples and original page bodies as applicable |
 | `plan_portal_join`, `get_portal_history`, `plan_idescat_join`, `read_idescat`, `replay_portal` | Selected inputs and territory or district tables where requested |
 | `match_gtfs_rt`, `read_gtfs_schedule`, `read_gtfs_rt` | Selected timetable receipt and ZIP or feed capture, or both |
 | `gtfs_route_reliability`, `get_gtfs_history` | Receipts in the selected retrieval interval and their schedules and feeds, including inputs contributing to totals beyond the returned page. Reliability omits alerts |
@@ -42,9 +45,31 @@ For a paginated join the pinned answer covers the requested page and its totals.
 
 For [separate railway and measurement stores](gtfs-context.md), use `bin/civic -store "$rail" -context-store "$layers" export_replay -tool join_gtfs_context -out NEW.zip < context.json`. Restore into one fresh directory and omit `-context-store` when querying it. There are no live operations, catalogue-wide scans or caller-supplied pack files in replay. To keep history selections stable, specify explicit RFC3339 `from` and `until` bounds.
 
+A local operator pack is needed only for initial import. Use `snapshot_id` for the installed pack table in `profile_portal` or on either side of `join_portals`. Omit `-pack` when exporting or restoring the replay. The archived table manifest retains the imported profile.
+
+## Mobility replay
+
+Select the original reader and query. The [mobility example](mobility.md) uses a private store containing the relevant imports. This example verifies the TRAMS month, dictionary and geometry with a fresh server-independent lookup.
+
+```sh
+set -eo pipefail
+work=$(mktemp -d)
+bin/civic -store "$STORE" export_replay -tool read_traffic -out "$work/road.zip" \
+  < examples/traffic/segment.json > "$work/receipt.json"
+bin/civic -store "$work/fresh" import_replay -archive "$work/road.zip" \
+  -sha256 "$(jq -er .archive_sha256 "$work/receipt.json")" > "$work/restored.json"
+cmp "$work/receipt.json" "$work/restored.json"
+unzip -p "$work/road.zip" result.json | jq -e '{evidence_id}' |
+  bin/civic -store "$work/fresh" get_evidence | jq '.traffic.summary'
+```
+
+Use `read_mobility_gauges` with `examples/gauges/circle.json` or `read_mobility_flows` with `examples/flows/full-pair.json` for the other readers. The latter requires the complete 1 April 2024 import. Flow restoration recomputes **all** cells from the raw inputs and verifies the rebuilt index digest before installation. A prefix remains a prefix. A selector covering just one pair still transfers every original input, including the national trip archive when working with a full day.
+
+Set `CIVIC_BIN` to an absolute directory of matching binaries and `CIVIC_MOBILITY_STORE` and/or `CIVIC_MITMS_DAY_STORE` to the corresponding private stores to run `go test -count=1 ./integration -run TestMobilityEvidenceStdioReplay`. The test restores each archive to a clean store, starts a new stdio server and compares CLI, structured MCP and text output.
+
 ## Limits and privacy
 
-- One bounded request up to 4,096 bytes. The engine's own query limits still apply. The archive requires at least one dependency and accepts at most 4,096 selected railway observations, 9,000 files, 192 MiB per dependency, 8 MiB per result and 1 GiB total expanded bytes. Split larger enquiries by period. Allow additional temporary space for bulk export.
+- One bounded request up to 4,096 bytes. The engine's own query limits still apply. The archive requires at least one dependency and accepts at most 4,096 selected railway observations, 9,000 files, 192 MiB per dependency (up to 320 MiB for a complete MITMS trips gzip only), 8 MiB per result and 1 GiB total expanded bytes. Split larger enquiries by period. Allow additional temporary space for bulk export.
 - Archives include complete source files, potentially including unprojected columns, source URLs, dates and original identifiers. Keep them private and outside version control. Review permissions before redistribution. Keep replay bundles outside any blinded agent environment.
 - A successful replay confirms byte-level agreement with a specific query and edition. It cannot establish independent ground truth, complete publisher coverage or future availability.
 

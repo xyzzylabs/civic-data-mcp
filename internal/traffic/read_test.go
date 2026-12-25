@@ -40,7 +40,7 @@ const (
 func fixture(t *testing.T, dir, file, rows, geometry string, change func(string) string) string {
 	t.Helper()
 	adapter, _ := tabular.Adapter(file)
-	start, _, _ := snapshot.Month("2024-04", clock)
+	start, _, _ := snapshot.Month(strings.Replace(file[:7], "_", "-", 1), clock)
 	m, err := adapter.Describe(snapshot.Pin{File: file, Synthetic: true}, start)
 	if err != nil {
 		t.Fatal(err)
@@ -48,7 +48,7 @@ func fixture(t *testing.T, dir, file, rows, geometry string, change func(string)
 	fields := stateFields
 	extras := `[{"key":"03.estatActual","value":"Estat actual del tram"},{"key":"*03.Tercer valor","value":"0 = sense dades (sensor no està funcionant) / 1 = molt fluid / 2 = fluid / 3 = dens / 4 = molt dens / 5 = congestió / 6 = tallat"}]`
 	files := map[string]string{file: rows}
-	if file == travelCSV {
+	if strings.HasSuffix(file, "_ITINERARIS_ITINERARIS.csv") {
 		fields = travelFields
 		extras = `[{"key":"04.tempsActual","value":"Temps actual en segons"},{"key":"02.infoDisponible","value":"0 = no disponible / 1 = disponible"}]`
 	} else {
@@ -211,5 +211,66 @@ func TestRequestAndDigestChecks(t *testing.T) {
 		if err = os.WriteFile(path, raw, 0600); err != nil {
 			t.Fatal(err)
 		}
+	}
+}
+
+func TestFallBackGapAndSelection(t *testing.T) {
+	const csv = "idTram,data,estatActual,estatPrevist\n" +
+		"1,20241027010500,1,0\n" +
+		"1,20241027020500,2,0\n" +
+		"1,20241027030500,0,0\n" +
+		"2,20241027010500,1,0\n"
+	root, q := loadFixture(t, "2024_10_Octubre_TRAMS_TRAMS.csv", csv)
+	q.Offset, q.Limit = 625, 4
+	r, err := Read(t.Context(), root, q)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := Gap{"2024-10-27T02:00:00+02:00", "2024-10-27T03:00:00+01:00", "ambiguous_local_hour"}
+	if r.ExpectedHours != 745 || r.ExcludedClockRows != 1 || r.Summary.Rows != 3 || !slices.Contains(r.Gaps, want) ||
+		r.Hours[1].Start != want.Start || r.Hours[2].Start != "2024-10-27T02:00:00+01:00" || r.Hours[1].Counts.Rows != 0 || r.Hours[2].Counts.Rows != 0 || r.Gaps[2].Reason != "no_current" {
+		t.Fatalf("unexpected fall-back counts %+v", r)
+	}
+	q.ID = "2"
+	sel, err := Read(t.Context(), root, q)
+	if err != nil || sel.ExcludedClockRows != 0 || slices.Contains(sel.Gaps, want) || sel.Gaps[1].Reason != "no_rows" {
+		t.Fatalf("other ID inherited the clock exclusion %+v %v", sel, err)
+	}
+}
+
+func TestIndexReuseAndIsolation(t *testing.T) {
+	root, q := loadFixture(t, travelCSV, travelRows)
+	r, err := Read(t.Context(), root, q)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := indexKey{q.SnapshotID, q.MetadataID, q.GeometryID, q.RoadClock}
+	idx := months.lookup(key)
+	if idx == nil {
+		t.Fatal("missing index")
+	}
+	r.Summary.Travel.TotalSeconds = 0
+	r.Hours[2].Counts.Travel.TotalSeconds = 0
+	q.Offset = 2
+	page, err := Read(t.Context(), root, q)
+	if err != nil || months.lookup(key) != idx || page.Summary.Travel.TotalSeconds != 223 || page.Hours[0].Counts.Travel.TotalSeconds != 223 {
+		t.Fatalf("mutable index or no page reuse %+v, %v", page, err)
+	}
+	q.ID = "1"
+	one, err := Read(t.Context(), root, q)
+	if err != nil || months.lookup(key) != idx || one.Summary.Rows != 4 || one.Summary.First != "20240401000500" || one.Hours[0].Counts.Travel.TotalSeconds != 133 {
+		t.Fatalf("segment lookup %+v, %v", one, err)
+	}
+	if _, err := Read(t.Context(), t.TempDir(), q); err == nil {
+		t.Fatal("cache bypassed verification in another store")
+	}
+	var c monthCache
+	a, b, d := indexKey{data: "a"}, indexKey{data: "b"}, indexKey{data: "d"}
+	c.store(a, idx)
+	c.store(b, idx)
+	c.lookup(a)
+	c.store(d, idx)
+	if c.lookup(a) == nil || c.lookup(b) != nil || c.lookup(d) == nil {
+		t.Fatal("LRU did not retain the two most recent editions")
 	}
 }

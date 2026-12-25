@@ -2,7 +2,7 @@
 
 `civic-scan` is a local operator command for a saved Catalonia census. `search_portal_catalog` reads its digest-addressed index through the regular CLI or MCP stdio server. Searches and joins run offline. The scanner is never callable over MCP.
 
-Use [expanded coverage](expanded-coverage.md) to revisit every `space_time` candidate on a larger projected page, check the field choices and find matching windows within municipal boundaries. A catalogue suggestion alone only identifies compatible fields.
+Use [expanded coverage](expanded-coverage.md) to revisit every `space_time` candidate on a larger projected page, check the field choices and find matching windows within municipal boundaries. A catalogue suggestion alone only identifies compatible fields. Add `verify_matches:true` with `with_capture_id` to [check real matches on the current page](table-analytics.md#check-before-joining). The total still counts structural candidates. A hit without a measured match withholds the suggested join and retains the verification status.
 
 The [combined directory](portal-directory.md) adds publisher catalogues, audited pages, Idescat tables and separately verified local sources. It uses the same search tool and has its own catalogue ID.
 

@@ -14,10 +14,11 @@ import (
 )
 
 type Request struct {
+	RoadClock string `json:"road_clock,omitempty" jsonschema:"Explicit Europe/Madrid assumption for unzoned traffic labels."`
 	City      string `json:"city,omitempty" jsonschema:"Municipality name or slug. Omit to include all installed cities and the Barcelona catalogue."`
 	Year      string `json:"edition_year,omitempty"`
 	Query     string `json:"query" jsonschema:"Alias, publisher title, package name or dataset ID"`
-	Language  string `json:"language" jsonschema:"Alias dictionary: en, es or ca"`
+	Language  string `json:"language" jsonschema:"Alias dictionary: en, es, ca or ru"`
 	Publisher string `json:"publisher,omitempty" jsonschema:"Optional publisher filter, e.g. Ajuntament de Barcelona"`
 	Month     string `json:"month,omitempty" jsonschema:"Restrict to prepared editions in YYYY-MM"`
 	Limit     int    `json:"limit,omitempty" jsonschema:"Entries per page, 1 to 20, default 10"`
@@ -49,28 +50,44 @@ type Match struct {
 	Editions           []Edition `json:"editions"`
 }
 
+// Access describes the next native tool, without treating manifest presence as byte verification.
+type Access struct {
+	Namespace    string         `json:"namespace"`
+	Tool         string         `json:"tool"`
+	Arguments    map[string]any `json:"arguments,omitempty"`
+	Requires     []string       `json:"requires,omitempty"`
+	Scope        string         `json:"scope"`
+	Clock        string         `json:"clock,omitempty"`
+	Date         string         `json:"date,omitempty"`
+	Municipality string         `json:"municipality_ine,omitempty"`
+}
 type Edition struct {
-	EditionYear      string `json:"edition_year,omitempty"`
-	Parser           string `json:"parser" jsonschema:"Source parser. native-ckan and native-socrata are metadata only."`
-	Transform        string `json:"transform"`
-	SnapshotID       string `json:"snapshot_id"`
-	Month            string `json:"month"`
-	DistributionID   string `json:"distribution_id"`
-	File             string `json:"file"`
-	URL              string `json:"url"`
-	Catalogue        string `json:"catalogue"`
-	AccessDate       string `json:"access_date"`
-	SHA256           string `json:"sha256"`
-	ObservedFirstUTC string `json:"observed_first_utc"`
-	ObservedLastUTC  string `json:"observed_last_utc"`
+	Access           *Access `json:"access,omitempty"`
+	EditionYear      string  `json:"edition_year,omitempty"`
+	Parser           string  `json:"parser" jsonschema:"Source parser. native-ckan and native-socrata are metadata only."`
+	Transform        string  `json:"transform"`
+	SnapshotID       string  `json:"snapshot_id"`
+	Month            string  `json:"month"`
+	DistributionID   string  `json:"distribution_id"`
+	File             string  `json:"file"`
+	URL              string  `json:"url"`
+	Catalogue        string  `json:"catalogue"`
+	AccessDate       string  `json:"access_date"`
+	SHA256           string  `json:"sha256"`
+	ObservedFirstUTC string  `json:"observed_first_utc"`
+	ObservedLastUTC  string  `json:"observed_last_utc"`
 }
 
 func invalid(message string) error { return &snapshot.Error{Code: "invalid_request", Message: message} }
 
 func Search(root string, q Request) (Result, error) {
+	return SearchWith(root, q, nil)
+}
+
+func SearchWith(root string, q Request, extra []Installed) (Result, error) {
 	q.Language = strings.ToLower(strings.TrimSpace(q.Language))
 	if aliases[q.Language] == nil {
-		return Result{}, invalid("supported search languages are en, es and ca")
+		return Result{}, invalid("supported search languages are en, es, ca and ru")
 	}
 	if q.Limit == 0 {
 		q.Limit = 10
@@ -104,7 +121,7 @@ func Search(root string, q Request) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	return page(q, matches(query, p, q, manifests))
+	return page(q, extend(matches(query, p, q, manifests), q, query, p, extra))
 }
 
 func matches(query, p string, q Request, manifests []snapshot.Snapshot) []Match {
@@ -153,7 +170,7 @@ func matches(query, p string, q Request, manifests []snapshot.Snapshot) []Match 
 			continue
 		}
 		reason, alias := "", ""
-		for _, name := range pr.Aliases[q.Language] {
+		for _, name := range ProfileTerms(m.DatasetID, pr, q.Language) {
 			if normalize(name) == query {
 				reason, alias = "alias", name
 				break
@@ -193,7 +210,7 @@ func matches(query, p string, q Request, manifests []snapshot.Snapshot) []Match 
 func page(q Request, groups []Match) (Result, error) {
 	result := Result{
 		Version: "search_datasets/v1", Query: q.Query, Language: q.Language,
-		Scope: "Registered datasets and local pack profiles. Local manifest discovery only. Queries verify archive bytes.",
+		Scope: "Registered datasets, local packs and mobility stores. Readers verify the original bytes. Access requirements must be resolved before use.",
 		Total: len(groups), Ambiguous: len(groups) > 1, Matches: []Match{},
 	}
 	total := 0

@@ -3,7 +3,10 @@ package flows
 import (
 	"context"
 	"encoding/json"
+	"math"
 	"regexp"
+	"strconv"
+	"strings"
 
 	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
@@ -33,16 +36,25 @@ type Selection struct {
 	Absent     int `json:"absent_cells"`
 	SourceRows int `json:"source_rows"`
 }
+
+// ReportedTotals includes only nonempty cells of a complete source file.
+// It excludes unpublished values even if other pairs in the same hour exist.
+type ReportedTotals struct {
+	Trips string `json:"expanded_trips"`
+	KM    string `json:"trip_km"`
+}
+
 type Page struct {
-	Partial   bool      `json:"partial"`
-	TimeBasis string    `json:"time_basis"`
-	Scope     string    `json:"scope"`
-	Warnings  []string  `json:"warnings"`
-	Audit     Audit     `json:"audit"`
-	Zones     []Zone    `json:"zones"`
-	Selection Selection `json:"selection"`
-	Rows      []Cell    `json:"rows"`
-	Next      int       `json:"next_offset,omitempty"`
+	Partial   bool            `json:"partial"`
+	TimeBasis string          `json:"time_basis"`
+	Scope     string          `json:"scope"`
+	Warnings  []string        `json:"warnings"`
+	Audit     Audit           `json:"audit"`
+	Zones     []Zone          `json:"zones"`
+	Selection Selection       `json:"selection"`
+	Reported  *ReportedTotals `json:"reported_totals,omitempty" jsonschema:"Sum over all reported cells matching the selection before pagination. Missing cells remain unknown. Omitted on prefix samples and empty selections."`
+	Rows      []Cell          `json:"rows"`
+	Next      int             `json:"next_offset,omitempty"`
 }
 type Evidence struct {
 	Attribution string   `json:"attribution"`
@@ -64,6 +76,21 @@ func bad(msg string) error { return &snapshot.Error{Code: "invalid_request", Mes
 
 var hour = regexp.MustCompile(`^([01][0-9]|2[0-3])$`)
 
+// The index stores canonical decimals. A cell can exceed the raw input
+// field width after summing strata, so parse fixed-point totals as int64.
+func addMeasure(sum *int64, value string) bool {
+	whole, fraction, ok := strings.Cut(value, ".")
+	if !ok || len(fraction) != 3 {
+		return false
+	}
+	n, err := strconv.ParseInt(whole+fraction, 10, 64)
+	if err != nil || n < 0 || decimal(n) != value || n > math.MaxInt64-*sum {
+		return false
+	}
+	*sum += n
+	return true
+}
+
 func Read(ctx context.Context, root string, q Request) (Result, error) {
 	if q.Offset < 0 || q.Limit < 1 || q.Limit > 20 || q.Period != "" && !hour.MatchString(q.Period) {
 		return Result{}, bad("invalid flow page or departure hour")
@@ -84,6 +111,7 @@ func Read(ctx context.Context, root string, q Request) (Result, error) {
 		page.Warnings = append(page.Warnings, "Incomplete gzip prefix. Even present cells can lack later strata. Do not use for daily totals, coverage estimates or comparisons.")
 		evidence.Range = idx.Inputs.Trips.byteRange()
 	}
+	var trips, km int64
 	for _, c := range idx.Cells {
 		if q.Origin != "" && c.Origin != q.Origin || q.Destination != "" && c.Destination != q.Destination || q.Period != "" && c.Period != q.Period {
 			continue
@@ -97,6 +125,9 @@ func Read(ctx context.Context, root string, q Request) (Result, error) {
 		switch {
 		case c.Rows > 0:
 			s.WithRows++
+			if !page.Partial && (!addMeasure(&trips, c.Trips) || !addMeasure(&km, c.KM)) {
+				return Result{}, &snapshot.Error{Code: "invalid_snapshot", Message: "invalid flow measures in index"}
+			}
 		case c.Status == "excluded_zone":
 			s.Excluded++
 		default:
@@ -105,6 +136,9 @@ func Read(ctx context.Context, root string, q Request) (Result, error) {
 	}
 	if page.Selection.Cells == 0 || q.Offset >= page.Selection.Cells {
 		return Result{}, bad("unknown district or offset outside selection")
+	}
+	if !page.Partial && page.Selection.WithRows > 0 {
+		page.Reported = &ReportedTotals{Trips: decimal(trips), KM: decimal(km)}
 	}
 	if q.Offset+len(page.Rows) < page.Selection.Cells {
 		page.Next = q.Offset + len(page.Rows)

@@ -8,7 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"runtime"
+
 	"time"
 
 	"github.com/xyzzylabs/civic-data-mcp/internal/bundle"
@@ -22,8 +22,10 @@ import (
 )
 
 const usage = `Usage:
+  civic -pack FILE -store DIR import_pack -key KEY -archive FILE
   civic version
-  civic [-pack FILE] [-online] schemas
+  civic [-profile all|core|geo|transport|research] [-pack FILE] [-online] schemas
+  civic -store DIR [-profile NAME] doctor < options.json
   civic -store DIR [-pack FILE] list_cities < empty-object.json
   civic -store DIR [-pack FILE] discover_sources < search.json
   civic -store DIR -online list_portals < empty-object.json
@@ -112,6 +114,7 @@ func run(args []string, in io.Reader) (any, error) {
 	store := f.String("store", "", "private local store")
 	measurements := f.String("context-store", "", "optional read-only measurement store for join_gtfs_context")
 	pack := f.String("pack", "", "operator source pack")
+	profile := f.String("profile", "all", "all, core, geo, transport or research")
 	online := f.Bool("online", false, "allow public catalogue search and local installation")
 	if err := f.Parse(args); err != nil {
 		return nil, err
@@ -119,9 +122,9 @@ func run(args []string, in io.Reader) (any, error) {
 	if f.NArg() == 1 {
 		switch f.Arg(0) {
 		case "version":
-			return map[string]string{"version": service.Version, "go": runtime.Version(), "os": runtime.GOOS, "arch": runtime.GOARCH}, nil
+			return service.BuildInfo(true), nil
 		case "schemas":
-			return service.ConfiguredWithContext(*pack, *online, *measurements)
+			return service.Profile(*pack, *online, *measurements, *profile)
 		}
 	}
 	// Describe an exact public export without performing an HTTP request.
@@ -134,6 +137,19 @@ func run(args []string, in io.Reader) (any, error) {
 	}
 	if *store == "" || f.NArg() == 0 {
 		return nil, errors.New("expected -store DIR and a command. Run civic help")
+	}
+	if f.Arg(0) == "import_pack" {
+		if *pack == "" || *online || *measurements != "" {
+			return nil, errors.New("import_pack requires an offline -pack FILE")
+		}
+		opts := flag.NewFlagSet("import_pack", flag.ContinueOnError)
+		opts.SetOutput(io.Discard)
+		key := opts.String("key", "", "pack key")
+		path := opts.String("archive", "", "archive file")
+		if err := opts.Parse(f.Args()[1:]); err != nil || opts.NArg() != 0 || *key == "" || *path == "" {
+			return nil, errors.New("expected import_pack -key KEY -archive FILE")
+		}
+		return packs.Import(*store, *pack, *key, *path)
 	}
 	if f.Arg(0) == "export_replay" || f.Arg(0) == "import_replay" {
 		return replayCommand(*store, *measurements, *pack, *online, f.Args(), in)
@@ -238,7 +254,7 @@ func run(args []string, in io.Reader) (any, error) {
 		}
 		return bundle.Export(*store, q.ID, f.Arg(2))
 	}
-	tools, err := service.ConfiguredWithContext(*pack, *online, *measurements)
+	tools, err := service.Profile(*pack, *online, *measurements, *profile)
 	if err != nil {
 		return nil, err
 	}

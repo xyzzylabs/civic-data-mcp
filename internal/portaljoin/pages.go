@@ -16,6 +16,7 @@ const maxPages = 16
 const byteLimit = 64 << 20
 
 type Input struct {
+	SnapshotID        string   `json:"snapshot_id,omitempty" jsonschema:"Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."`
 	FullCube          bool     `json:"full_cube,omitempty" jsonschema:"Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."`
 	SampleID          string   `json:"sample_id,omitempty" jsonschema:"Local sample ID from civic-expand or history ID from civic-history. Use alone instead of table or capture IDs."`
 	TableIDs          []string `json:"table_ids,omitempty" jsonschema:"Two to sixteen ordered, disjoint files of one dataset with matching projections."`
@@ -30,6 +31,7 @@ type Input struct {
 	Columns           []string `json:"columns,omitempty" jsonschema:"Optional values to include in match rows. Up to eight captured fields."`
 }
 type ProfileRequest struct {
+	SnapshotID string   `json:"snapshot_id,omitempty" jsonschema:"Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."`
 	FullCube   bool     `json:"full_cube,omitempty" jsonschema:"Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."`
 	SampleID   string   `json:"sample_id,omitempty" jsonschema:"Local sample ID from civic-expand or history ID from civic-history. Use alone instead of table or capture IDs."`
 	TableIDs   []string `json:"table_ids,omitempty" jsonschema:"Two to sixteen ordered, disjoint files of one dataset with matching projections."`
@@ -44,6 +46,7 @@ type PageInfo struct {
 	Sources   []portals.Source `json:"sources"`
 }
 type Scope struct {
+	Pack             *PackSource               `json:"pack,omitempty"`
 	IdescatSelection *portals.IdescatSelection `json:"idescat_selection,omitempty"`
 	History          *HistoryScope             `json:"history,omitempty"`
 	SampleID         string                    `json:"sample_id,omitempty"`
@@ -209,6 +212,12 @@ func checkColumns(fields []Field, names []string) error {
 }
 
 func loadSide(ctx context.Context, root string, in Input, budget *int) (table, error) {
+	if in.SnapshotID != "" {
+		if in.FullCube || in.SampleID != "" || in.TableID != "" || in.TableIDs != nil || in.CaptureIDs != nil {
+			return table{}, invalid("use snapshot_id alone")
+		}
+		return readPack(ctx, root, in.SnapshotID, budget)
+	}
 	if in.FullCube {
 		if in.SampleID != "" || in.TableID != "" || in.TableIDs != nil || len(in.CaptureIDs) != 1 {
 			return table{}, invalid("full_cube requires just one Idescat capture ID")

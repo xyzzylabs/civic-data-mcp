@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"regexp"
-	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -71,7 +70,7 @@ type Hour struct {
 type Gap struct {
 	Start  string `json:"start"`
 	End    string `json:"end_exclusive"`
-	Reason string `json:"reason"`
+	Reason string `json:"reason" jsonschema:"no_rows, no_current or ambiguous_local_hour"`
 }
 
 type Geometry struct {
@@ -165,7 +164,7 @@ func counters(states bool) Counts {
 
 // add consumes only current observations. Forecasts, trends and reference
 // fields never affect the counts or the classification of an observation.
-func (c *Counts) add(row []string, stamp string, located bool) (bool, error) {
+func (c *Counts) add(o observation, stamp string, located bool) bool {
 	if c.First == "" || stamp < c.First {
 		c.First = stamp
 	}
@@ -174,26 +173,24 @@ func (c *Counts) add(row []string, stamp string, located bool) (bool, error) {
 	}
 	c.Rows++
 	if s := c.States; s != nil {
-		switch row[2] {
-		case "0":
+		switch o.code {
+		case '0':
 			s.NoData++
-			return false, nil
-		case "1":
+			return false
+		case '1':
 			s.VeryFree++
-		case "2":
+		case '2':
 			s.Free++
-		case "3":
+		case '3':
 			s.Dense++
-		case "4":
+		case '4':
 			s.VeryDense++
-		case "5":
+		case '5':
 			s.Congestion++
-		case "6":
+		case '6':
 			s.Closed++
-		default:
-			return false, fail("schema_changed", "unrecognized current traffic code")
 		}
-		if row[2] != "6" {
+		if o.code != '6' {
 			s.LevelRows++
 		}
 		if located {
@@ -201,24 +198,19 @@ func (c *Counts) add(row []string, stamp string, located bool) (bool, error) {
 		}
 	} else {
 		t := c.Travel
-		seconds, err := strconv.ParseInt(row[3], 10, 32)
-		if err != nil {
-			return false, fail("schema_changed", "invalid current travel seconds")
-		}
-		switch row[1] {
-		case "0":
+		seconds := int64(o.seconds)
+		switch o.code {
+		case '0':
 			t.Unavailable++
 			if seconds > 0 {
 				t.UnavailablePositive++
 			}
-			return false, nil
-		case "1":
+			return false
+		case '1':
 			if seconds <= 0 {
 				t.AvailableNonpositive++
-				return false, nil
+				return false
 			}
-		default:
-			return false, fail("schema_changed", "invalid travel availability flag")
 		}
 		if c.Current == 0 || seconds < t.MinSeconds {
 			t.MinSeconds = seconds
@@ -227,7 +219,7 @@ func (c *Counts) add(row []string, stamp string, located bool) (bool, error) {
 		t.TotalSeconds += seconds
 	}
 	c.Current++
-	return true, nil
+	return true
 }
 
 func Read(ctx context.Context, root string, q Request) (Result, error) {
@@ -240,7 +232,9 @@ func Read(ctx context.Context, root string, q Request) (Result, error) {
 	r := Result{Gaps: []Gap{}, Evidence: Evidence{Transform: "barcelona-current-traffic/v1", Request: q},
 		Warnings: []string{"Source timestamps have no offset. Europe/Madrid is assumed. Ambiguous or nonexistent hours are excluded.",
 			"One current record suffices for hour presence. Counts are observations, not vehicle counts or complete-hour coverage."}}
-	data, err := open(root, q.SnapshotID, &r.Evidence)
+	key := indexKey{q.SnapshotID, q.MetadataID, q.GeometryID, q.RoadClock}
+	idx := months.lookup(key)
+	data, err := open(root, q.SnapshotID, &r.Evidence, idx != nil)
 	if err != nil {
 		return Result{}, err
 	}
@@ -253,7 +247,7 @@ func Read(ctx context.Context, root string, q Request) (Result, error) {
 	if q.Offset >= r.ExpectedHours {
 		return Result{}, fail("invalid_request", "offset outside month")
 	}
-	meta, err := open(root, q.MetadataID, &r.Evidence)
+	meta, err := open(root, q.MetadataID, &r.Evidence, false)
 	if err != nil {
 		return Result{}, err
 	}
@@ -265,7 +259,7 @@ func Read(ctx context.Context, root string, q Request) (Result, error) {
 		r.Source = "TRAMS"
 		r.Warnings = append(r.Warnings, "The historical definition names estatActual. Applying the real-time legend is provisional. Zero means no data, 6 indicates a closure and codes 1–5 are ordinal.",
 			"Geometry matches Tram by exact identifier. The snapshot does not establish historical geometry or direction.")
-		geometry, err := open(root, q.GeometryID, &r.Evidence)
+		geometry, err := open(root, q.GeometryID, &r.Evidence, false)
 		if err != nil {
 			return Result{}, err
 		}
@@ -280,7 +274,18 @@ func Read(ctx context.Context, root string, q Request) (Result, error) {
 		r.Source = "ITINERARIS"
 		r.Warnings = append(r.Warnings, "Current travel seconds require infoDisponible=1 and tempsActual>0. Treat as a related diagnostic. Shared identifiers do not verify the segment crosswalk.")
 	}
-	if err = r.scan(ctx, data, start, roads); err != nil {
+	if tabular.HasItineraryRepeat(data.m) {
+		r.Evidence.Transform += "+exact-prefix-v1"
+		r.Warnings = append(r.Warnings, "Original bytes retained. The verified June 2024 edition repeats the header and the 78 rows at 20240601080555. Counted the header and block once after exact byte checks.")
+	}
+	if idx == nil {
+		idx, err = buildIndex(ctx, data, start, r.ExpectedHours, roads)
+		if err != nil {
+			return Result{}, err
+		}
+		months.store(key, idx)
+	}
+	if err = idx.page(ctx, &r, start, roads); err != nil {
 		return Result{}, err
 	}
 	b, err := json.Marshal(q)
@@ -294,130 +299,4 @@ func Read(ctx context.Context, root string, q Request) (Result, error) {
 	}
 	r.Evidence.OutputSHA256 = snapshot.Hash(b)
 	return r, nil
-}
-
-func (r *Result) scan(ctx context.Context, data source, start time.Time, roads map[string]bool) error {
-	q := r.Evidence.Request
-	states := data.kind == "traffic"
-	r.Summary = counters(states)
-	hours := make([]Hour, r.ExpectedHours)
-	label := func(i int) string { return start.Add(time.Duration(i) * time.Hour).Format(time.RFC3339) }
-	for i := range hours {
-		hours[i] = Hour{label(i), counters(states)}
-	}
-
-	ids := map[string]uint64{}
-	current := map[string]bool{}
-	// Source order can go backwards. Use exact ID and timestamp keys
-	// across the entire selection to reject double-counted snapshots.
-	keys := make([]uint64, 0, min(data.m.Counts.Rows, 2500000))
-	stampIndex := 1
-	if !states {
-		stampIndex = 2
-	}
-	var stamp string
-	var index int
-	var key uint64
-	_, err := tabular.Visit(data.m, data.index, data.raw, func(row []string) error {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		id := row[0]
-		if q.ID != "" && q.ID != id {
-			return nil
-		}
-		n, seen := ids[id]
-		if !seen {
-			if !validID.MatchString(id) {
-				return fail("schema_changed", "invalid road identifier")
-			}
-			if len(ids) >= maxIDs {
-				return fail("budget_exceeded", "too many road identifiers")
-			}
-			n = uint64(len(ids))
-			ids[id] = n
-		}
-		// Many rows share a snapshot. Re-resolve the hour whenever
-		// the timestamp changes, without assuming monotonic ordering.
-		if stamp != row[stampIndex] {
-			stamp = row[stampIndex]
-			h, _, ok := layers.Period(data.kind, row, start.Location())
-			index = -1
-			if ok {
-				index = int(h.Sub(start) / time.Hour)
-				if index < 0 || index >= len(hours) {
-					return fail("schema_changed", "timestamp outside edition")
-				}
-				// The validated timestamp contains only decimal digits.
-				dayTime, _ := strconv.ParseUint(stamp[6:], 10, 32)
-				key = dayTime * maxIDs
-			}
-		}
-		if index < 0 {
-			r.ExcludedClockRows++
-			return nil
-		}
-		keys = append(keys, key+n)
-		located := roads[id]
-		live, err := hours[index].Counts.add(row, stamp, located)
-		if err != nil {
-			return err
-		}
-		if live {
-			current[id] = true
-		}
-		_, err = r.Summary.add(row, stamp, located)
-		return err
-	})
-	if err != nil {
-		return err
-	}
-	if len(ids) == 0 {
-		return fail("outside_coverage", "id_tram not present in the selected month")
-	}
-	slices.Sort(keys)
-	for i := 1; i < len(keys); i++ {
-		if keys[i] == keys[i-1] {
-			return fail("schema_changed", "duplicate idTram and timestamp")
-		}
-	}
-	if err = ctx.Err(); err != nil {
-		return err
-	}
-	r.IDs = len(ids)
-	r.CurrentIDs = len(current)
-	if g := r.Geometry; g != nil {
-		for id := range ids {
-			if !roads[id] {
-				g.MissingIDs = append(g.MissingIDs, id)
-			}
-		}
-		slices.Sort(g.MissingIDs)
-	}
-	for i, h := range hours {
-		if h.Counts.Rows > 0 {
-			r.ReportedHours++
-		}
-		if h.Counts.Current > 0 {
-			r.CurrentHours++
-			continue
-		}
-		reason := "no_rows"
-		if h.Counts.Rows > 0 {
-			reason = "no_current"
-		}
-		n := len(r.Gaps)
-		if n > 0 && r.Gaps[n-1].Reason == reason && r.Gaps[n-1].End == h.Start {
-			r.Gaps[n-1].End = label(i + 1)
-		} else {
-			r.Gaps = append(r.Gaps, Gap{h.Start, label(i + 1), reason})
-		}
-	}
-	r.MissingHours = r.ExpectedHours - r.CurrentHours
-	stop := min(q.Offset+q.Limit, len(hours))
-	r.Hours = hours[q.Offset:stop]
-	if stop < len(hours) {
-		r.Next = stop
-	}
-	return nil
 }

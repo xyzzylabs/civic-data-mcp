@@ -117,11 +117,16 @@ func decodeTable(ctx context.Context, p TablePin, id string, b []byte) (table, e
 	if ctx.Err() != nil {
 		return table{}, ctx.Err()
 	}
-	result.Request = portals.Request{Portal: "file", DatasetID: p.DatasetID, Columns: p.Columns}
-	n := len(result.Rows)
-	info := &TableInfo{ID: id, Pin: p, Rows: n, Bytes: len(b), Note: result.Note}
-	scope := Scope{Portal: "file", DatasetID: p.DatasetID, Title: p.DatasetID, Mode: p.Format, Query: result.Request, Pages: []PageInfo{}, Rows: n, Complete: true, Table: info}
+	info := TableInfo{ID: id, Pin: p, Rows: len(result.Rows), Bytes: len(b), Note: result.Note}
+	scope := fileScope(info)
+	result.Request = scope.Query
 	return table{scope: scope, fields: outputFields(result), rows: result.Rows}, nil
+}
+
+func fileScope(info TableInfo) Scope {
+	p := info.Pin
+	query := portals.Request{Portal: "file", DatasetID: p.DatasetID, Columns: p.Columns}
+	return Scope{Portal: "file", DatasetID: p.DatasetID, Title: p.DatasetID, Mode: p.Format, Query: query, Pages: []PageInfo{}, Rows: info.Rows, Complete: true, Table: &info}
 }
 
 // ImportTable runs only in the operator CLI. MCP can reference a previously
@@ -140,14 +145,6 @@ func ImportTable(root, path string, in io.Reader) (TableInfo, error) {
 		return TableInfo{}, invalid("encoded pin exceeds 16 KiB")
 	}
 	id := snapshot.Hash(canonical)
-	data, err := fileBytes(path, p.limit())
-	if err != nil {
-		return TableInfo{}, err
-	}
-	t, err := decodeTable(context.Background(), p, id, data)
-	if err != nil {
-		return TableInfo{}, err
-	}
 	dir := filepath.Join(root, tableDir)
 	diskErr := fail("store_error", "cannot install local table")
 	if os.MkdirAll(dir, 0700) != nil || !isDir(dir) {
@@ -155,6 +152,13 @@ func ImportTable(root, path string, in io.Reader) (TableInfo, error) {
 	}
 	dest := filepath.Join(dir, id)
 	verify := func() (TableInfo, error) {
+		if p.Format == "csv" {
+			s, err := scanCSV(context.Background(), root, Input{TableID: id}, nil)
+			if err != nil {
+				return TableInfo{}, err
+			}
+			return *s.Table, nil
+		}
 		existing, err := readTable(context.Background(), root, id)
 		if err != nil {
 			return TableInfo{}, err
@@ -162,6 +166,11 @@ func ImportTable(root, path string, in io.Reader) (TableInfo, error) {
 		return *existing.scope.Table, nil
 	}
 	if _, err := os.Lstat(dest); err == nil {
+		// Idempotent imports still verify both copies, but need no
+		// temporary disk space or write access to the installed table.
+		if _, err := stageTable(path, p, id, ""); err != nil {
+			return TableInfo{}, err
+		}
 		return verify()
 	}
 	tmp, err := os.MkdirTemp(dir, ".pending-")
@@ -169,8 +178,13 @@ func ImportTable(root, path string, in io.Reader) (TableInfo, error) {
 		return TableInfo{}, diskErr
 	}
 	defer os.RemoveAll(tmp)
-	if os.WriteFile(filepath.Join(tmp, "pin.json"), canonical, 0400) != nil || os.WriteFile(filepath.Join(tmp, "source"), data, 0400) != nil {
+	if os.WriteFile(filepath.Join(tmp, "pin.json"), canonical, 0400) != nil {
 		return TableInfo{}, diskErr
+	}
+	target := filepath.Join(tmp, "source")
+	info, err := stageTable(path, p, id, target)
+	if err != nil {
+		return TableInfo{}, err
 	}
 	if os.Rename(tmp, dest) != nil {
 		if isDir(dest) {
@@ -178,27 +192,53 @@ func ImportTable(root, path string, in io.Reader) (TableInfo, error) {
 		}
 		return TableInfo{}, diskErr
 	}
+	return info, nil
+}
+
+func stageTable(path string, p TablePin, id, target string) (TableInfo, error) {
+	ctx := context.Background()
+	if p.Format == "csv" {
+		var scan csvScan
+		return scan.part(ctx, path, p, id, target)
+	}
+	data, err := fileBytes(path, p.limit())
+	if err != nil {
+		return TableInfo{}, err
+	}
+	t, err := decodeTable(ctx, p, id, data)
+	if err != nil {
+		return TableInfo{}, err
+	}
+	if target != "" && os.WriteFile(target, data, 0400) != nil {
+		return TableInfo{}, fail("store_error", "cannot install local table")
+	}
 	return *t.scope.Table, nil
 }
+
 func isDir(name string) bool { st, err := os.Lstat(name); return err == nil && st.IsDir() }
 
-func readTable(ctx context.Context, root, id string) (table, error) {
+func readTablePin(root, id string) (TablePin, error) {
 	if !snapshot.DigestPattern.MatchString(id) {
-		return table{}, invalid("expected a table_id SHA-256")
+		return TablePin{}, invalid("expected a table_id SHA-256")
 	}
 	dir := filepath.Join(root, tableDir)
 	base := filepath.Join(dir, id)
 	if !isDir(dir) || !isDir(base) {
-		return table{}, fail("table_not_found", "local table unavailable")
+		return TablePin{}, fail("table_not_found", "local table unavailable")
 	}
 	raw, err := fileBytes(filepath.Join(base, "pin.json"), pinLimit)
 	if err != nil || snapshot.Hash(raw) != id {
-		return table{}, fail("digest_mismatch", "local table pin changed")
+		return TablePin{}, fail("digest_mismatch", "local table pin changed")
 	}
-	p, err := decodePin(raw)
+	return decodePin(raw)
+}
+
+func readTable(ctx context.Context, root, id string) (table, error) {
+	p, err := readTablePin(root, id)
 	if err != nil {
 		return table{}, err
 	}
+	base := filepath.Join(root, tableDir, id)
 	data, err := fileBytes(filepath.Join(base, "source"), p.limit())
 	if err != nil {
 		return table{}, err
@@ -256,6 +296,9 @@ func loadInput(ctx context.Context, root, id string, parts, ids []string, budget
 	return merged, nil
 }
 func (in Input) files() []string {
+	if in.SnapshotID != "" {
+		return []string{in.SnapshotID}
+	}
 	if in.TableID != "" {
 		return []string{in.TableID}
 	}

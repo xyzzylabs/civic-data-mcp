@@ -10,6 +10,8 @@ import (
 	"github.com/peterstace/simplefeatures/rtree"
 )
 
+const bulkNote = "Counts refer to supplied file rows or captured pages. Complete file input does not establish publisher coverage. Locations use planar topology at source precision. Publisher text is untrusted."
+
 const bulkVersion = "portal-join-v2"
 
 func Predicates() []string {
@@ -173,7 +175,6 @@ func execute(ctx context.Context, l, r table, q Request, w window, emit func(Mat
 // Batch callers can reuse the validated keys for the same predicates.
 // Side counts are copied so matches from one pair never leak into another.
 func executePrepared(ctx context.Context, l, r table, q Request, left, right Side, ls, rs []keyed, emit func(Match) error) (Result, error) {
-	var err error
 	if q.SpatialPredicate != "" && !isArea(left.Space) && !isArea(right.Space) {
 		return Result{}, invalid("spatial_predicate requires at least one polygon field")
 	}
@@ -191,7 +192,7 @@ func executePrepared(ctx context.Context, l, r table, q Request, left, right Sid
 	if len(q.Left.files()) > 0 || len(q.Right.files()) > 0 || q.SpatialPredicate != "" || q.UniquePairs || q.Grain == "" && !q.SameMunicipality && !spatial {
 		out.Execution = &stats
 		out.Version = bulkVersion
-		out.Note = "Counts refer to supplied file rows or captured pages. Complete file input does not establish publisher coverage. Locations use planar topology at source precision. Publisher text is untrusted."
+		out.Note = bulkNote
 	}
 	// When both sides supply the sixth digit, compare it too. A generic
 	// user-selected field may mix code lengths and needs a residual check.
@@ -316,7 +317,11 @@ func executePrepared(ctx context.Context, l, r table, q Request, left, right Sid
 		n := len(buckets)
 		out.MatchedBuckets = &n
 	}
-	if n := q.Offset + len(out.Matches); n < out.TotalPairs {
+	return finishJoin(out, emit)
+}
+func finishJoin(out *Result, emit func(Match) error) (Result, error) {
+	var err error
+	if n := out.Request.Offset + len(out.Matches); n < out.TotalPairs {
 		out.NextOffset = &n
 	}
 	out.ResultSHA256, err = digest(out)

@@ -88,6 +88,7 @@ type dataset struct {
 }
 
 var datasets = []dataset{
+	{FlowsID, FlowsID, "MITMS district origin-destination trips", origin{"MITMS", "https://movilidad-opendata.mitma.es/", "2026-12-24", []string{"MITMA"}}},
 	{"d7802fd1-cdfb-4562-9148-d18722d7e2d8", "carrerer", "Barcelona street directory", bcnPlaces},
 	{"25752522-3528-4c14-b68d-5f09a3e393bd", "llista-adreces-edificis", "Barcelona building addresses", bcnPlaces},
 	{"462e7ea8-aa84-4892-b93f-3bc9ab8e5b4b", "punts-interes-turistic", "Barcelona points of interest", bcnPlaces},

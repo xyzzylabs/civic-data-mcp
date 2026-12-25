@@ -70,8 +70,15 @@ func scan(m snapshot.Manifest, raw []byte, fn visit) (Index, error) {
 		e = edition{kind: "xema"}
 	}
 	idx := Index{Kind: e.kind, Year: e.year}
-	if len(raw) > maxBytes {
+	if len(raw) > tableByteLimit(m) {
 		return idx, fail("budget_exceeded", "source file too large")
+	}
+	if HasItineraryRepeat(m) {
+		clean, err := removeItineraryRepeat(raw)
+		if err != nil {
+			return idx, err
+		}
+		raw = clean
 	}
 	data, err := decodeText(raw, e.kind == "agenda")
 	if err != nil {
@@ -82,7 +89,12 @@ func scan(m snapshot.Manifest, raw []byte, fn visit) (Index, error) {
 	case m.Profile != nil && m.Transform != weather.Version:
 		p := m.Profile
 		idx.Columns = p.Columns
-		if strings.HasSuffix(m.Input.File, ".json") {
+		if strings.HasSuffix(m.Input.File, ".geojson") {
+			next, err = geoRecords(data, p)
+			if err != nil {
+				return idx, err
+			}
+		} else if strings.HasSuffix(m.Input.File, ".json") {
 			next, err = records(data, idx.Columns, true)
 			if err != nil {
 				return idx, err

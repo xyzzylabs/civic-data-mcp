@@ -43,6 +43,9 @@ func replay(root, id string) (Summary, []byte, map[string]snapshot.Manifest, err
 	if err != nil {
 		return Summary{}, nil, nil, err
 	}
+	if r.Flows != nil || r.Traffic != nil || r.Gauges != nil {
+		return Summary{}, nil, nil, invalid("use export_replay with the original mobility tool and query")
+	}
 	body, err := json.Marshal(r)
 	if err != nil || len(body) > maxReceipt || r.EvidenceID != id {
 		return Summary{}, nil, nil, invalid("invalid or oversized receipt")

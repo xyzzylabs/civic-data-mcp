@@ -263,3 +263,23 @@ func Library(path string) ([]Pack, error) {
 	}
 	return library, nil
 }
+
+// Import installs the exact local edition declared by one operator pack key.
+// Only this CLI path accepts a file. Remote refresh is a separate operation.
+func Import(root, packPath, key, archive string) (snapshot.Snapshot, error) {
+	if packPath == "" || archive == "" || key == "" {
+		return snapshot.Snapshot{}, invalid("supply a pack, source key and local archive")
+	}
+	p, err := Load(packPath)
+	if err != nil {
+		return snapshot.Snapshot{}, err
+	}
+	s, ok := p.Find(key)
+	if !ok || filepath.Base(archive) != s.Input.File {
+		return snapshot.Snapshot{}, invalid("expected a registered source key and matching archive basename")
+	}
+	if info, err := os.Lstat(archive); err != nil || !info.Mode().IsRegular() {
+		return snapshot.Snapshot{}, invalid("expected a local regular file")
+	}
+	return snapshot.ImportPinned(root, archive, s.Month, s.Adapter(), s.Input, s.AccessDate)
+}

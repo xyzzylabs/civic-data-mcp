@@ -69,6 +69,46 @@ echo '{"source_key":"agenda-sports","refresh":true}' |
 
 Refresh fetches again, reuses identical bytes and applies the same parser to new bytes. The result is `unchanged`, `installed` for a new copy of the pin, or `revised` for newly observed bytes. The new digest identifies the capture. It has no independent pin until reviewed. A changed schema or interrupted fetch leaves the old snapshots intact. The pack stays unchanged. Use `pinned_snapshot_id` and `snapshot_id` with [diff_versions](versions.md) if both are available. Choose an explicit snapshot for ambiguous editions. Scheduling and selecting new publication periods are operator decisions.
 
+## Add a local table without Go
+
+A single operator pack controls the source, edition, digest, schema and parser. `import_pack` reads a regular file under the declared basename, verifies every row and installs a snapshot atomically. The command is offline and CLI-only. No second manifest or URL supplied by an MCP client is required. Run this synthetic example from the checkout. The example publisher, dates, URLs and measurements are fictional. The reserved `example.invalid` host is never contacted.
+
+```sh
+set -eu
+demo=$(mktemp -d)
+store="$demo/store"
+pack=examples/packs/local-pack.json
+sh examples/packs/fixture.sh "$demo"
+install_table() {
+  bin/civic -pack "$pack" -store "$store" import_pack -key "$1" -archive "$demo/$2" |
+    jq -er .snapshot_id
+}
+stations=$(install_table stations stations.csv)
+readings=$(install_table readings readings.json)
+areas=$(install_table areas areas.geojson)
+echo '{"query":"sample stations","language":"en"}' |
+  bin/civic -store "$store" search_datasets
+jq -n --arg id "$readings" '{snapshot_id:$id,columns:["code","value"]}' |
+  bin/civic -store "$store" query_data
+jq -n --arg id "$areas" '{snapshot_id:$id}' |
+  bin/civic -store "$store" profile_portal
+jq -n --arg a "$stations" --arg b "$areas" '{
+  left:{snapshot_id:$a,columns:["code"]},right:{snapshot_id:$b,columns:["area"]},
+  grain:"day",timezone:"UTC",spatial_predicate:"within",require_complete:true
+}' > "$demo/join.json"
+bin/civic -store "$store" join_portals < "$demo/join.json"
+```
+
+Only station `01` lies inside the polygon on its published day. Station `02` has the same location on another day and station `03` lies outside. The readings include both a reported zero and a missing value. See the [pack](../examples/packs/local-pack.json), [synthetic inputs](../examples/packs/fixture.sh) and [offline replay](replay.md). The installed snapshots support the same search, query, profile and join requests over MCP stdio. The pack file is only needed again for installation or configuration of the source list.
+
+### Geometry and joins
+
+- For `.geojson` declare every flat property plus the reserved column `geometry`. Use a UTF-8 FeatureCollection of WGS84 Points or a collection of Polygons and MultiPolygons. Coordinates are longitude then latitude, with optional altitude. Legacy CRS declarations, geometry collections, mixed point and area families, invalid geometry and schema drift fail. A null geometry remains unlocated. Only properties and geometry are projected. Put stable IDs in properties.
+- To map GeoJSON points with `get_geojson`, add two *derived* columns to the profile, for example `lat` and `lon`, and declare `"latitude":"lat","longitude":"lon"`. No properties may use these derived names. The parser extracts both ordinates from each Point. Polygon packs retain complete geometry in `query_data` and support spatial predicates in `join_portals`.
+- Pass the installed `snapshot_id` as the sole input ID to `profile_portal` or to either side of `join_portals`. The engine verifies the source and index. Operator-declared points and date-only fields take precedence over guessed columns. Unmapped fields use the [portal detection and join rules](portal-joins.md). Use scalar equality on `match_fields` for stable keys. Rows retain the text projection of `query_data`, including empty cells. Calendar dates do not acquire hourly precision.
+- Full pack joins allow up to 500,000 rows and four million cells per side. Pack and captured page inputs share a 64 MiB total budget. Existing portal spatial guards apply to joins, with latitude from 40 to 43.5 and longitude in (0, 4]. Other regions can still use table queries, mapped points, time and equality joins. A complete file does not establish publisher coverage.
+- To run the optional real-data test, set `CIVIC_COUNTERS_2024` to the verified April package's 2024 Barcelona counter directory CSV and run `go test -count=1 -v ./integration -run TestCounterPackRealStdio`. The test uses a private temporary copy and the [pinned counter pack](../examples/counter-directory.json).
+
 ## Other cities and sources
 
 `-pack FILE` on either executable selects one operator-supplied JSON pack for discovery and preparation. It replaces the entire built-in acquisition list for that process. Clients cannot select another pack by key. Existing snapshots remain queryable. [The example](../examples/xema-points.json) registers five Barcelona XEMA station rows as an independent table using the [station directory](https://analisi.transparenciacatalunya.cat/d/yqwd-vj5e) (verified 2026-12-23).
@@ -81,12 +121,12 @@ echo '{"query":"punts XEMA","language":"ca"}' | bin/civic -store "$store" search
 
 The [two-edition CSV example](../examples/counter-directory.json) uses the Barcelona mobility counter directory. Prepare `counters-2024` and `counters-2025` with that pack. Pass their snapshot IDs and `trim_key_space: true` to `diff_versions`. The built-in key mapping produced the same 55 additions, 12 removals, 507 modified records and 319 unchanged records as the [native comparison](versions.md) on the pinned files. The 2025 edition supplied 881 mapped points.
 
-To import the same XEMA table offline, place the reviewed file under its exact basename. Generate the pin document with `jq '{access_date:.sources[0].access_date,inputs:[.sources[0].input]}' examples/xema-points.json` and pass it to `civic -store DIR -pack examples/xema-points.json import -manifest FILE -archive PATH/xema-points.json`.
+To import the same XEMA table offline, use `bin/civic -store DIR -pack examples/xema-points.json import_pack -key xema-points -archive PATH/xema-points.json`.
 
 - Use `version: "civic-pack/v1"`, a lowercase `city` slug and an IANA `timezone`. Each of the 1–256 sources requires a unique `key`, `access_date` and public `input` with a file basename, HTTPS URL and lowercase SHA-256. Include a catalogue link where available. No tokens or signed URLs. The pack limit is 2 MiB.
 - For a new table supply `publisher`, `dataset_id` of the form `pack:city:dataset`, `profile.title` and an ordered `profile.columns` list. Omit `month` for whole-file tables. Monthly tables require a `date_column` and every row must fall in the declared month. Each row has the declared fields. Use UTF-8 CSV with an exact header or a JSON array of flat objects. Numbers retain their spelling, booleans become strings and null maps to the empty cell. Nested JSON, extra keys, duplicate keys and schema drift fail. The optional CSV `delimiter` can be a comma, semicolon, tab or vertical bar.
-- Use `edition_year` for a release label such as the first year of a school year. `required_values` maps column names to exact expected strings, including leading zeroes in municipal codes. The reader accepts ISO dates and Socrata calendar dates with the exact midnight suffix `T00:00:00.000`. No hourly time zone is inferred. Optional mappings include `aliases` in `en`, `es` and `ca`, `key_columns` for diffs, `date_column` for ISO calendar dates, and paired WGS84 `latitude` and `longitude` column names. Add `label` for explicit place lookup. Coordinates may both be empty. Mappings are frozen into each snapshot for replay. Tables have a 48 MiB limit.
-- Generic tables support search, planning, projection, filters, counts, diffs, bundles and mapped points. A separate `xema_stations` mapping binds a monthly Meteocat query to one to three reviewed station IDs for weather coverage. The `power_point` profile binds a NASA POWER model series to an explicit point and local month. A new sensor format, clock convention or cross-source join needs an adapter with tested semantics. Barcelona joins retain Europe/Madrid and Barcelona geometry rules.
+- Use `edition_year` for a release label such as the first year of a school year. `required_values` maps column names to exact expected strings, including leading zeroes in municipal codes. The reader accepts ISO dates and Socrata calendar dates with the exact midnight suffix `T00:00:00.000`. No hourly time zone is inferred. Optional mappings include `aliases` in `en`, `es`, `ca` and `ru`, `key_columns` for diffs, `date_column` for ISO calendar dates, and paired WGS84 `latitude` and `longitude` column names. Add `label` for explicit place lookup. Coordinates may both be empty. Mappings are frozen into each snapshot for replay. Tables have a 48 MiB limit.
+- Generic tables support search, planning, projection, filters, counts, diffs, bundles and mapped points. A separate `xema_stations` mapping binds a monthly Meteocat query to one to three reviewed station IDs for weather coverage. The `power_point` profile binds a NASA POWER model series to an explicit point and local month. Specialized sensors and new clock conventions need a tested adapter. Barcelona joins retain Europe/Madrid and Barcelona geometry rules.
 - Only the operator can enable `-online`. MCP clients supply a source key, never a path or URL. The downloader accepts public HTTPS destinations on port 443, checks redirects on the same host, and enforces a two-minute timeout, an 8 MiB catalogue limit and a 128 MiB source limit. The default server cannot fetch. A custom non-Barcelona pack omits the Barcelona portal tool.
 
 ## Verify

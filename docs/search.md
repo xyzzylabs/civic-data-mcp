@@ -1,9 +1,11 @@
 # Find a local dataset
 
-`search_datasets` searches 37 [registered datasets and feeds](../internal/catalog/datasets.go)
+`search_datasets` searches 38 [registered datasets and feeds](../internal/catalog/datasets.go)
 and installed [pack profiles](packs.md) offline. Use the same JSON arguments with the CLI and the MCP tool. Choose
-`en`, `es` or `ca` for aliases. A search result identifies a source. Check
+`en`, `es`, `ca` or `ru` for aliases. A search result identifies a source. Check
 its editions and parser to see what the operator imported.
+
+The [mobility inventory](local-readiness.md) includes the three nested stores. Use `editions[].access` to identify a reader, its dependencies and any unresolved requirements. The [shared vocabulary](../internal/catalog/mobility.go) also drives the planner. For example, `{"query":"пробки","language":"ru","month":"2024-10"}` selects TRAMS. The same catalogue identity can occur as a standalone table and a prepared traffic snapshot.
 
 ## Filter by municipality
 
@@ -79,7 +81,7 @@ echo '{"query":"ubicació de les estacions","language":"ca","month":"2025-04"}' 
   dataset IDs, including when a page shows just one.
 - Without `month`, an empty store still shows matching catalogue records with
   `edition_count: 0` and `editions: []`. Synthetic fixtures are excluded.
-  With `month`, only local editions prepared for that exact year and month qualify.
+  With `month`, monthly releases and daily MITMS files are filtered to that month. Annual gauge profiles can supply a monthly view within the same year.
   Omit the filter to include whole files such as annual statistics, lookup
   tables and catalogue responses. An empty edition month indicates that the
   importer kept the whole file. It carries no guarantee of coverage.
@@ -166,3 +168,5 @@ and keep their edition URLs in the imported manifests.
   pages captured 2026-12-18. Its display title omits the season and the
   metadata link points to the second page. Use each edition URL to identify
   the correct season.
+
+- [MITMS](https://movilidad-opendata.mitma.es/), checked 2026-12-24. The local ID `mitms-district-trips` identifies [district flows](mitms-flows.md). The Barcelona pack and generic portal directory have separate scopes and counts.

@@ -87,8 +87,18 @@ type source struct {
 	index, raw []byte
 }
 
-func open(root, id string, e *Evidence) (source, error) {
-	m, b, raw, err := snapshot.LoadSource(filepath.Join(root, "traffic"), id)
+func open(root, id string, e *Evidence, indexed bool) (source, error) {
+	var m snapshot.Manifest
+	var b, raw []byte
+	var err error
+	store := filepath.Join(root, "traffic")
+	if indexed {
+		// Still hash every source byte and verify the snapshot manifest
+		// and index. No raw CSV buffer is needed on a cache hit.
+		m, b, err = snapshot.LoadIndex(store, id)
+	} else {
+		m, b, raw, err = snapshot.LoadSource(store, id)
+	}
 	if err != nil {
 		return source{}, err
 	}
@@ -96,7 +106,7 @@ func open(root, id string, e *Evidence) (source, error) {
 	if err != nil {
 		return source{}, err
 	}
-	if int64(len(raw)) != m.Bytes || m.Profile != nil {
+	if (!indexed && int64(len(raw)) != m.Bytes) || m.Profile != nil {
 		return source{}, fail("schema_changed", "invalid traffic snapshot")
 	}
 	if len(e.Inputs) > 0 && e.Synthetic != m.Input.Synthetic {

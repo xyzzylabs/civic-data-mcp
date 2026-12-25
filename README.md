@@ -6,9 +6,14 @@ Use the optional online mode to explore [17 public data portals](docs/portals.md
 Export a measurement or comparison with its inputs for offline verification.
 [Research Edition](docs/research.md) builds a two-year Barcelona panel, including empty cells, gaps and quality masks. [Query replay](docs/replay.md) verifies portable join evidence in a clean store.
 
+[Version 0.29.0](docs/table-analytics.md) streams large CSV aggregates and equality joins. It checks actual matches, multiplicity and incomplete samples before joining. Build with cached dependencies using `bash scripts/build_local.sh bin/0.29.0`. See [profiles and diagnostics](docs/local-readiness.md) and [declarative CSV, JSON and GeoJSON imports](docs/packs.md#add-a-local-table-without-go).
+
 | Tool | Example question |
 |---|---|
-| [`read_mobility_flows`](docs/mitms-flows.md) | Which directed district pairs have captured trips in a published departure hour? The Barcelona development sample is partial. |
+| [`aggregate_table`](docs/table-analytics.md#count-or-summarize) | How many rows and valid measurements are there per group across several CSV partitions? |
+| [`check_compatibility`](docs/table-analytics.md#check-before-joining) | Do the selected sources actually overlap, and which rows would repeat? |
+| [`doctor`](docs/local-readiness.md) | Which snapshots, dependencies, gaps and build fingerprints are present in this store? |
+| [`read_mobility_flows`](docs/mitms-flows.md) | Which Barcelona district pairs have published trips at a given departure hour? What is the sum of reported weights for 1 April 2024? |
 | [`read_traffic`](docs/barcelona-traffic.md) | Which hours have current road states or travel times? Is a segment line available? |
 | [`read_mobility_gauges`](docs/barcelona-gauges.md) | Which counters are nearby and which month and day-type indicators are available? |
 | [`get_research_quality`](docs/research-p1.md) | How much primary, supplementary and weather support does each district have for a selected period? |
@@ -51,10 +56,10 @@ Export a measurement or comparison with its inputs for offline verification.
 [Noise](docs/barcelona.md) uses
 minute levels. [Bicing](docs/bicing.md) uses independent status and station
 information archives. [Spatial queries](docs/spatial.md) join reports by position and elapsed hour, with optional daily or hourly weather. [Search](docs/search.md) recognizes tested English,
-Spanish and Catalan aliases. An occupied hour can include just one sample.
+Spanish, Catalan and Russian aliases. An occupied hour can include just one sample.
 Station inventories cannot establish how many trips occurred.
 
-The [Barcelona catalogue](docs/search.md) includes 37 native datasets and feeds across transport,
+The [Barcelona catalogue](docs/search.md) includes 38 native datasets and feeds across transport,
 air, energy, weather, noise, geography, public services, culture and calendars.
 [Native tables](docs/sources.md) support filtering, column selection and counts.
 [Source joins](docs/joins.md) align measurements by time and filter points or
@@ -163,7 +168,7 @@ your MCP client with absolute paths for the executable and the store.
 Give the client the snapshot ID from the import. Supply the contents of
 `question.json` as the `get_coverage` arguments. Pass the returned
 `{"evidence_id":"…"}` to `get_evidence`. Use `search_datasets` to find publisher editions or supply the snapshot
-ID directly for the synthetic demo. This default configuration exposes 39 read-only tools. The operator can add
+ID directly for the synthetic demo. This default configuration exposes 42 read-only tools. The operator can add
 `-online` to enable nine additional tools with the built-in registry. The MCP tools that write to the local store are `capture_portal`, `prepare_dataset`, `prepare_gtfs` and `capture_gtfs`.
 Paths and custom packs stay under operator control.
 

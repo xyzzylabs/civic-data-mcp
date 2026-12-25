@@ -97,7 +97,7 @@ func (e edition) describe(p snapshot.Pin, start time.Time) (snapshot.Manifest, e
 }
 
 func read(f *os.File, m *snapshot.Manifest, _, _ time.Time) (any, error) {
-	if m.Bytes > maxBytes {
+	if m.Bytes > int64(tableByteLimit(*m)) {
 		return nil, fail("budget_exceeded", "native table exceeds 48 MiB")
 	}
 	b, err := io.ReadAll(io.NewSectionReader(f, 0, m.Bytes))

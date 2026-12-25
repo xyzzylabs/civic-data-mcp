@@ -5,6 +5,7 @@ package replay
 import (
 	"archive/zip"
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -13,6 +14,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/flows"
 	"github.com/xyzzylabs/civic-data-mcp/internal/service"
 	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/tabular"
@@ -43,10 +45,33 @@ type manifest struct {
 
 func invalid(msg string) error { return &snapshot.Error{Code: "invalid_bundle", Message: msg} }
 
+// Only complete MITMS trips may exceed the normal per-file cap.
+func fileLimit(path string) int64 {
+	p := strings.Split(path, "/")
+	if len(p) == 3 && p[0] == "flows" && snapshot.DigestPattern.MatchString(p[1]) && p[2] == "trips.csv.gz" {
+		return flows.MaxTripBytes
+	}
+	return maxFile
+}
+
 func validPath(path string) bool {
 	p := strings.Split(path, "/")
 	if len(p) == 3 {
-		return p[0] == "portal-tables" && snapshot.DigestPattern.MatchString(p[1]) && (p[2] == "pin.json" || p[2] == "source")
+		if !snapshot.DigestPattern.MatchString(p[1]) {
+			return false
+		}
+		switch p[0] {
+		case "portal-tables":
+			return p[2] == "pin.json" || p[2] == "source"
+		case "traffic", "gauges":
+			return p[2] == "manifest.json" || p[2] == "index.json" || p[2] == "source.csv" || (p[0] == "traffic" && p[2] == "source.json")
+		case "flows":
+			switch p[2] {
+			case "index.json", "crosswalk.csv", "names.csv", "discarded.csv", "trips.csv.gz", "trips.csv.gz.prefix":
+				return true
+			}
+		}
+		return false
 	}
 	if len(p) != 2 {
 		return false
@@ -86,7 +111,8 @@ func run(root, layers, tool string, b []byte) (any, error) {
 		}
 		defer os.RemoveAll(dir)
 		return service.ExportJoin(root, filepath.Join(dir, "matches.ndjson"), b)
-	case "join_portals", "profile_portal", "plan_portal_join", "get_portal_history", "plan_idescat_join", "read_idescat", "replay_portal",
+	case "read_mobility_flows", "read_mobility_gauges", "read_traffic",
+		"join_portals", "profile_portal", "plan_portal_join", "get_portal_history", "plan_idescat_join", "read_idescat", "replay_portal",
 		"join_gtfs_context", "match_gtfs_rt", "gtfs_route_reliability", "get_gtfs_history", "read_gtfs_schedule", "read_gtfs_rt",
 		"join_sources", "query_spatial", "compare_periods", "get_station_history", "diff_versions", "get_coverage", "get_weather_coverage", "query_data", "describe_dataset", "get_geojson":
 		tools := service.Tools
@@ -115,7 +141,7 @@ func evaluate(root, layers, tool string, request []byte) (manifest, []byte, erro
 	if err != nil || len(result) > maxResult {
 		return manifest{}, nil, invalid("result exceeds replay budget")
 	}
-	files, err := dependencies(root, layers, tool, request)
+	files, err := dependencies(root, layers, tool, request, value)
 	if err != nil {
 		return manifest{}, nil, err
 	}
@@ -157,7 +183,7 @@ func write(w *zip.Writer, m manifest, request, result []byte) error {
 	}
 	for _, v := range m.Files {
 		method := uint16(zip.Deflate)
-		if strings.HasSuffix(v.Path, ".zip") || strings.HasSuffix(v.Path, ".7z") {
+		if strings.HasSuffix(v.Path, ".zip") || strings.HasSuffix(v.Path, ".7z") || strings.HasSuffix(v.Path, ".gz") || strings.HasSuffix(v.Path, ".gz.prefix") {
 			method = zip.Store
 		}
 		dst, err := w.CreateHeader(&zip.FileHeader{Name: "store/" + v.Path, Method: method})
@@ -168,7 +194,7 @@ func write(w *zip.Writer, m manifest, request, result []byte) error {
 		if err != nil {
 			return err
 		}
-		n, err := copyChecked(dst, src, min(maxFile, maxTotal-total), v.Digest)
+		n, err := copyChecked(dst, src, min(fileLimit(v.Path), maxTotal-total), v.Digest)
 		src.Close()
 		if err != nil {
 			return err
@@ -281,7 +307,8 @@ func Restore(root, path, pin string) (Summary, error) {
 	}
 	var total uint64
 	for _, item := range z.File {
-		if !item.Mode().IsRegular() || item.UncompressedSize64 > maxFile || item.CompressedSize64 > maxFile+(1<<20) {
+		cap := uint64(fileLimit(strings.TrimPrefix(item.Name, "store/")))
+		if !item.Mode().IsRegular() || item.UncompressedSize64 > cap || item.CompressedSize64 > cap+(1<<20) {
 			return Summary{}, invalid("invalid replay member")
 		}
 		total += item.UncompressedSize64
@@ -322,6 +349,15 @@ func Restore(root, path, pin string) (Summary, error) {
 	got, err := json.Marshal(check)
 	if err != nil || !bytes.Equal(header, got) || !bytes.Equal(result, actual) {
 		return Summary{}, invalid("replayed response or dependencies differ")
+	}
+	if m.Tool == "read_mobility_flows" {
+		var q flows.Request
+		if err := json.Unmarshal(request, &q); err != nil {
+			return Summary{}, err
+		}
+		if err := flows.VerifyRebuild(context.Background(), stage, q.SnapshotID); err != nil {
+			return Summary{}, err
+		}
 	}
 	if _, err := os.Lstat(root); !os.IsNotExist(err) {
 		return Summary{}, invalid("destination appeared during verification")

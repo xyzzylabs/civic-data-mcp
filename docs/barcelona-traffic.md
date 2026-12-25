@@ -19,12 +19,41 @@ jq '. + {id_tram:"3",offset:64,limit:4}' examples/traffic/trams.json |
 CIVIC_TRAFFIC_STORE="$store" go test -count=1 -v -run TestBarcelonaAprilTraffic ./internal/traffic
 ```
 
-Each import emits a `read_traffic` request. Pass it unchanged to the CLI or as MCP arguments to `bin/civic-data-mcp -store "$store"`. Every replay verifies the native [snapshot](sources.md) manifests, source bytes and indexes, checks the field definitions against the data set and monthly distribution, then scans the source. It never fetches a URL. An import can leave individually verified snapshots if a later consistency check fails. No request is emitted on failure.
+Each import emits a `read_traffic` request. Pass it unchanged to the CLI or as MCP arguments to `bin/civic-data-mcp -store "$store"`. Every replay verifies the native [snapshot](sources.md) manifests, source bytes and indexes, checks the field definitions against the data set and monthly distribution, then reads the verified monthly index. The first call scans the CSV. It never fetches a URL. An import can leave individually verified snapshots if a later consistency check fails. No request is emitted on failure.
 
 - The reader requires `road_clock` set to `Europe/Madrid`. The city labels `data` as a record date. The observed encoding is `YYYYMMDDhhmmss` without offset. Local time is an assumption. Ambiguous and nonexistent hours are excluded. `first_label` and `last_label` are original timestamps, including no-data records.
-- Set `offset` to elapsed hours from local month start and `limit` to 1–20. Follow `next_offset` when present. Hour starts include the assumed UTC offset. Gap ends are exclusive. `no_rows` distinguishes absent reports from `no_current` hours containing only unusable reports. One current observation suffices for presence. No interpolation or forecast fills gaps.
+- Set `offset` to elapsed hours from local month start and `limit` to 1–20. Follow `next_offset` when present. Hour starts include the assumed UTC offset. Gap ends are exclusive. `no_rows` indicates absent reports, `no_current` indicates only unusable reports and `ambiguous_local_hour` marks both elapsed hours when a selected source label cannot be assigned uniquely at the October clock change. `excluded_clock_rows` counts excluded rows once. Nonexistent spring clock labels have no elapsed-hour slot. One current observation suffices for presence. No interpolation or forecast fills gaps.
 - An optional `id_tram` selects an exact numeric string and preserves leading zeroes. TRAMS additionally returns the selected line as longitude/latitude pairs when available. Missing or invalid lines remain unlocated. Geometry counts cover the full reference. `missing_ids` covers the selection. The reference has no verified effective date or direction for April.
-- Monthly summaries and gaps cover the entire selection regardless of page length. Both sources count observations. They cannot establish vehicle volumes, exposure at a venue or causality. Each native input is limited to 48 MiB and 2.5 million rows. The reader permits 4,096 IDs and 16 KiB per coordinate field. Duplicate road keys, repeated ID/timestamp pairs, unknown states and unexpected availability flags fail closed.
+- Monthly summaries and gaps cover the entire selection regardless of page length. Both sources count observations. They cannot establish vehicle volumes, exposure at a venue or causality. Native inputs have a 48 MiB and 2.5 million row limit with the one byte-limit exception below. The reader permits 4,096 IDs and 16 KiB per coordinate field. Duplicate road keys, repeated ID/timestamp pairs, unknown states and unexpected availability flags fail closed.
+
+## May through December 2024
+
+All 16 additional editions use the standard importer. Keep a separate private folder containing `pins.json` in the [same format](../examples/traffic/pins.json) and a `raw` subdirectory with both CKAN responses, the road reference and the monthly CSVs. The [edition registry](../internal/tabular/editions.go) records the exact monthly filenames and publisher download URLs. The December 24, 2026 verification used Open Data BCN [TRAMS](https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=8319c2b1-4c21-4962-9acd-6db4c5ff1148) and [ITINERARIS](https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=1dffc2aa-882e-4765-bb98-9f77e1b21d4a). Supply trusted pins independently from the files. Use a fresh private destination.
+
+```sh
+set -eu
+umask 077
+store=$(mktemp -d)
+mkdir "$store/imports"
+for f in "$captures"/raw/2024_0[5-9]_*.csv "$captures"/raw/2024_1[0-2]_*.csv; do
+  bin/civic-traffic -store "$store" -manifest "$captures/pins.json" \
+    -archive "$f" > "$store/imports/$(basename "$f").json"
+done
+jq -s . "$store"/imports/*.json > "$store/requests.json"
+CIVIC_BIN="$PWD/bin" CIVIC_TRAFFIC_HISTORY="$store" \
+  go test -count=1 -timeout 15m -v -run TestBarcelonaTrafficHistoryStdio ./integration
+```
+
+Two [edition-specific checks](../internal/tabular/traffic_editions.go) require the exact file name, SHA-256, byte count and a public native capture. They do not apply to a new revision or a custom pack.
+
+- May TRAMS permits exactly 50,792,101 bytes.
+- June ITINERARIS contains a second header and three identical 78-row blocks at 20240601080555. The reader verifies each line byte for byte, retains one header and one block in the read view, and preserves every original byte in the snapshot. The receipt includes `+exact-prefix-v1`. The resulting index has 307,008 data rows.
+
+In these captures each series has current data in 5,765 of 5,881 elapsed hours, with 114 absent hours and two ambiguous hours per series. The missing hours differ across the two series. The clock assumption excludes 2,660 TRAMS and 468 ITINERARIS rows on October 27. The reference omits TRAMS IDs 535–539 throughout. Neither the timestamp zone nor historical validity of the roads is established by these checks.
+
+## Repeated reads
+
+The process keeps two recent monthly indexes shared across pages and segment selections. Each key includes the three content-addressed snapshot IDs and the assumed clock. The index stores hourly totals and compact observations by exact source ID. The first scan validates the entire edition, including duplicates outside a requested segment. Every subsequent call rehashes the original source and index files and checks dictionaries and any supplied geometry before serving results. A segment lookup reduces only that ID's observations. A standalone CLI invocation starts with a cold cache. The MCP server reuses the index between calls. Nothing is written to a store by a read.
 
 ## Interpretation and independent April checks
 

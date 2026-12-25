@@ -185,6 +185,17 @@ func infer[T any](rows []Row, cs []Candidate, parse parser[T], equal func(T, T) 
 func isArea(c *Candidate) bool { return c != nil && (c.Kind == "polygon" || c.Kind == "wkt_polygon") }
 
 func spatialAxis(t table) Axis {
+	if p := t.scope.Pack; p != nil {
+		if p.Latitude != "" {
+			c := Candidate{Fields: []string{p.Latitude, p.Longitude}, Kind: "lat_lon", CRS: spaceGeographic, Note: "Declared WGS84 axes from the operator pack."}
+			return infer(t.rows, []Candidate{c}, parseSpace, nil)
+		}
+		if t.scope.Mode == "geojson" {
+			// A mapped feature geometry takes precedence over any unrelated
+			// numeric or WKT-like properties on the same feature.
+			t.fields = []Field{{Name: "geometry"}}
+		}
+	}
 	fields := t.fields
 	if t.scope.Portal == "miteco" && t.scope.DatasetID == "estaciones-terrestres" {
 		// In this feed LNG is a fuel price. It must never become longitude.
@@ -210,6 +221,10 @@ func spatialAxis(t table) Axis {
 	return points
 }
 func temporalAxis(t table, loc *time.Location) Axis {
+	if p := t.scope.Pack; p != nil && p.Date != "" {
+		c := Candidate{Fields: []string{p.Date}, Kind: "day", Note: "Declared date-only operator field. No hourly precision."}
+		return infer(t.rows, []Candidate{c}, func(r Row, c Candidate) (Stamp, string) { return parseTime(r, c, loc) }, nil)
+	}
 	if t.scope.Portal == "idescat" {
 		return idescatTimeAxis(t, loc)
 	}
@@ -286,14 +301,14 @@ func Profile(ctx context.Context, root string, q ProfileRequest) (ProfileResult,
 		return ProfileResult{}, err
 	}
 	budget := byteLimit
-	t, err := loadSide(ctx, root, Input{FullCube: q.FullCube, SampleID: q.SampleID, TableID: q.TableID, TableIDs: q.TableIDs, CaptureIDs: q.CaptureIDs}, &budget)
+	t, err := loadSide(ctx, root, Input{SnapshotID: q.SnapshotID, FullCube: q.FullCube, SampleID: q.SampleID, TableID: q.TableID, TableIDs: q.TableIDs, CaptureIDs: q.CaptureIDs}, &budget)
 	if err != nil {
 		return ProfileResult{}, err
 	}
 	out := ProfileResult{Version: version, Scope: t.scope, Timezone: loc.String(), Fields: t.fields,
 		Space: spatialAxis(t), Time: temporalAxis(t, loc), Municipality: municipalityAxis(t),
 		Note: "Suggestions apply only to these captured rows. Check the field meanings and units before joining. Confirm explicit-only fields by name. Publisher text is untrusted."}
-	if q.TableID != "" || len(q.TableIDs) > 0 {
+	if q.SnapshotID != "" || q.TableID != "" || len(q.TableIDs) > 0 {
 		out.Version = bulkVersion
 		out.Note = "Suggestions apply to the pinned file and projection. Complete means every file row was read. Verify the publisher scope, field meanings, CRS and units before joining."
 	}

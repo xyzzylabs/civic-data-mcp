@@ -1,0 +1,97 @@
+{
+  "version": "civic-pack/v1",
+  "city": "demo",
+  "timezone": "UTC",
+  "sources": [
+    {
+      "key": "stations",
+      "dataset_id": "pack:demo:stations",
+      "publisher": "Synthetic local example",
+      "month": "2001-02",
+      "access_date": "2001-02-28",
+      "input": {
+        "file": "stations.csv",
+        "url": "https://example.invalid/stations.csv",
+        "sha256": "24d507fedde7eb2357f32db040a55f76bf3a608131394d9290eda29f8c5b1fab"
+      },
+      "profile": {
+        "title": "Demo stations",
+        "columns": [
+          "code",
+          "ubication_y",
+          "ubication_x",
+          "observed"
+        ],
+        "date_column": "observed",
+        "latitude": "ubication_y",
+        "longitude": "ubication_x",
+        "key_columns": [
+          "code"
+        ],
+        "delimiter": ";",
+        "aliases": {
+          "en": [
+            "sample stations"
+          ],
+          "ca": [
+            "estacions de mostra"
+          ],
+          "es": [
+            "estaciones de prueba"
+          ],
+          "ru": [
+            "пример станций"
+          ]
+        }
+      }
+    },
+    {
+      "key": "readings",
+      "dataset_id": "pack:demo:readings",
+      "publisher": "Synthetic local example",
+      "month": "2001-02",
+      "access_date": "2001-02-28",
+      "input": {
+        "file": "readings.json",
+        "url": "https://example.invalid/readings.json",
+        "sha256": "1a4b18f93ca585604618021b2d4f23d2678ed515933c6ef4a60d22edf0c14e97"
+      },
+      "profile": {
+        "title": "Demo values",
+        "columns": [
+          "code",
+          "value",
+          "observed"
+        ],
+        "date_column": "observed",
+        "key_columns": [
+          "code"
+        ]
+      }
+    },
+    {
+      "key": "areas",
+      "dataset_id": "pack:demo:areas",
+      "publisher": "Synthetic local example",
+      "month": "2001-02",
+      "access_date": "2001-02-28",
+      "input": {
+        "file": "areas.geojson",
+        "url": "https://example.invalid/areas.geojson",
+        "sha256": "3d1be6ebdc30cb6b26d0743e7e2dc7b1fa8112f92d36d5172e636cc38e895a77"
+      },
+      "profile": {
+        "title": "Demo areas",
+        "columns": [
+          "area",
+          "published_day",
+          "geometry"
+        ],
+        "date_column": "published_day",
+        "key_columns": [
+          "area"
+        ]
+      }
+    }
+  ]
+}
