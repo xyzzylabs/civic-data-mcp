@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 // BatchCapture retains one verified page for an offline catalog sweep.
@@ -108,7 +108,7 @@ func (a *BatchCapture) Check(ctx context.Context, b *BatchCapture, q Request) (B
 	if err := ctx.Err(); err != nil {
 		return BatchResult{}, err
 	}
-	if !a.accepts(q.Left) || !b.accepts(q.Right) || a.id == b.id || q.StreamLeft || q.UniquePairs || q.ExcludeSuspectDates || q.IncludeIntersection ||
+	if !a.accepts(q.Left) || !b.accepts(q.Right) || a.id == b.id || q.DiskIndex || q.StreamLeft || q.UniquePairs || q.ExcludeSuspectDates || q.IncludeIntersection ||
 		q.Start != "" || q.End != "" || q.TerritoryCode != "" || len(q.TerritoryTableIDs) != 0 || q.Offset != 0 || q.Limit < 0 || q.Limit > 20 ||
 		q.SpatialPredicate != "" && q.SpatialPredicate != "intersects" || q.PairRadiusM != 0 && !(q.PairRadiusM >= 1 && q.PairRadiusM <= 10000) {
 		return BatchResult{}, invalid("expected a catalog suggestion for the two verified pages")

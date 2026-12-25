@@ -12,16 +12,16 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/barcelona/railbike"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/spain/rail"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/weather"
 	"github.com/xyzzylabs/civic-data-mcp/internal/bundle"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/packs"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portalcatalog"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portaljoin"
-	"github.com/xyzzylabs/civic-data-mcp/internal/rail"
-	"github.com/xyzzylabs/civic-data-mcp/internal/railbike"
 	"github.com/xyzzylabs/civic-data-mcp/internal/service"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/tabular"
-	"github.com/xyzzylabs/civic-data-mcp/internal/weather"
 )
 
 const usage = `Usage:
@@ -60,6 +60,10 @@ const usage = `Usage:
   civic -store NEW_DIR import_replay -archive FILE.zip -sha256 HEX
   civic -store DIR import_gbfs -information FILE -status FILE < pins.json
   civic -store DIR import_table -archive FILE < table-pin.json
+  civic -store DIR [-online] expand_catalog -matrix-store DIR -out NEW_STORE [-samples DIR] < request.json
+  civic -store NEW_STORE replay_catalog_expansion -matrix-store DIR < expansion.json
+  civic -store NEW_STORE read_catalog_expansion < filters.json
+  civic -store NEW_STORE assess_join_quality < joint-keys.json
   civic -store DIR verify_catalog -out MATRIX_STORE < sweep.json
   civic -store MATRIX_STORE read_catalog_matrix < filters.json
   civic -store DIR export_parquet -out NEW.parquet < table.json
@@ -145,6 +149,12 @@ func run(args []string, in io.Reader) (any, error) {
 	}
 	if *store == "" || f.NArg() == 0 {
 		return nil, errors.New("expected -store DIR and a command. Run civic help")
+	}
+	if f.Arg(0) == "expand_catalog" || f.Arg(0) == "replay_catalog_expansion" {
+		if *pack != "" || *measurements != "" {
+			return nil, errors.New("use portal stores only")
+		}
+		return expansionCommand(*store, *online, f.Args(), in)
 	}
 	if f.Arg(0) == "import_pack" {
 		if *pack == "" || *online || *measurements != "" {

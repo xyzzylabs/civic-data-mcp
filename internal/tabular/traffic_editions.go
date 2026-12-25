@@ -3,7 +3,7 @@ package tabular
 import (
 	"bytes"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 // Only exact, verified municipal objects receive a different read policy.

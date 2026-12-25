@@ -10,7 +10,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 func sampleFixture(t *testing.T) (Seed, Result, []byte) {

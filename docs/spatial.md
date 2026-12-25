@@ -217,7 +217,7 @@ CIVIC_BIN="$PWD/bin" go test -count=1 -v ./integration -run '^TestXEMAReferenceS
 
 ## Archived XEMA query
 
-The historical `weather.json` profile accepts the alternate [XEMA query](../internal/weather/source.go)
+The historical `weather.json` profile accepts the alternate [XEMA query](../internal/adapters/weather/source.go)
 with the captured column order and a 15,000 row limit. Supply the Barcelona
 month on import. The April 2024 export captured on 2026-12-18 contains
 8,634 half-hour records across D5, X4 and X8. All lack `codi_estat`.

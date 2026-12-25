@@ -7,9 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/bicing"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters"
 	"github.com/xyzzylabs/civic-data-mcp/internal/catalog"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/geo"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 const version = "portal-join-v1"
@@ -44,7 +45,7 @@ func digest(v any) (string, error) {
 }
 
 func distance(a, b Point) float64 {
-	return (bicing.Run{Lat: a.Lat, Lon: a.Lon}).Distance(bicing.Run{Lat: b.Lat, Lon: b.Lon})
+	return geo.Distance(a.Lat, a.Lon, b.Lat, b.Lon)
 }
 
 func municipalityCandidates(t table) []Candidate {
@@ -232,14 +233,14 @@ func temporalAxis(t table, loc *time.Location) Axis {
 	if t.scope.SampleID != "" {
 		for i, c := range cs {
 			review := ReviewFields(t.scope.Portal, t.scope.DatasetID, c.Fields)
-			if t.scope.History != nil && annualHistoryOnly(t.scope.DatasetID) && slices.Index(grains, c.Kind) > 0 {
+			if t.scope.History != nil && adapters.AnnualOnly(t.scope.Portal, t.scope.DatasetID) && slices.Index(grains, c.Kind) > 0 {
 				cs[i].Kind = "year"
 				cs[i].Note = "Ambiguous day and month order in the publisher API. Use annual precision. " + cs[i].Note
 			}
 			if review.Manual || !slices.Equal(review.TimeFields, c.Fields) {
 				cs[i].ExplicitOnly = true
 			}
-			if t.scope.Portal == "generalitat" && t.scope.DatasetID == "metd-yv3q" && slices.Equal(c.Fields, []string{"data_crema"}) && c.Kind == "hour" {
+			if c.Kind == "hour" && adapters.DateOnly(t.scope.Portal, t.scope.DatasetID, c.Fields) {
 				cs[i].Kind = "day"
 			}
 			if len(review.Cautions) > 0 {

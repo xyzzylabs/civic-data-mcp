@@ -4,7 +4,7 @@
 set -euo pipefail
 umask 077
 export GOPROXY=off GOWORK=off LC_ALL=C
-export CIVIC_BIN=${CIVIC_BIN:-"$PWD/bin/0.30.0"}
+export CIVIC_BIN=${CIVIC_BIN:-"$PWD/bin/0.34.0"}
 if [[ $# != 4 || ! -f "$1/manifest.json" || ! -d "$2/store" || ! -d "$3" || -e "$4" || -L "$4" ]]; then
   echo 'Usage: bash scripts/check_scaling.sh TRAFFIC_ARCHIVE SCALE_DIRECTORY CATALOG_ROOT NEW_PRIVATE_DIRECTORY' >&2
   exit 2

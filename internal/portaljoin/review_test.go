@@ -3,6 +3,8 @@ package portaljoin
 import (
 	"slices"
 	"testing"
+
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters"
 )
 
 func TestReviewFieldsDecisions(t *testing.T) {
@@ -54,5 +56,26 @@ func TestReviewFieldsScope(t *testing.T) {
 		if got.Manual || len(got.Cautions)+len(got.RejectDates) != 0 || !slices.Equal(got.TimeFields, tc.fields) {
 			t.Errorf("%s/%s %v received unrelated review %+v", tc.portal, tc.dataset, tc.fields, got)
 		}
+	}
+}
+
+func TestPrecisionBoundToPublisher(t *testing.T) {
+	for _, tc := range []struct{ portal, dataset string }{
+		{"barcelona", "9bb28151-ea67-4724-8d59-3c93376cd175"},
+		{"barcelona", "9cefbfa2-bcdf-44a0-b63a-372b48f9da93"},
+		{"barcelona", "181c302f-b866-4566-a3c9-6edfe7f23cf7"},
+		{"aoc", "02e60e3b-5a66-4b64-a20d-8f402991085a"},
+	} {
+		q := QualityInput{Scope: Scope{Portal: tc.portal, DatasetID: tc.dataset}}
+		if !q.BlockSubannual("month") || q.BlockSubannual("year") {
+			t.Fatal(tc)
+		}
+		q.Scope.Portal = "other"
+		if q.BlockSubannual("day") || adapters.AnnualOnly("other", tc.dataset) {
+			t.Fatal("unrelated dataset", tc)
+		}
+	}
+	if adapters.HistoryCaution("generalitat", "375x-2wzk") == "" || adapters.HistoryCaution("other", "375x-2wzk") != "" {
+		t.Fatal("incorrect history scope")
 	}
 }

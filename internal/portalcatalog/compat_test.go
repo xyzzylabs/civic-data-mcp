@@ -8,9 +8,9 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portaljoin"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portals"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
 func compatEntry(t *testing.T, id string, rows ...portaljoin.Row) Entry {

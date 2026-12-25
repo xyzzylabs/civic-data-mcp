@@ -5,7 +5,7 @@ export LC_ALL=C
 export CGO_ENABLED=0
 export GOWORK=off
 export GOPROXY=off
-out=${1:-bin/0.30.0}
+out=${1:-bin/0.34.0}
 if [[ -e "$out" || -L "$out" ]]; then
   echo "Choose a new output directory" >&2
   exit 2
@@ -23,6 +23,18 @@ digest=$(
 if [[ ! "$digest" =~ ^[0-9a-f]{64}$ ]]; then exit 1; fi
 mkdir -p "$(dirname "$out")"
 mkdir "$out"
-go build -trimpath -ldflags "-X github.com/xyzzylabs/civic-data-mcp/internal/service.SourceDigest=$digest" -o "$out/" ./cmd/...
+commands=()
+for dir in ./cmd/*; do
+  case "$dir" in
+    ./cmd/civic-universal|./cmd/civic-universal-mcp|./cmd/civic-barcelona|./cmd/civic-catalonia|./cmd/civic-spain|./cmd/civic-discovery|./cmd/civic-native|./cmd/civic-planner|./cmd/civic-diagnostics|./cmd/civic-evidence|./cmd/civic-weather|./cmd/civic-spatial|./cmd/civic-portals|./cmd/civic-research) continue ;;
+  esac
+  [[ -f "$dir/main.go" ]] && commands+=("$dir")
+done
+go build -trimpath -ldflags "-X github.com/xyzzylabs/civic-data-mcp/internal/service.SourceDigest=$digest" -o "$out/" "${commands[@]}"
 "$out/civic" version
 "$out/civic-data-mcp" -version
+bash scripts/build_universal.sh "$out/universal" barcelona catalonia spain spatial weather portals research discovery native planner diagnostics evidence
+# Ship the reviewed metadata separately. Building never activates a pack.
+mkdir -p "$out/universal/packs/catalonia"
+cp internal/packs/barcelona.json "$out/universal/packs/"
+cp internal/packs/catalonia/*.json "$out/universal/packs/catalonia/"

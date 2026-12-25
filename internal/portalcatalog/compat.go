@@ -3,8 +3,8 @@ package portalcatalog
 import (
 	"slices"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portaljoin"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
 // Suggestion describes compatible fields in the two samples. Join is only

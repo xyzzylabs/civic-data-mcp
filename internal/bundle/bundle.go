@@ -14,8 +14,8 @@ import (
 	"path/filepath"
 	"slices"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/service"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
 const (

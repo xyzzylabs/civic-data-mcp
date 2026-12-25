@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 // Seed describes one frozen portal/dataset pair. Options are ordered probes,

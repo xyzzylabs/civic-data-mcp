@@ -1,6 +1,7 @@
 {
   "version": "civic-pack/v1",
   "city": "vilanova-i-la-geltru",
+  "city_aliases": ["виланова-и-ла-желтру", "виланова-и-ла-гельтру"],
   "name": "Vilanova i la Geltrú",
   "municipality_code": "08307",
   "timezone": "Europe/Madrid",

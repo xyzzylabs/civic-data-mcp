@@ -16,8 +16,8 @@ import (
 	"time"
 	_ "time/tzdata"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/research"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
 const privateHeader = "kind,opaque_id,source_id,utc,local,east_m,north_m,latitude,longitude"

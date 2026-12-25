@@ -1,6 +1,7 @@
 {
   "version": "civic-pack/v1",
   "city": "badalona",
+  "city_aliases": ["бадалона", "бадалоне", "бадалоны"],
   "name": "Badalona",
   "municipality_code": "08015",
   "timezone": "Europe/Madrid",

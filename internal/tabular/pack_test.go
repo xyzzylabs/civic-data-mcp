@@ -3,7 +3,7 @@ package tabular
 import (
 	"testing"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 func TestStrictPackRecords(t *testing.T) {

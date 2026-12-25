@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/bicing"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/barcelona/bicing"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 // Construct tiny content-addressed snapshots without an archive utility.

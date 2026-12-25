@@ -48,7 +48,7 @@ After importing the three groups into one private store, the following commands 
 go build -trimpath -o bin/ ./cmd/civic ./cmd/civic-data-mcp ./cmd/civic-flows ./cmd/civic-traffic ./cmd/civic-gauges
 python3 scripts/check_mobility.py "$STORE"
 CIVIC_BIN="$PWD/bin" CIVIC_MOBILITY_STORE="$STORE" CIVIC_TRAFFIC_STORE="$STORE" \
-  go test -count=1 -race ./internal/flows ./internal/traffic ./internal/gauges ./integration
+  go test -count=1 -race ./internal/adapters/spain/flows ./internal/adapters/barcelona/traffic ./internal/adapters/barcelona/gauges ./integration
 ```
 
 For April expansion, 26 more district archives have corresponding quality files in the ministry listings. The [release review](mitms-flows.md#which-april-files-exist) explains missing dates and storage. Resolve the publisher clock, road legend and historical geometry before assuming exact space-time correspondence.

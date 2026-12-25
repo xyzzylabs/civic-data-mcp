@@ -1,6 +1,7 @@
 {
   "version": "civic-pack/v1",
   "city": "vic",
+  "city_aliases": ["вик", "вике", "вика"],
   "name": "Vic",
   "municipality_code": "08298",
   "timezone": "Europe/Madrid",

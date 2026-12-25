@@ -1,6 +1,7 @@
 {
   "version": "civic-pack/v1",
   "city": "mataro",
+  "city_aliases": ["матаро"],
   "name": "Mataró",
   "municipality_code": "08121",
   "timezone": "Europe/Madrid",

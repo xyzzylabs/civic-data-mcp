@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 func testIdescatTable(levels ...string) string {

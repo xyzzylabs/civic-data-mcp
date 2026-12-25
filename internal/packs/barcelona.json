@@ -1,6 +1,9 @@
 {
   "version": "civic-pack/v1",
   "city": "barcelona",
+  "city_aliases": ["барселона", "барселоне", "барселоны"],
+  "name": "Barcelona",
+  "municipality_code": "08019",
   "timezone": "Europe/Madrid",
   "sources": [
     {
@@ -727,6 +730,1583 @@
           ]
         }
       }
+    }
+  ],
+  "catalog": [
+    {
+      "access_date": "2026-12-24",
+      "aliases": {
+        "ca": [
+          "MITMS",
+          "MITMA",
+          "mitms-district-trips",
+          "fluxos de mobilitat",
+          "viatges per districte",
+          "viatges entre districtes"
+        ],
+        "en": [
+          "MITMS",
+          "MITMA",
+          "mitms-district-trips",
+          "district flows",
+          "mobility flows",
+          "district trips"
+        ],
+        "es": [
+          "MITMS",
+          "MITMA",
+          "mitms-district-trips",
+          "flujos de movilidad",
+          "viajes por distrito",
+          "viajes entre distritos"
+        ],
+        "ru": [
+          "MITMS",
+          "MITMA",
+          "mitms-district-trips",
+          "поездки между районами",
+          "потоки мобильности",
+          "поездки по районам"
+        ]
+      },
+      "dataset_id": "mitms-district-trips",
+      "metadata_url": "https://movilidad-opendata.mitma.es/",
+      "original_name": "mitms-district-trips",
+      "original_title": "MITMS district origin-destination trips",
+      "publisher": "MITMS",
+      "publisher_aliases": [
+        "MITMA"
+      ]
+    },
+    {
+      "access_date": "2026-12-23",
+      "aliases": {
+        "ca": [
+          "carrers"
+        ],
+        "en": [
+          "streets"
+        ],
+        "es": [
+          "callejero"
+        ],
+        "ru": [
+          "улицы"
+        ]
+      },
+      "dataset_id": "d7802fd1-cdfb-4562-9148-d18722d7e2d8",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=d7802fd1-cdfb-4562-9148-d18722d7e2d8",
+      "original_name": "carrerer",
+      "original_title": "Barcelona street directory",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-12-23",
+      "aliases": {
+        "ca": [
+          "adreces"
+        ],
+        "en": [
+          "building addresses"
+        ],
+        "es": [
+          "direcciones"
+        ],
+        "ru": [
+          "адреса"
+        ]
+      },
+      "dataset_id": "25752522-3528-4c14-b68d-5f09a3e393bd",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=25752522-3528-4c14-b68d-5f09a3e393bd",
+      "original_name": "llista-adreces-edificis",
+      "original_title": "Barcelona building addresses",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-12-23",
+      "aliases": {
+        "ca": [
+          "punts d'interès"
+        ],
+        "en": [
+          "landmarks"
+        ],
+        "es": [
+          "puntos de interés"
+        ],
+        "ru": [
+          "достопримечательности"
+        ]
+      },
+      "dataset_id": "462e7ea8-aa84-4892-b93f-3bc9ab8e5b4b",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=462e7ea8-aa84-4892-b93f-3bc9ab8e5b4b",
+      "original_name": "punts-interes-turistic",
+      "original_title": "Barcelona points of interest",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-12-18",
+      "aliases": {
+        "ca": [
+          "meteorologia del port",
+          "dispensari",
+          "meteorologia horària",
+          "meteorologia",
+          "temperatura",
+          "precipitació",
+          "pluja"
+        ],
+        "en": [
+          "port weather",
+          "dispensari",
+          "hourly weather",
+          "weather",
+          "temperature",
+          "precipitation",
+          "rainfall",
+          "rain",
+          "Dispensari weather",
+          "port rainfall"
+        ],
+        "es": [
+          "meteorología del puerto",
+          "dispensari",
+          "meteorología horaria",
+          "meteorología",
+          "temperatura",
+          "precipitación",
+          "lluvia"
+        ],
+        "ru": [
+          "погода",
+          "дождь",
+          "погода в порту",
+          "dispensari",
+          "осадки",
+          "температура"
+        ]
+      },
+      "dataset_id": "65312eb7-4435-4675-b2ac-854db48c44a1",
+      "metadata_url": "https://opendata.portdebarcelona.cat/es/dataset/65312eb7-4435-4675-b2ac-854db48c44a1",
+      "original_name": "estacio-meteorolgica-dispensari-bosch-i-alsina",
+      "original_title": "Estación meteorológica Dispensari Bosch i Alsina",
+      "publisher": "Autoritat Portuària de Barcelona",
+      "publisher_aliases": [
+        "Port de Barcelona"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "meteorologia diària",
+          "dades meteorològiques diàries",
+          "meteorologia"
+        ],
+        "en": [
+          "daily weather",
+          "daily meteorological data",
+          "weather"
+        ],
+        "es": [
+          "meteorología diaria",
+          "datos meteorológicos diarios",
+          "meteorología"
+        ],
+        "ru": [
+          "погода по дням"
+        ]
+      },
+      "dataset_id": "cf1de5ca-9d1c-424c-9543-8ab23e7f478e",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=cf1de5ca-9d1c-424c-9543-8ab23e7f478e",
+      "original_name": "mesures-estacions-meteorologiques",
+      "original_title": "Statistical resources of the meteorological stations of the city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "ubicacions de sensors de soroll",
+          "instal·lacions de soroll",
+          "ubicacions de sonòmetres"
+        ],
+        "en": [
+          "noise monitor locations",
+          "noise monitor installations",
+          "noise sensor locations"
+        ],
+        "es": [
+          "ubicaciones de sensores de ruido",
+          "instalaciones de ruido",
+          "ubicaciones de sonómetros"
+        ],
+        "ru": [
+          "датчики шума",
+          "шумомеры"
+        ]
+      },
+      "dataset_id": "cbecfbef-c925-4838-94ff-0c88e7a7b5f5",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=cbecfbef-c925-4838-94ff-0c88e7a7b5f5",
+      "original_name": "xarxasoroll-equipsmonitor-instal",
+      "original_title": "Installations of the environmental noise monitoring network of the city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-12-18",
+      "aliases": {
+        "ca": [
+          "temps meteorològic",
+          "meteorologia horària",
+          "meteorologia",
+          "temperatura",
+          "precipitació",
+          "pluja",
+          "XEMA"
+        ],
+        "en": [
+          "weather",
+          "hourly weather",
+          "temperature",
+          "precipitation",
+          "rainfall",
+          "XEMA",
+          "rain",
+          "XEMA weather",
+          "XEMA rainfall"
+        ],
+        "es": [
+          "tiempo meteorológico",
+          "meteorología horaria",
+          "meteorología",
+          "temperatura",
+          "precipitación",
+          "lluvia",
+          "XEMA"
+        ],
+        "ru": [
+          "погода",
+          "дождь",
+          "xema",
+          "погода xema",
+          "осадки",
+          "температура"
+        ]
+      },
+      "dataset_id": "nzvn-apee",
+      "metadata_url": "https://analisi.transparenciacatalunya.cat/d/nzvn-apee",
+      "original_name": "nzvn-apee",
+      "original_title": "Dades meteorològiques de la XEMA",
+      "publisher": "Servei Meteorològic de Catalunya",
+      "publisher_aliases": [
+        "Meteocat",
+        "Generalitat de Catalunya",
+        "Dades Obertes Catalunya"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "soroll",
+          "nivells de soroll",
+          "soroll ambiental",
+          "contaminació acústica",
+          "sensors de soroll",
+          "monitoratge del soroll",
+          "LAeq",
+          "Dades de la xarxa de monitoratge del soroll ambiental de la ciutat de Barcelona"
+        ],
+        "en": [
+          "noise",
+          "noise levels",
+          "noise monitoring",
+          "environmental noise",
+          "ambient noise",
+          "noise monitors",
+          "noise sensors",
+          "sound levels",
+          "LAeq"
+        ],
+        "es": [
+          "ruido",
+          "niveles de ruido",
+          "ruido ambiental",
+          "contaminación acústica",
+          "sensores de ruido",
+          "monitorización del ruido",
+          "LAeq",
+          "Datos de la red de monitorización del ruido ambiental de la ciudad de Barcelona"
+        ],
+        "ru": [
+          "шум",
+          "шума",
+          "уровень шума",
+          "шумовое загрязнение"
+        ]
+      },
+      "dataset_id": "919d1ce6-6d42-4feb-b2db-3a68ff065b7c",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=919d1ce6-6d42-4feb-b2db-3a68ff065b7c",
+      "original_name": "xarxasoroll-equipsmonitor-dades",
+      "original_title": "Data from the environmental noise monitoring network of the city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "bicing",
+          "bicicletes compartides",
+          "estacions de bicing",
+          "disponibilitat de bicicletes",
+          "bicicletes disponibles",
+          "disponibilitat de bicing",
+          "disponibilitat de bicicletes de bicing",
+          "estat de les estacions",
+          "estat del bicing",
+          "estat de les estacions de bicing",
+          "estat de les estacions del bicing",
+          "estat de les estacions del nou bicing",
+          "bicis",
+          "bicicletes"
+        ],
+        "en": [
+          "bicing",
+          "bike sharing",
+          "bicing stations",
+          "bike availability",
+          "bicycle availability",
+          "available bikes",
+          "available bicycles",
+          "bike station status",
+          "station status",
+          "bicing status",
+          "bicing availability",
+          "bicing station status",
+          "bicing bike availability",
+          "bikes",
+          "bicycles"
+        ],
+        "es": [
+          "bicing",
+          "bicicletas compartidas",
+          "estaciones de bicing",
+          "disponibilidad de bicicletas",
+          "bicicletas disponibles",
+          "disponibilidad de bicing",
+          "disponibilidad de bicicletas de bicing",
+          "estado de estaciones",
+          "estado de las estaciones",
+          "estado del bicing",
+          "estado de las estaciones de bicing",
+          "estado de estaciones de bicing",
+          "estado de estaciones bicing",
+          "disponibilidad de bicis",
+          "bicis disponibles",
+          "Estado de las estaciones del nuevo Bicing de la ciudad de Barcelona",
+          "bicis",
+          "bicicletas"
+        ],
+        "ru": [
+          "велосипеды",
+          "велосипедов",
+          "велосипеды bicing",
+          "доступность велосипедов",
+          "bicing",
+          "велопрокат"
+        ]
+      },
+      "dataset_id": "6aa3416d-ce1a-494d-861b-7bd07f069600",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=6aa3416d-ce1a-494d-861b-7bd07f069600",
+      "original_name": "estat-estacions-bicing",
+      "original_title": "New Bicing stations status of Barcelona city",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "bicing",
+          "bicicletes compartides",
+          "estacions de bicing",
+          "informació de les estacions",
+          "informació de les estacions de bicing",
+          "ubicació de les estacions",
+          "ubicació d'estacions",
+          "ubicació de les estacions de bicing",
+          "historial d'ubicacions",
+          "ubicacions de bicing",
+          "informació de les estacions del bicing",
+          "informació de les estacions del nou bicing",
+          "historial d'estacions"
+        ],
+        "en": [
+          "bicing",
+          "bike sharing",
+          "bicing stations",
+          "station information",
+          "station metadata",
+          "station locations",
+          "station location history",
+          "bicing station locations",
+          "bicing station history",
+          "bicing station information",
+          "bicing locations",
+          "bike stations",
+          "bicing station metadata",
+          "bicing station location history",
+          "station history",
+          "bike station locations"
+        ],
+        "es": [
+          "bicing",
+          "bicicletas compartidas",
+          "estaciones de bicing",
+          "información de estaciones",
+          "información de las estaciones",
+          "ubicación de estaciones",
+          "ubicación de las estaciones",
+          "ubicación de las estaciones de bicing",
+          "ubicación de estaciones de bicing",
+          "historial de ubicaciones",
+          "ubicaciones de bicing",
+          "información de las estaciones de bicing",
+          "información de estaciones de bicing",
+          "información de estaciones bicing",
+          "historial de estaciones",
+          "Información de las estaciones del nuevo Bicing de la ciudad de Barcelona"
+        ],
+        "ru": [
+          "станции bicing",
+          "история станций",
+          "расположение станций"
+        ]
+      },
+      "dataset_id": "bd2462df-6e1e-4e37-8205-a4b8e7313b84",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bd2462df-6e1e-4e37-8205-a4b8e7313b84",
+      "original_name": "informacio-estacions-bicing",
+      "original_title": "New Bicing stations information of the city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "estat del trànsit",
+          "estats del trànsit",
+          "trànsit",
+          "trànsit per trams",
+          "estat del trànsit per trams",
+          "trams de trànsit",
+          "TRAMS"
+        ],
+        "en": [
+          "road traffic",
+          "road states",
+          "traffic states",
+          "traffic",
+          "traffic conditions",
+          "road conditions",
+          "traffic segments",
+          "road segments",
+          "TRAMS"
+        ],
+        "es": [
+          "estado del tráfico",
+          "estados de tráfico",
+          "tráfico",
+          "tráfico por tramos",
+          "estado del tránsito",
+          "tramos de tráfico",
+          "tráfico viario",
+          "TRAMS"
+        ],
+        "ru": [
+          "пробки",
+          "трафик",
+          "дорожный трафик",
+          "состояние дорог",
+          "загруженность дорог",
+          "TRAMS"
+        ]
+      },
+      "dataset_id": "8319c2b1-4c21-4962-9acd-6db4c5ff1148",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=8319c2b1-4c21-4962-9acd-6db4c5ff1148",
+      "original_name": "trams",
+      "original_title": "Traffic state information by sections of the city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "geometria de trams",
+          "geometria de carrers",
+          "trams de trànsit",
+          "trams de carrer",
+          "xarxa viària",
+          "relació de trams"
+        ],
+        "en": [
+          "road geometry",
+          "traffic geometry",
+          "road segment geometry",
+          "road segments",
+          "street sections",
+          "street geometry",
+          "road network"
+        ],
+        "es": [
+          "geometría de tramos",
+          "geometría de calles",
+          "tramos de tráfico",
+          "tramos de calle",
+          "red viaria",
+          "relación de tramos"
+        ],
+        "ru": [
+          "геометрия дорог",
+          "участки дорог"
+        ]
+      },
+      "dataset_id": "1090983a-1c40-4609-8620-14ad49aae3ab",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=1090983a-1c40-4609-8620-14ad49aae3ab",
+      "original_name": "transit-relacio-trams",
+      "original_title": "Street sections relations of the public road of the city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "temps de trajecte",
+          "temps de viatge",
+          "trànsit",
+          "temps de recorregut",
+          "itineraris de trànsit",
+          "temps de desplaçament",
+          "ITINERARIS"
+        ],
+        "en": [
+          "travel times",
+          "travel time",
+          "traffic",
+          "road travel times",
+          "route travel times",
+          "traffic routes",
+          "traffic itineraries",
+          "itineraries",
+          "ITINERARIS"
+        ],
+        "es": [
+          "tiempos de viaje",
+          "tiempo de viaje",
+          "tráfico",
+          "tiempo de recorrido",
+          "tiempos de recorrido",
+          "itinerarios",
+          "itinerarios de tráfico",
+          "ITINERARIS"
+        ],
+        "ru": [
+          "время в пути",
+          "время проезда",
+          "ITINERARIS"
+        ]
+      },
+      "dataset_id": "1dffc2aa-882e-4765-bb98-9f77e1b21d4a",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=1dffc2aa-882e-4765-bb98-9f77e1b21d4a",
+      "original_name": "itineraris",
+      "original_title": "Traffic state information in the city of Barcelona by sections. Real time data, in relation to average time and 15 minute prediction.",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "ubicació dels aforaments",
+          "ubicacions dels aforaments",
+          "aforaments",
+          "aforaments de mobilitat",
+          "aforaments de trànsit",
+          "comptadors de bicicletes",
+          "comptadors de trànsit",
+          "punts d'aforament"
+        ],
+        "en": [
+          "traffic counter locations",
+          "mobility counter locations",
+          "traffic counters",
+          "mobility counters",
+          "bicycle counters",
+          "counter locations",
+          "traffic gauges",
+          "bike counters"
+        ],
+        "es": [
+          "ubicación de aforos",
+          "ubicaciones de aforos",
+          "aforos",
+          "aforos de movilidad",
+          "aforos de tráfico",
+          "contadores de bicicletas",
+          "contadores de tráfico",
+          "puntos de aforo"
+        ],
+        "ru": [
+          "расположение счётчиков",
+          "расположение счетчиков"
+        ]
+      },
+      "dataset_id": "2cdafd00-e37a-424e-a524-b551cd09052d",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=2cdafd00-e37a-424e-a524-b551cd09052d",
+      "original_name": "aforaments-descriptiu",
+      "original_title": "Mobility gauging equipment of the city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "dades d'aforament",
+          "valors d'aforament",
+          "aforaments",
+          "aforaments de mobilitat",
+          "aforaments de trànsit",
+          "comptadors de bicicletes",
+          "comptadors de trànsit",
+          "detall d'aforaments",
+          "perfils d'aforament"
+        ],
+        "en": [
+          "traffic counts",
+          "mobility counts",
+          "traffic counters",
+          "mobility counters",
+          "bicycle counters",
+          "bicycle counts",
+          "traffic gauges",
+          "bike counters",
+          "counter readings",
+          "gauge profiles"
+        ],
+        "es": [
+          "datos de aforo",
+          "valores de aforo",
+          "aforos",
+          "aforos de movilidad",
+          "aforos de tráfico",
+          "contadores de bicicletas",
+          "contadores de tráfico",
+          "detalle de aforos",
+          "perfiles de aforo"
+        ],
+        "ru": [
+          "счётчики",
+          "счетчики",
+          "счётчики движения",
+          "счетчики движения",
+          "профили движения",
+          "профили счётчиков"
+        ]
+      },
+      "dataset_id": "a7a093f1-56ea-4766-a4ba-d6abad68d41d",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=a7a093f1-56ea-4766-a4ba-d6abad68d41d",
+      "original_name": "aforaments-detall",
+      "original_title": "Mobility gauging detail of the city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "districtes",
+          "límits de districtes",
+          "límits dels districtes",
+          "límits administratius",
+          "límits municipals"
+        ],
+        "en": [
+          "districts",
+          "district boundaries",
+          "district polygons",
+          "administrative boundaries",
+          "city boundaries"
+        ],
+        "es": [
+          "distritos",
+          "límites de distritos",
+          "límites de los distritos",
+          "límites administrativos",
+          "límites municipales"
+        ],
+        "ru": [
+          "районы",
+          "границы районов"
+        ]
+      },
+      "dataset_id": "808daafa-d9ce-48c0-925a-fa5afdb1ed41",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=808daafa-d9ce-48c0-925a-fa5afdb1ed41",
+      "original_name": "20170706-districtes-barris",
+      "original_title": "Administrative units of the city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "qualitat de l'aire municipal",
+          "qualitat de l'aire",
+          "contaminació atmosfèrica",
+          "contaminació de l'aire",
+          "estacions de qualitat de l'aire"
+        ],
+        "en": [
+          "municipal air quality",
+          "air quality",
+          "air pollution",
+          "city air quality",
+          "air quality stations"
+        ],
+        "es": [
+          "calidad del aire municipal",
+          "calidad del aire",
+          "contaminación atmosférica",
+          "contaminación del aire",
+          "estaciones de calidad del aire"
+        ],
+        "ru": [
+          "качество воздуха",
+          "загрязнение воздуха"
+        ]
+      },
+      "dataset_id": "0582a266-ea06-4cc5-a219-913b22484e40",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=0582a266-ea06-4cc5-a219-913b22484e40",
+      "original_name": "qualitat-aire-detall-bcn",
+      "original_title": "Air quality data from the measure stations of the city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "consum elèctric",
+          "electricitat",
+          "consum d'electricitat",
+          "consum elèctric per codi postal",
+          "consum d'energia elèctrica"
+        ],
+        "en": [
+          "electricity consumption",
+          "electricity",
+          "power consumption",
+          "electricity by postal code",
+          "electricity usage"
+        ],
+        "es": [
+          "consumo eléctrico",
+          "electricidad",
+          "consumo de electricidad",
+          "consumo eléctrico por código postal",
+          "consumo de energía eléctrica"
+        ],
+        "ru": [
+          "электроэнергия"
+        ]
+      },
+      "dataset_id": "d9479057-781f-42b4-85e6-721bd0284130",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=d9479057-781f-42b4-85e6-721bd0284130",
+      "original_name": "consum-electricitat-bcn",
+      "original_title": "Electricity consumption by postal code, economic sector and time interval in teh city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "incidents municipals",
+          "incidents",
+          "incidències",
+          "incidents policials",
+          "incidents de la guàrdia urbana",
+          "guàrdia urbana"
+        ],
+        "en": [
+          "municipal incidents",
+          "incidents",
+          "police incidents",
+          "city police incidents",
+          "urban guard incidents"
+        ],
+        "es": [
+          "incidencias municipales",
+          "incidentes",
+          "incidencias",
+          "incidentes policiales",
+          "incidentes de la guardia urbana",
+          "guardia urbana"
+        ],
+        "ru": [
+          "происшествия"
+        ]
+      },
+      "dataset_id": "8181e647-083e-48ec-b8a3-68b25b91ab83",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=8181e647-083e-48ec-b8a3-68b25b91ab83",
+      "original_name": "incidents-gestionats-gub",
+      "original_title": "Incidents managed for Guàrdia Urbana  in the city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "agenda cultural municipal",
+          "agenda cultural",
+          "esdeveniments culturals",
+          "calendari cultural",
+          "cultura",
+          "esdeveniments",
+          "actes culturals"
+        ],
+        "en": [
+          "city cultural events",
+          "cultural agenda",
+          "cultural events",
+          "cultural calendar",
+          "culture",
+          "events"
+        ],
+        "es": [
+          "agenda cultural municipal",
+          "agenda cultural",
+          "eventos culturales",
+          "calendario cultural",
+          "cultura",
+          "eventos"
+        ],
+        "ru": [
+          "культурные события"
+        ]
+      },
+      "dataset_id": "2767159c-1c98-46b8-a686-2b25b40cb053",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=2767159c-1c98-46b8-a686-2b25b40cb053",
+      "original_name": "agenda-cultural",
+      "original_title": "Cultural Agenda in the city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "esdeveniments esportius",
+          "agenda esportiva",
+          "calendari esportiu",
+          "activitats esportives",
+          "esports",
+          "esdeveniments",
+          "actes esportius"
+        ],
+        "en": [
+          "sports events",
+          "sports agenda",
+          "sports calendar",
+          "sports activities",
+          "sports",
+          "events"
+        ],
+        "es": [
+          "eventos deportivos",
+          "agenda deportiva",
+          "calendario deportivo",
+          "actividades deportivas",
+          "deportes",
+          "eventos"
+        ],
+        "ru": [
+          "спортивные события"
+        ]
+      },
+      "dataset_id": "286de6ac-00db-47ae-9a8e-18c579cbfc2f",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=286de6ac-00db-47ae-9a8e-18c579cbfc2f",
+      "original_name": "agenda-activitats-esportives",
+      "original_title": "Agenda of  sport activities of the city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "festius municipals",
+          "festius",
+          "dies festius",
+          "calendari laboral",
+          "calendari de festius",
+          "festes laborals"
+        ],
+        "en": [
+          "municipal holidays",
+          "public holidays",
+          "holidays",
+          "holiday calendar",
+          "city holidays",
+          "bank holidays"
+        ],
+        "es": [
+          "festivos municipales",
+          "festivos",
+          "días festivos",
+          "calendario laboral",
+          "calendario de festivos",
+          "fiestas laborales"
+        ],
+        "ru": [
+          "праздники"
+        ]
+      },
+      "dataset_id": "bef03e00-942b-443d-b2e6-d060f5b03cc3",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=bef03e00-942b-443d-b2e6-d060f5b03cc3",
+      "original_name": "calendari-festes-laborals",
+      "original_title": "City of Barcelona's public holidays calendar",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "festes de la ciutat",
+          "festes de ciutat",
+          "festivals",
+          "festes populars",
+          "festes municipals"
+        ],
+        "en": [
+          "city festivals",
+          "city festivities",
+          "festivals",
+          "city celebrations",
+          "local festivals"
+        ],
+        "es": [
+          "fiestas de la ciudad",
+          "fiestas de ciudad",
+          "festivales",
+          "fiestas populares",
+          "fiestas municipales"
+        ],
+        "ru": [
+          "фестивали"
+        ]
+      },
+      "dataset_id": "5a8ea22e-6e37-4867-99c0-ce2febe665b4",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=5a8ea22e-6e37-4867-99c0-ce2febe665b4",
+      "original_name": "dades-festes-ciutat",
+      "original_title": "Data on city festivals in the city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "assistència a festivals",
+          "festivals",
+          "festivals i fires",
+          "públic de festivals",
+          "assistents a festivals"
+        ],
+        "en": [
+          "festival attendance",
+          "festivals",
+          "festivals and fairs",
+          "festival audiences",
+          "fair attendance"
+        ],
+        "es": [
+          "asistencia a festivales",
+          "festivales",
+          "festivales y ferias",
+          "público de festivales",
+          "asistentes a festivales"
+        ],
+        "ru": [
+          "посещаемость фестивалей"
+        ]
+      },
+      "dataset_id": "d35087c8-e863-4b07-bb65-f08ee67d0af7",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=d35087c8-e863-4b07-bb65-f08ee67d0af7",
+      "original_name": "dades-festivals",
+      "original_title": "Cultural festivals and fairs' attendance data in the city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "La Mercè",
+          "Mercè",
+          "assistència a la Mercè",
+          "festes de la Mercè"
+        ],
+        "en": [
+          "La Mercè",
+          "Mercè",
+          "La Mercè attendance",
+          "Mercè festival"
+        ],
+        "es": [
+          "La Mercè",
+          "Mercè",
+          "asistencia a la Mercè",
+          "fiestas de la Mercè"
+        ],
+        "ru": [
+          "ла мерсе"
+        ]
+      },
+      "dataset_id": "f3510ae4-5399-464e-9442-da24c11f3576",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=f3510ae4-5399-464e-9442-da24c11f3576",
+      "original_name": "dades-merce",
+      "original_title": "Attendance at La Mercè city festival in the city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "Festival Grec",
+          "Grec",
+          "assistència al Grec"
+        ],
+        "en": [
+          "Grec Festival",
+          "Grec",
+          "Festival Grec",
+          "Grec attendance"
+        ],
+        "es": [
+          "Festival Grec",
+          "Grec",
+          "asistencia al Grec"
+        ],
+        "ru": [
+          "грек"
+        ]
+      },
+      "dataset_id": "2af2db52-9069-4365-ac25-3f659d525d4a",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=2af2db52-9069-4365-ac25-3f659d525d4a",
+      "original_name": "dades-festival-grec",
+      "original_title": "Data on Grec Festival of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "auditoris",
+          "grans auditoris",
+          "assistència a auditoris",
+          "sales de concerts"
+        ],
+        "en": [
+          "auditoriums",
+          "large auditoriums",
+          "auditorium attendance",
+          "concert halls"
+        ],
+        "es": [
+          "auditorios",
+          "grandes auditorios",
+          "asistencia a auditorios",
+          "salas de conciertos"
+        ],
+        "ru": [
+          "концертные залы"
+        ]
+      },
+      "dataset_id": "5b3109b3-531a-4805-8f61-fcda32fca015",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=5b3109b3-531a-4805-8f61-fcda32fca015",
+      "original_name": "dades-grans-auditoris",
+      "original_title": "Data from the big auditoriums of the city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-12-18",
+      "aliases": {
+        "ca": [
+          "estacions meteorològiques",
+          "metadades d'estacions meteorològiques",
+          "ubicacions d'estacions meteorològiques",
+          "estacions XEMA",
+          "estacions meteorològiques automàtiques"
+        ],
+        "en": [
+          "weather stations",
+          "weather station metadata",
+          "weather station locations",
+          "XEMA stations",
+          "meteorological stations",
+          "automatic weather stations"
+        ],
+        "es": [
+          "estaciones meteorológicas",
+          "metadatos de estaciones meteorológicas",
+          "ubicaciones de estaciones meteorológicas",
+          "estaciones XEMA",
+          "estaciones meteorológicas automáticas"
+        ],
+        "ru": [
+          "метеостанции",
+          "станции xema"
+        ]
+      },
+      "dataset_id": "yqwd-vj5e",
+      "metadata_url": "https://analisi.transparenciacatalunya.cat/d/yqwd-vj5e",
+      "original_name": "yqwd-vj5e",
+      "original_title": "Metadades estacions meteorològiques automàtiques",
+      "publisher": "Servei Meteorològic de Catalunya",
+      "publisher_aliases": [
+        "Meteocat",
+        "Generalitat de Catalunya",
+        "Dades Obertes Catalunya"
+      ]
+    },
+    {
+      "access_date": "2026-12-18",
+      "aliases": {
+        "ca": [
+          "variables meteorològiques",
+          "metadades de variables meteorològiques",
+          "variables XEMA",
+          "codis de variables meteorològiques"
+        ],
+        "en": [
+          "weather variables",
+          "weather variable metadata",
+          "XEMA variables",
+          "meteorological variables",
+          "weather variable codes"
+        ],
+        "es": [
+          "variables meteorológicas",
+          "metadatos de variables meteorológicas",
+          "variables XEMA",
+          "códigos de variables meteorológicas"
+        ],
+        "ru": [
+          "метеопараметры"
+        ]
+      },
+      "dataset_id": "4fb2-n3yi",
+      "metadata_url": "https://analisi.transparenciacatalunya.cat/d/4fb2-n3yi",
+      "original_name": "4fb2-n3yi",
+      "original_title": "Metadades variables meteorològiques",
+      "publisher": "Servei Meteorològic de Catalunya",
+      "publisher_aliases": [
+        "Meteocat",
+        "Generalitat de Catalunya",
+        "Dades Obertes Catalunya"
+      ]
+    },
+    {
+      "access_date": "2026-12-18",
+      "aliases": {
+        "ca": [
+          "qualitat de l'aire regional",
+          "qualitat de l'aire",
+          "contaminació atmosfèrica",
+          "contaminació de l'aire",
+          "estacions de qualitat de l'aire",
+          "XVPCA"
+        ],
+        "en": [
+          "regional air quality",
+          "air quality",
+          "air pollution",
+          "Catalonia air quality",
+          "air quality stations",
+          "XVPCA"
+        ],
+        "es": [
+          "calidad del aire regional",
+          "calidad del aire",
+          "contaminación atmosférica",
+          "contaminación del aire",
+          "estaciones de calidad del aire",
+          "XVPCA"
+        ],
+        "ru": [
+          "качество воздуха",
+          "xvpca"
+        ]
+      },
+      "dataset_id": "tasf-thgu",
+      "metadata_url": "https://analisi.transparenciacatalunya.cat/d/tasf-thgu",
+      "original_name": "tasf-thgu",
+      "original_title": "Qualitat de l’aire als punts de mesurament automàtics de la Xarxa de Vigilància i Previsió de la Contaminació Atmosfèrica",
+      "publisher": "Departament de Territori, Habitatge i Transició Ecològica",
+      "publisher_aliases": [
+        "Generalitat de Catalunya",
+        "Dades Obertes Catalunya"
+      ]
+    },
+    {
+      "access_date": "2026-12-18",
+      "aliases": {
+        "ca": [
+          "festius autonòmics",
+          "festius",
+          "dies festius",
+          "calendari laboral",
+          "festius de Catalunya",
+          "festes laborals de Catalunya"
+        ],
+        "en": [
+          "regional holidays",
+          "public holidays",
+          "holidays",
+          "holiday calendar",
+          "Catalonia holidays",
+          "labour calendar"
+        ],
+        "es": [
+          "festivos autonómicos",
+          "festivos",
+          "días festivos",
+          "calendario laboral",
+          "festivos de Cataluña",
+          "calendario laboral de Cataluña"
+        ],
+        "ru": [
+          "праздники каталонии"
+        ]
+      },
+      "dataset_id": "yf2b-mjr6",
+      "metadata_url": "https://analisi.transparenciacatalunya.cat/d/yf2b-mjr6",
+      "original_name": "yf2b-mjr6",
+      "original_title": "Calendari laboral de Catalunya",
+      "publisher": "Departament d'Empresa i Treball",
+      "publisher_aliases": [
+        "Generalitat de Catalunya",
+        "Dades Obertes Catalunya"
+      ]
+    },
+    {
+      "access_date": "2026-12-18",
+      "aliases": {
+        "ca": [
+          "festius locals",
+          "festius",
+          "dies festius",
+          "festes locals",
+          "calendari de festes locals"
+        ],
+        "en": [
+          "local holidays",
+          "public holidays",
+          "holidays",
+          "holiday calendar",
+          "local holiday calendar"
+        ],
+        "es": [
+          "festivos locales",
+          "festivos",
+          "días festivos",
+          "fiestas locales",
+          "calendario de fiestas locales"
+        ],
+        "ru": [
+          "местные праздники"
+        ]
+      },
+      "dataset_id": "b4eh-r8up",
+      "metadata_url": "https://analisi.transparenciacatalunya.cat/d/b4eh-r8up",
+      "original_name": "b4eh-r8up",
+      "original_title": "Calendari de festes locals a Catalunya",
+      "publisher": "Departament d'Empresa i Treball",
+      "publisher_aliases": [
+        "Generalitat de Catalunya",
+        "Dades Obertes Catalunya"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "agenda cultural de Catalunya",
+          "agenda cultural",
+          "esdeveniments culturals",
+          "calendari cultural",
+          "cultura",
+          "esdeveniments",
+          "actes culturals",
+          "agenda cultural per ubicacions"
+        ],
+        "en": [
+          "Catalonia cultural events",
+          "cultural agenda",
+          "cultural events",
+          "cultural calendar",
+          "culture",
+          "events",
+          "cultural agenda by location"
+        ],
+        "es": [
+          "agenda cultural de Cataluña",
+          "agenda cultural",
+          "eventos culturales",
+          "calendario cultural",
+          "cultura",
+          "eventos",
+          "agenda cultural por ubicación"
+        ],
+        "ru": [
+          "культура каталонии"
+        ]
+      },
+      "dataset_id": "rhpv-yr4f",
+      "metadata_url": "https://analisi.transparenciacatalunya.cat/d/rhpv-yr4f",
+      "original_name": "rhpv-yr4f",
+      "original_title": "Agenda cultural de Catalunya (per localitzacions)",
+      "publisher": "Agenda Cultural",
+      "publisher_aliases": [
+        "Generalitat de Catalunya",
+        "Dades Obertes Catalunya"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "passatgers del port",
+          "tràfic de passatgers",
+          "tràfic portuari de passatgers",
+          "passatgers de creuers",
+          "tràfic portuari"
+        ],
+        "en": [
+          "port passengers",
+          "passenger traffic",
+          "port passenger traffic",
+          "cruise passengers",
+          "port traffic"
+        ],
+        "es": [
+          "pasajeros del puerto",
+          "tráfico de pasajeros",
+          "tráfico portuario de pasajeros",
+          "pasajeros de cruceros",
+          "tráfico portuario"
+        ],
+        "ru": [
+          "пассажиры порта"
+        ]
+      },
+      "dataset_id": "4165236c-3275-402e-9d98-593e36fb0ef6",
+      "metadata_url": "https://opendata.portdebarcelona.cat/api/3/action/package_show?id=4165236c-3275-402e-9d98-593e36fb0ef6",
+      "original_name": "estadistiques-de-trfic-de-passatgers",
+      "original_title": "Estadístiques de tràfic de passatgers",
+      "publisher": "Autoritat Portuària de Barcelona",
+      "publisher_aliases": [
+        "Port de Barcelona"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "vaixells del port",
+          "tràfic de vaixells",
+          "trànsit de vaixells",
+          "vaixells",
+          "tràfic portuari"
+        ],
+        "en": [
+          "port vessels",
+          "vessel traffic",
+          "ship traffic",
+          "ships",
+          "vessels",
+          "port traffic"
+        ],
+        "es": [
+          "buques del puerto",
+          "tráfico de buques",
+          "tráfico de barcos",
+          "barcos",
+          "buques",
+          "tráfico portuario"
+        ],
+        "ru": [
+          "суда"
+        ]
+      },
+      "dataset_id": "5b8c4bdd-94c0-4273-83b0-bac1e2ee4334",
+      "metadata_url": "https://opendata.portdebarcelona.cat/api/3/action/package_show?id=5b8c4bdd-94c0-4273-83b0-bac1e2ee4334",
+      "original_name": "estadistiques-de-trfic-de-vaixells",
+      "original_title": "Estadístiques de tràfic de vaixells",
+      "publisher": "Autoritat Portuària de Barcelona",
+      "publisher_aliases": [
+        "Port de Barcelona"
+      ]
+    },
+    {
+      "access_date": "2026-05-13",
+      "aliases": {
+        "ca": [
+          "recintes de concerts",
+          "recintes de gran aforament",
+          "assistència a concerts",
+          "concerts",
+          "públic de concerts",
+          "EICUB"
+        ],
+        "en": [
+          "concert venues",
+          "large concert venues",
+          "concert attendance",
+          "concerts",
+          "concert audiences",
+          "EICUB"
+        ],
+        "es": [
+          "recintos de conciertos",
+          "recintos de gran aforo",
+          "asistencia a conciertos",
+          "conciertos",
+          "público de conciertos",
+          "EICUB"
+        ],
+        "ru": [
+          "концерты"
+        ]
+      },
+      "dataset_id": "eicub-concerts",
+      "metadata_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=ae47c8bb-d19e-43c0-8a7e-c1a78592f56c",
+      "original_name": "recintes-gran-aforament",
+      "original_title": "Large capacity venues in the city of Barcelona",
+      "publisher": "Ajuntament de Barcelona",
+      "publisher_aliases": [
+        "EICUB",
+        "Open Data BCN"
+      ]
+    },
+    {
+      "access_date": "2026-12-18",
+      "aliases": {
+        "ca": [
+          "resultats de futbol",
+          "partits de futbol",
+          "futbol",
+          "resultats de la lliga",
+          "La Liga",
+          "LaLiga",
+          "partits del FC Barcelona"
+        ],
+        "en": [
+          "football results",
+          "football matches",
+          "football",
+          "soccer results",
+          "La Liga",
+          "LaLiga",
+          "FC Barcelona matches",
+          "football fixtures"
+        ],
+        "es": [
+          "resultados de fútbol",
+          "partidos de fútbol",
+          "fútbol",
+          "resultados de la liga",
+          "La Liga",
+          "LaLiga",
+          "partidos del FC Barcelona"
+        ],
+        "ru": [
+          "футбол"
+        ]
+      },
+      "dataset_id": "fixture-laliga-barcelona",
+      "metadata_url": "https://fixturedownload.com/view/json/la-liga-2024/fc-barcelona",
+      "original_name": "fc-barcelona",
+      "original_title": "FC Barcelona La Liga fixture",
+      "publisher": "Fixture Download",
+      "publisher_aliases": [
+        "FixtureDownload"
+      ]
     }
   ]
 }

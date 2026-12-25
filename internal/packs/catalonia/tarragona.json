@@ -1,6 +1,7 @@
 {
   "version": "civic-pack/v1",
   "city": "tarragona",
+  "city_aliases": ["таррагона", "таррагоне", "таррагоны"],
   "name": "Tarragona",
   "municipality_code": "43148",
   "timezone": "Europe/Madrid",

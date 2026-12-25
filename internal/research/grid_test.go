@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 func TestGridProjection(t *testing.T) {

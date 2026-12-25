@@ -1,5 +1,7 @@
 # Streaming CSV and Parquet analytics and measured compatibility
 
+For 0.31.0, see [two-sided disk joins](disk-joins.md) and [quality checks for portal captures](join-quality.md).
+
 Available offline in 0.30.0 in the `geo`, `research` and `all` profiles. Both transports use the same local registry and input validation. The stdio server accepts identifiers and has no import, output file or SQL parameter. Use the existing [pinned table import](bulk-joins.md#full-tables-partitions-and-equality-joins) from the CLI.
 
 ## Count or summarize

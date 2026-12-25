@@ -18,8 +18,8 @@ import (
 	"time"
 
 	"github.com/peterstace/simplefeatures/geom"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/research"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
 func shape(t *testing.T, code string, x1, x2 float64) district {

@@ -1,6 +1,7 @@
 {
   "version": "civic-pack/v1",
   "city": "girona",
+  "city_aliases": ["gerona", "жирона", "херона", "жироне", "хероне", "жироны", "хероны"],
   "name": "Girona",
   "municipality_code": "17079",
   "timezone": "Europe/Madrid",

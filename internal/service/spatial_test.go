@@ -1,40 +1,20 @@
 package service
 
 import (
+	"bytes"
 	"encoding/json"
 	"math"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/bicing"
-	"github.com/xyzzylabs/civic-data-mcp/internal/equipment"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/barcelona/bicing"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/barcelona/equipment"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/fixture"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/spatial"
 )
-
-func TestElapsedHourPaging(t *testing.T) {
-	for _, tc := range []struct{ a, b, next string }{
-		{"2026-03-29T01:00:00+01:00", "2026-03-29T04:00:00+02:00", "2026-03-29T03:00:00+02:00"},
-		{"2026-10-25T02:00:00+02:00", "2026-10-25T03:00:00+01:00", "2026-10-25T02:00:00+01:00"},
-	} {
-		q := SpatialRequest{Start: tc.a, End: tc.b, Limit: 1, Timezone: "Europe/Madrid"}
-		first, n, rows, next, err := q.window()
-		if err != nil || n != 2 || rows != 1 || next == "" || first.Location().String() != q.Timezone {
-			t.Fatal(first, n, rows, next, err)
-		}
-		q.Cursor = next
-		second, _, _, last, err := q.window()
-		if err != nil || last != "" || second.Format(time.RFC3339) != tc.next || second.Sub(first) != time.Hour {
-			t.Fatal(second, last, err)
-		}
-		q.Radius = 900
-		_, _, _, _, err = q.window()
-		code(t, err, "invalid_request")
-	}
-}
 
 func TestSpatialInvalidInputs(t *testing.T) {
 	base := SpatialRequest{NoiseID: "noise", EquipmentID: "equipment", CRS: "EPSG:4326", Lat: 41.38, Lon: 2.16, Radius: 500, Timezone: "Europe/Madrid", Grain: "hour", Start: "2026-03-29T01:00:00+01:00", End: "2026-03-29T04:00:00+02:00"}
@@ -94,6 +74,7 @@ func TestNoiseOnlySpatialReplay(t *testing.T) {
 	if err != nil || len(receipt.Additional) != 1 || receipt.Additional[0].ID != s.ID {
 		t.Fatal(receipt, err)
 	}
+	checkSpatialReceipt(t, dir, receipt)
 	for _, tool := range Tools {
 		var obj any
 		switch tool.Name {
@@ -137,4 +118,24 @@ func TestNoiseOnlySpatialReplay(t *testing.T) {
 	}
 	_, err = GetEvidence(dir, Lookup{out.EvidenceID})
 	code(t, err, "digest_mismatch")
+}
+
+// Both entry points must serialize identical receipts for every supported prefix.
+func checkSpatialReceipt(t *testing.T, root string, full Receipt) {
+	t.Helper()
+	local, err := spatial.GetEvidence(t.Context(), root, spatial.Lookup{EvidenceID: full.EvidenceID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := json.Marshal(full)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := json.Marshal(local)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got, want) {
+		t.Fatalf("spatial receipt differs from get_evidence for %s", full.EvidenceID)
+	}
 }

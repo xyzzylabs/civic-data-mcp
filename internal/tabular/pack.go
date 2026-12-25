@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 const packParser = "native-pack-table/v1"

@@ -9,11 +9,11 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/spain/rail"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portaljoin"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portals"
-	"github.com/xyzzylabs/civic-data-mcp/internal/rail"
 	"github.com/xyzzylabs/civic-data-mcp/internal/service"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
 // Only content identifiers from the validated query and its verified

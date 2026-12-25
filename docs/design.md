@@ -1,5 +1,7 @@
 # Contract and extension points
 
+See the [package map](architecture.md) for the separation between shared infrastructure, adapters and research workflows.
+
 ## Offline computation
 
 1. Only the operator can import a local ZIP, 7z, CSV, JSON, HTML or iCalendar capture.
@@ -77,7 +79,7 @@ and `evidence_unavailable`. A valid empty window is a successful result.
 ## Adding a source or language
 
 For a flat CSV or JSON dataset, start with a [source pack](packs.md).
-For custom formats, `internal/snapshot.Adapter` supplies the time zone, a descriptor for validated
+For custom formats, `internal/core/snapshot.Adapter` supplies the time zone, a descriptor for validated
 publisher metadata and a reader for a verified local file. The CLI checks [registered table editions](sources.md)
 before routing other inputs to the noise, equipment, Bicing and weather readers.
 `WholeFile` handles annual, reference and mixed-period editions. The matching

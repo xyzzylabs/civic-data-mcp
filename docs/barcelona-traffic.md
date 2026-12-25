@@ -16,7 +16,7 @@ bin/civic -store "$store" read_traffic < examples/traffic/trams.json
 bin/civic -store "$store" read_traffic < examples/traffic/itineraris.json
 jq '. + {id_tram:"3",offset:64,limit:4}' examples/traffic/trams.json |
   bin/civic -store "$store" read_traffic
-CIVIC_TRAFFIC_STORE="$store" go test -count=1 -v -run TestBarcelonaAprilTraffic ./internal/traffic
+CIVIC_TRAFFIC_STORE="$store" go test -count=1 -v -run TestBarcelonaAprilTraffic ./internal/adapters/barcelona/traffic
 ```
 
 Each import emits a `read_traffic` request. Pass it unchanged to the CLI or as MCP arguments to `bin/civic-data-mcp -store "$store"`. Every replay verifies the native [snapshot](sources.md) manifests, source bytes and indexes, checks the field definitions against the data set and monthly distribution, then reads the verified monthly index. The first call scans the CSV. It never fetches a URL. An import can leave individually verified snapshots if a later consistency check fails. No request is emitted on failure.

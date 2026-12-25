@@ -1,6 +1,7 @@
 {
   "version": "civic-pack/v1",
   "city": "olot",
+  "city_aliases": ["олот", "олоте", "олота"],
   "name": "Olot",
   "municipality_code": "17114",
   "timezone": "Europe/Madrid",

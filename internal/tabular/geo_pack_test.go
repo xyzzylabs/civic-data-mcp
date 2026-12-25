@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 func TestGeoPackProjection(t *testing.T) {

@@ -4,7 +4,7 @@
 set -euo pipefail
 umask 077
 export GOPROXY=off GOWORK=off
-export CIVIC_BIN=${CIVIC_BIN:-"$PWD/bin/0.30.0"}
+export CIVIC_BIN=${CIVIC_BIN:-"$PWD/bin/0.34.0"}
 if [[ $# != 2 || ! -f "$1/manifest.json" || -e "$2" || -L "$2" ]]; then
   echo 'Usage: bash scripts/check_scale.sh ARCHIVE_DIRECTORY NEW_PRIVATE_DIRECTORY' >&2
   exit 2

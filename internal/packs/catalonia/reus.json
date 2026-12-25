@@ -1,6 +1,7 @@
 {
   "version": "civic-pack/v1",
   "city": "reus",
+  "city_aliases": ["реус", "реусе", "реуса"],
   "name": "Reus",
   "municipality_code": "43123",
   "timezone": "Europe/Madrid",

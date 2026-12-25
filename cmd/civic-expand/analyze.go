@@ -14,10 +14,10 @@ import (
 	"slices"
 	"time"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portalcatalog"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portaljoin"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portals"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/tabular"
 )
 

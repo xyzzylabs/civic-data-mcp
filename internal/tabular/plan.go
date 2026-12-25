@@ -1,6 +1,6 @@
 package tabular
 
-import "github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+import "github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 
 // EditionYear returns a publisher edition constraint, if available.
 // Avoid guessing the year from an input filename or an access date.

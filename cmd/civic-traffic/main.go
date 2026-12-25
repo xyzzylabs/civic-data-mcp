@@ -11,7 +11,7 @@ import (
 	"os/signal"
 	"path/filepath"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/traffic"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/barcelona/traffic"
 )
 
 func run(ctx context.Context, args []string) error {

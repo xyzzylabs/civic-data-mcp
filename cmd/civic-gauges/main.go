@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/gauges"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/barcelona/gauges"
 )
 
 func main() {

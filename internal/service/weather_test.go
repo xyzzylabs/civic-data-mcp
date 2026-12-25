@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
-	"github.com/xyzzylabs/civic-data-mcp/internal/weather"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/weather"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 func TestWeatherCoverageReceipt(t *testing.T) {
@@ -52,9 +52,6 @@ func TestWeatherCoverageReceipt(t *testing.T) {
 	}
 	_, err = GetCoverage(dir, q)
 	code(t, err, "unsupported_edition")
-	var l layers
-	err = l.load(dir, SpatialRequest{WeatherID: s.ID, Station: weather.PortStation, Timezone: q.Timezone}, "2026-10")
-	code(t, err, "incompatible_snapshots")
 	q.Start = "2026-10-25T02:00:00+01:00"
 	second, err := GetWeatherCoverage(dir, q)
 	if err != nil || second.Hours != 1 || second.Stations[1].Dry != 0 || second.EvidenceID == v.EvidenceID {

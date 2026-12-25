@@ -6,7 +6,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/rail"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/spain/rail"
 	"github.com/xyzzylabs/civic-data-mcp/internal/service"
 )
 

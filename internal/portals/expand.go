@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 // Expand is an operator-only read of one projected data page from a LoadSeeds

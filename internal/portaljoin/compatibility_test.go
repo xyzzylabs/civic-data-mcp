@@ -9,8 +9,8 @@ import (
 	"testing"
 
 	"github.com/google/jsonschema-go/jsonschema"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portals"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
 func compatCSV(t *testing.T, root, name, data string, fields ...string) Input {

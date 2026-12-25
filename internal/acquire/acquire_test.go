@@ -5,15 +5,15 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"net/netip"
+	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/packs"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/tabular"
 )
 
@@ -142,14 +142,26 @@ func TestDiscoverAndPortal(t *testing.T) {
 		t.Fatal(portal, err)
 	}
 }
-func TestPublicDestinations(t *testing.T) {
-	for _, ip := range []string{"127.0.0.1", "::1", "10.0.1.1", "fc00::1", "::ffff:192.168.10.1", "169.254.169.254", "0.0.0.0", "100.64.1.1", "198.18.1.1", "2001:db8::1"} {
-		if public(netip.MustParseAddr(ip)) {
-			t.Error(ip)
+func TestPinnedRedirectPolicy(t *testing.T) {
+	request := func(raw string) *http.Request {
+		r, err := http.NewRequest(http.MethodGet, raw, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+	src := request("https://example.org/a")
+	allowed := request("https://example.org/b")
+	if err := client.CheckRedirect(allowed, []*http.Request{src, src, src}); err != nil {
+		t.Fatal(err)
+	}
+	for _, dest := range []string{"http://example.org/b", "https://example.com/b", "https://user@example.org/b", "https://example.org/b?token=blocked"} {
+		if client.CheckRedirect(request(dest), []*http.Request{src}) != http.ErrUseLastResponse {
+			t.Fatal(dest)
 		}
 	}
-	if !public(netip.MustParseAddr("8.8.8.8")) {
-		t.Fatal("public ip")
+	if client.CheckRedirect(allowed, []*http.Request{src, src, src, src}) != http.ErrUseLastResponse {
+		t.Fatal("too many redirects")
 	}
 }
 

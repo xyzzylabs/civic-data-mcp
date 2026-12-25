@@ -4,41 +4,11 @@ import (
 	"os"
 	"reflect"
 	"slices"
-	"strings"
 	"testing"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
-	"github.com/xyzzylabs/civic-data-mcp/internal/weather"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/weather"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
-
-func TestPlanPowerScope(t *testing.T) {
-	model := PlanSource{SnapshotID: strings.Repeat("a", 64), Kind: "power", City: "example", Grain: "hour"}
-	air := PlanSource{SnapshotID: strings.Repeat("b", 64), Kind: "air", City: "example", Grain: "day"}
-	for _, tc := range []struct {
-		q                PlanRequest
-		sources          []PlanSource
-		wantGrain, issue string
-	}{
-		{PlanRequest{Grain: "month"}, []PlanSource{model}, "month", ""},
-		{PlanRequest{Station: "AA"}, []PlanSource{model}, "", "unused_station"},
-		{PlanRequest{Lat: 41.9, Lon: 2.1, Radius: 500, Context: true}, []PlanSource{model}, "", "geometry_required"},
-		{PlanRequest{Lat: 41.9, Lon: 2.1, Radius: 500}, []PlanSource{air, model}, "", "context_required"},
-		{PlanRequest{Lat: 41.9, Lon: 2.1, Radius: 500, Context: true}, []PlanSource{air, model}, "day", ""},
-		{PlanRequest{Grain: "hour"}, []PlanSource{model, air}, "", "unsupported_grain"},
-		{PlanRequest{PairRadius: 500, Context: true}, []PlanSource{model, air}, "", "invalid_pairs"},
-	} {
-		tc.q.Month = "2025-04"
-		p := PlanResult{Status: "blocked", Sources: tc.sources}
-		p.municipalJoin(tc.q)
-		if tc.issue != "" {
-			if p.Status != "blocked" || p.Arguments != nil || !slices.ContainsFunc(p.Issues, func(i PlanIssue) bool { return i.Code == tc.issue }) {
-				t.Errorf("%+v wanted %q, got %+v", tc.q, tc.issue, p)
-			}
-		} else if p.Status != "ready" || p.Tool != "join_sources" || p.Arguments == nil || p.Arguments.Grain != tc.wantGrain || p.Arguments.Station != "" {
-			t.Errorf("%+v wanted %q, got %+v", tc.q, tc.wantGrain, p)
-		}
-	}
-}
 
 // Use the pinned April city packs together with the native Barcelona captures.
 func TestPlanPowerApril(t *testing.T) {
@@ -63,7 +33,7 @@ func TestPlanPowerApril(t *testing.T) {
 		if err != nil || p.Tool != "get_weather_coverage" || p.WeatherArguments == nil || p.WeatherArguments.SnapshotID != s.ID || len(p.Sources) != 1 || p.Sources[0].Points || p.Sources[0].Kind != "power" || len(p.Sources[0].Stations) != 0 {
 			t.Fatalf("%s: %+v %v", city, p, err)
 		}
-		c, err := GetWeatherCoverage(root, *p.WeatherArguments)
+		c, err := GetWeatherCoverage(root, Request(*p.WeatherArguments))
 		if err != nil || c.Reanalysis == nil || c.Reanalysis.City != city || c.Hours != 720 || len(c.Stations) != 1 || c.Stations[0].Complete != 720 {
 			t.Fatalf("%s coverage %+v %v", city, c, err)
 		}

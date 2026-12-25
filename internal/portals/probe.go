@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 // Attempt records the actual data URL even for a rejected or empty response.

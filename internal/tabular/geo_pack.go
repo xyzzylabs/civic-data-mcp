@@ -9,7 +9,7 @@ import (
 	"strconv"
 
 	"github.com/peterstace/simplefeatures/geom"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 // geoRecords keeps the publisher's coordinates in one projected column.

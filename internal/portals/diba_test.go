@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 const dibaTestID = "11111111-2222-3333-4444-555555555555"

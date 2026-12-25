@@ -14,9 +14,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/flows"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/spain/flows"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/service"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/tabular"
 )
 

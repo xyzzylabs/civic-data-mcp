@@ -1,6 +1,7 @@
 {
   "version": "civic-pack/v1",
   "city": "terrassa",
+  "city_aliases": ["террасса", "террассе", "террассы"],
   "name": "Terrassa",
   "municipality_code": "08279",
   "timezone": "Europe/Madrid",

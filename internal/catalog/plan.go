@@ -3,7 +3,7 @@ package catalog
 import (
 	"strings"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 // Reference identifiers used by the local query planner.
@@ -20,9 +20,10 @@ func Normalize(s string) string { return normalize(s) }
 // PlanningAliases returns an independent copy. Dataset IDs, names and
 // original titles are valid in every language, as in Search.
 func PlanningAliases(language string) map[string][]string {
+	datasets := configured()
 	out := make(map[string][]string, len(datasets))
 	for _, d := range datasets {
-		out[d.id] = append([]string{d.id, d.name, d.title}, aliases[language][d.id]...)
+		out[d.ID] = append([]string{d.ID, d.Name, d.Title}, d.Aliases[language]...)
 	}
 	return out
 }

@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/packs"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
 func TestPackJoinValidation(t *testing.T) {

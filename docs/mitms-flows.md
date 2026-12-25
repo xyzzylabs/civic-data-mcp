@@ -51,7 +51,7 @@ bin/civic -store "$STORE" read_mobility_flows < examples/flows/unreported.json
 ID=$(jq -r .snapshot_id examples/flows/full-day.json)
 python3 scripts/check_mitms_day.py "$STORE/flows/$ID"
 CIVIC_MITMS_DAY_STORE="$STORE" CIVIC_BIN="$PWD/bin" \
-  go test -count=1 -run 'TestMITMS' ./integration ./internal/flows
+  go test -count=1 -run 'TestMITMS' ./integration ./internal/adapters/spain/flows
 ```
 
 The offline Python verifier uses the full gzip, the independently pinned prefix, the three reference files and decimal arithmetic. It checks all 2,400 cells, the index hash, source counts and geography. The integration test exercises the actual CLI and stdio client/server. The HTTP transport test replays the downloaded files locally without a second national download.

@@ -4,22 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"math"
-	"slices"
 	"strings"
-)
 
-// Bind once on the first nonempty record. The scan always presents later
-// partitions in the same column order, including for reordered headers.
-func csvPositions(fields, names []string) ([]int, error) {
-	pos := make([]int, len(names))
-	for i, k := range names {
-		pos[i] = slices.Index(fields, k)
-		if pos[i] < 0 || strings.TrimSpace(k) == "" || slices.Contains(names[:i], k) {
-			return nil, invalid("unknown or repeated table column")
-		}
-	}
-	return pos, nil
-}
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/tables"
+)
 
 func csvValues(names []string, positions []int, row []string) Row {
 	if len(names) == 0 {
@@ -107,11 +95,11 @@ func streamEquality(ctx context.Context, root string, q Request, emit func(Match
 		if in.FullCube || in.SampleID != "" || in.SnapshotID != "" || len(in.CaptureIDs) != 0 || len(in.files()) == 0 {
 			return Result{}, false, nil
 		}
-		pin, err := readTablePin(root, in.files()[0])
+		pin, err := tables.ReadPin(root, in.files()[0])
 		if err != nil {
 			return Result{}, true, err
 		}
-		if !pin.streamable() {
+		if !pin.Streamable() {
 			return Result{}, false, nil
 		}
 	}

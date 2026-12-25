@@ -17,9 +17,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/bicing"
-	"github.com/xyzzylabs/civic-data-mcp/internal/seven"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/barcelona/bicing"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/seven"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 type bikeSite struct {

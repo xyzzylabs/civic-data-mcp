@@ -11,14 +11,6 @@ import (
 // calendar fields and/or municipality codes. No inferred sample determines
 // the precision or CRS for the rest of the file.
 func streamIndexed(ctx context.Context, root string, q Request, w window, emit func(Match) error) (Result, error) {
-	source := w.loc
-	if q.Left.SourceTimezone != "" {
-		loc, err := zone(q.Left.SourceTimezone)
-		if err != nil {
-			return Result{}, err
-		}
-		source = loc
-	}
 	budget := byteLimit
 	right, err := loadSide(ctx, root, q.Right, &budget)
 	if err != nil {
@@ -29,22 +21,40 @@ func streamIndexed(ctx context.Context, root string, q Request, w window, emit f
 		return Result{}, err
 	}
 	left := Side{Excluded: map[string]int{}}
-	dateLabels, err := streamConventions(ctx, root, q, w, source, &left)
+	scan, width, err := selectedStream(ctx, root, q, w, &left)
 	if err != nil {
 		return Result{}, err
+	}
+	return executeIndexed(ctx, 0, right, q, left, rs, width, keys, emit, scan)
+}
+
+// The stream always reads the input in q.Left. The disk path swaps inputs
+// to reuse all field rules, clock conventions and exclusion accounting.
+func selectedStream(ctx context.Context, root string, q Request, w window, side *Side) (scanLeft, int, error) {
+	source := w.loc
+	if q.Left.SourceTimezone != "" {
+		loc, err := zone(q.Left.SourceTimezone)
+		if err != nil {
+			return nil, 0, err
+		}
+		source = loc
+	}
+	dateLabels, err := streamConventions(ctx, root, q, w, source, side)
+	if err != nil {
+		return nil, 0, err
 	}
 	width := 0
 	if q.assignMunicipality() {
 		width = 6
-	} else if left.Municipality != nil {
-		switch left.Municipality.Kind {
+	} else if side.Municipality != nil {
+		switch side.Municipality.Kind {
 		case "ine5":
 			width = 5
 		case "ine6":
 			width = 6
 		}
 	}
-	return executeIndexed(ctx, 0, right, q, left, rs, width, keys, emit, func(side *Side, probe func(*keyed, Row) error) error {
+	return func(side *Side, probe func(*keyed, Row) error) error {
 		input := streamInput{side: side, row: Row{}, source: source, dateLabels: dateLabels}
 		offset := 0
 		scope, err := scanCSV(ctx, root, q.Left, func(names, values []string) error {
@@ -85,7 +95,7 @@ func streamIndexed(ctx context.Context, root string, q Request, w window, emit f
 			side.Time.Kind = "day"
 		}
 		return nil
-	})
+	}, width, nil
 }
 
 // Two conventions depend on all source rows. An unqualified INE field
@@ -344,7 +354,7 @@ func (s *streamInput) resolveTime(labels []string, q Request) (Stamp, string, er
 		}
 		if !v.offset {
 			if q.Left.SourceTimezone == "" {
-				return Stamp{}, "", invalid("floating streamed timestamps require left.source_timezone")
+				return Stamp{}, "", invalid("floating streamed timestamps require source_timezone on the corresponding input")
 			}
 			if s.dateLabels {
 				return Stamp{At: time.Date(v.t.Year(), v.t.Month(), v.t.Day(), 0, 0, 0, 0, s.source), Grain: "day"}, "", nil

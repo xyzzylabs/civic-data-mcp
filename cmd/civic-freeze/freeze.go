@@ -11,8 +11,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/research"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/tabular"
 )
 

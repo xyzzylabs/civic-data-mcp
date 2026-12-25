@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	fusion "github.com/xyzzylabs/civic-data-mcp/internal/layers"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
 func TestJoinReceiptAndScope(t *testing.T) {
@@ -25,6 +25,7 @@ func TestJoinReceiptAndScope(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(r.Join, &result) {
 		t.Fatal(err)
 	}
+	checkSpatialReceipt(t, root, r)
 	q.Cursor = result.Next
 	q.Where = []fusion.Filter{{Column: "idTram", Equals: "001"}}
 	_, err = JoinSources(root, q)

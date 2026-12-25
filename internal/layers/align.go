@@ -10,11 +10,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/bicing"
-	"github.com/xyzzylabs/civic-data-mcp/internal/equipment"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/barcelona/bicing"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/barcelona/equipment"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/weather"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/tabular"
-	"github.com/xyzzylabs/civic-data-mcp/internal/weather"
 )
 
 const zone = "Europe/Madrid"

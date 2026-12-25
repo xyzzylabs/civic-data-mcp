@@ -1,5 +1,7 @@
 # Large joins, Parquet and catalog verification
 
+In 0.31.0, use [two-sided streaming](disk-joins.md) for large right inputs and [catalog expansion](catalog-expansion.md) to recheck the matched two-axis suggestions.
+
 Version 0.30.0 keeps file paths and writes in the operator CLI. The CLI and MCP stdio server share the read tools. Run the examples from the checkout with jq, a trusted local store and a new private work directory.
 
 ```sh

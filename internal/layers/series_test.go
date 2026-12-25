@@ -6,11 +6,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/bicing"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/barcelona/bicing"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/barcelona/noise"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/weather"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/fixture"
-	"github.com/xyzzylabs/civic-data-mcp/internal/noise"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
-	"github.com/xyzzylabs/civic-data-mcp/internal/weather"
 )
 
 func TestSeriesMonitorHours(t *testing.T) {

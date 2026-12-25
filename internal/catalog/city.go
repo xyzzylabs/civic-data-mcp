@@ -2,42 +2,20 @@ package catalog
 
 import "strings"
 
-// CitySlug accepts official accented names and the corresponding pack slug.
+// CityKey normalizes punctuation and accents without resolving aliases.
+// Use it for stored identities, which a selected pack must never rewrite.
+func CityKey(s string) string {
+	return strings.ReplaceAll(normalize(s), " ", "-")
+}
+
+// CitySlug resolves a user-supplied name using only enabled regional aliases.
+// Canonical slugs and official accents work with no metadata installed.
 func CitySlug(s string) string {
-	slug := strings.ReplaceAll(normalize(s), " ", "-")
-	switch slug {
-	case "gerona", "жирона", "херона", "жироне", "хероне", "жироны", "хероны":
-		return "girona"
-	case "lerida", "льейда", "льеида", "лерида", "льейде", "лериде", "льейды", "лериды":
-		return "lleida"
-	case "таррагона", "таррагоне", "таррагоны":
-		return "tarragona"
-	case "lhospitalet-de-llobregat", "l-hospitalet", "hospitalet-de-llobregat":
-		return "l-hospitalet-de-llobregat"
-	case "бадалона", "бадалоне", "бадалоны":
-		return "badalona"
-	case "матаро":
-		return "mataro"
-	case "сабадель", "сабаделе", "сабаделя":
-		return "sabadell"
-	case "террасса", "террассе", "террассы":
-		return "terrassa"
-	case "реус", "реусе", "реуса":
-		return "reus"
-	case "олот", "олоте", "олота":
-		return "olot"
-	case "вик", "вике", "вика":
-		return "vic"
-	case "гранольерс", "гранольерсе", "гранольерса":
-		return "granollers"
-	case "сан-кугат-дель-вальес", "сан-кугат", "сан-кугате":
-		return "sant-cugat-del-valles"
-	case "виланова-и-ла-желтру", "виланова-и-ла-гельтру":
-		return "vilanova-i-la-geltru"
-	case "оспиталет-де-льобрегат", "л-оспиталет-де-льобрегат", "оспиталет":
-		return "l-hospitalet-de-llobregat"
-	case "барселона", "барселоне", "барселоны":
-		return "barcelona"
+	key := CityKey(s)
+	if r := active.Load(); r != nil {
+		if city := r.cityAliases[key]; city != "" {
+			return city
+		}
 	}
-	return slug
+	return key
 }

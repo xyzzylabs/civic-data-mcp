@@ -13,9 +13,9 @@ import (
 	"time"
 	_ "time/tzdata"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/spain/rail"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portals"
-	"github.com/xyzzylabs/civic-data-mcp/internal/rail"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
 type report struct {

@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/xyzzylabs/civic-data-mcp/internal/catalog"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 const Version = "source-table/v1"

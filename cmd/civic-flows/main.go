@@ -9,7 +9,7 @@ import (
 	"os"
 	"os/signal"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/flows"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/spain/flows"
 )
 
 func main() {

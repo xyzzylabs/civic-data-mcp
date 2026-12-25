@@ -1,6 +1,7 @@
 {
   "version": "civic-pack/v1",
   "city": "lleida",
+  "city_aliases": ["lerida", "льейда", "льеида", "лерида", "льейде", "лериде", "льейды", "лериды"],
   "name": "Lleida",
   "municipality_code": "25120",
   "timezone": "Europe/Madrid",

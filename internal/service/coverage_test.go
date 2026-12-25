@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/barcelona/noise"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/fixture"
-	"github.com/xyzzylabs/civic-data-mcp/internal/noise"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
 func code(t *testing.T, err error, want string) {

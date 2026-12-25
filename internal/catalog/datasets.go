@@ -1,7 +1,5 @@
 package catalog
 
-import "strings"
-
 const (
 	PortID         = "65312eb7-4435-4675-b2ac-854db48c44a1"
 	PortPublisher  = "Autoritat Portuària de Barcelona"
@@ -44,99 +42,32 @@ const (
 	FixturesID = "fixture-laliga-barcelona"
 )
 
-type origin struct {
-	publisher, template, accessed string
-	aliases                       []string
-}
-
-func (o origin) accepts(filter string) bool {
-	if filter == "" || normalize(o.publisher) == filter {
-		return true
-	}
-	for _, a := range o.aliases {
-		if normalize(a) == filter {
-			return true
-		}
-	}
-	return false
-}
-
-const (
-	bcnTemplate    = "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id={id}"
-	regionTemplate = "https://analisi.transparenciacatalunya.cat/d/{id}"
-	catalogDate    = "2026-05-13"
-	captureDate    = "2026-12-18"
-)
-
-var (
-	bcnPlaces   = origin{publisher, bcnTemplate, "2026-12-23", []string{"Open Data BCN"}}
-	bcn         = origin{publisher, bcnTemplate, catalogDate, []string{"Open Data BCN"}}
-	port        = origin{PortPublisher, "https://opendata.portdebarcelona.cat/api/3/action/package_show?id={id}", catalogDate, []string{"Port de Barcelona"}}
-	dispensari  = origin{PortPublisher, "https://opendata.portdebarcelona.cat/es/dataset/{id}", captureDate, port.aliases}
-	meteo       = origin{"Servei Meteorològic de Catalunya", regionTemplate, captureDate, []string{"Meteocat", "Generalitat de Catalunya", "Dades Obertes Catalunya"}}
-	environment = origin{"Departament de Territori, Habitatge i Transició Ecològica", regionTemplate, captureDate, []string{"Generalitat de Catalunya", "Dades Obertes Catalunya"}}
-	labour      = origin{"Departament d'Empresa i Treball", regionTemplate, captureDate, environment.aliases}
-	culture     = origin{"Agenda Cultural", regionTemplate, catalogDate, environment.aliases}
-	concerts    = origin{publisher, "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=ae47c8bb-d19e-43c0-8a7e-c1a78592f56c", catalogDate, []string{"EICUB", "Open Data BCN"}}
-	fixtures    = origin{"Fixture Download", "https://fixturedownload.com/view/json/la-liga-2024/fc-barcelona", captureDate, []string{"FixtureDownload"}}
-)
-
-// See docs/search.md for metadata references, provider filters and feed IDs.
-type dataset struct {
-	id, name, title string
-	source          origin
-}
-
-var datasets = []dataset{
-	{FlowsID, FlowsID, "MITMS district origin-destination trips", origin{"MITMS", "https://movilidad-opendata.mitma.es/", "2026-12-24", []string{"MITMA"}}},
-	{"d7802fd1-cdfb-4562-9148-d18722d7e2d8", "carrerer", "Barcelona street directory", bcnPlaces},
-	{"25752522-3528-4c14-b68d-5f09a3e393bd", "llista-adreces-edificis", "Barcelona building addresses", bcnPlaces},
-	{"462e7ea8-aa84-4892-b93f-3bc9ab8e5b4b", "punts-interes-turistic", "Barcelona points of interest", bcnPlaces},
-	{PortID, "estacio-meteorolgica-dispensari-bosch-i-alsina", "Estación meteorológica Dispensari Bosch i Alsina", dispensari},
-	{DailyID, "mesures-estacions-meteorologiques", "Statistical resources of the meteorological stations of the city of Barcelona", bcn},
-	{EquipmentID, "xarxasoroll-equipsmonitor-instal", "Installations of the environmental noise monitoring network of the city of Barcelona", bcn},
-	{WeatherID, WeatherID, "Dades meteorològiques de la XEMA", meteo},
-	{NoiseID, "xarxasoroll-equipsmonitor-dades", "Data from the environmental noise monitoring network of the city of Barcelona", bcn},
-	{BicingStatusID, "estat-estacions-bicing", "New Bicing stations status of Barcelona city", bcn},
-	{BicingInfoID, "informacio-estacions-bicing", "New Bicing stations information of the city of Barcelona", bcn},
-	{roadStateID, "trams", "Traffic state information by sections of the city of Barcelona", bcn},
-	{roadGeometryID, "transit-relacio-trams", "Street sections relations of the public road of the city of Barcelona", bcn},
-	{travelTimeID, "itineraris", "Traffic state information in the city of Barcelona by sections. Real time data, in relation to average time and 15 minute prediction.", bcn},
-	{gaugeSitesID, "aforaments-descriptiu", "Mobility gauging equipment of the city of Barcelona", bcn},
-	{gaugeValuesID, "aforaments-detall", "Mobility gauging detail of the city of Barcelona", bcn},
-	{districtsID, "20170706-districtes-barris", "Administrative units of the city of Barcelona", bcn},
-	{airID, "qualitat-aire-detall-bcn", "Air quality data from the measure stations of the city of Barcelona", bcn},
-	{electricityID, "consum-electricitat-bcn", "Electricity consumption by postal code, economic sector and time interval in teh city of Barcelona", bcn},
-	{incidentsID, "incidents-gestionats-gub", "Incidents managed for Guàrdia Urbana  in the city of Barcelona", bcn},
-	{cultureID, "agenda-cultural", "Cultural Agenda in the city of Barcelona", bcn},
-	{sportsID, "agenda-activitats-esportives", "Agenda of  sport activities of the city of Barcelona", bcn},
-	{holidaysID, "calendari-festes-laborals", "City of Barcelona's public holidays calendar", bcn},
-	{cityFestivalsID, "dades-festes-ciutat", "Data on city festivals in the city of Barcelona", bcn},
-	{festivalAttendanceID, "dades-festivals", "Cultural festivals and fairs' attendance data in the city of Barcelona", bcn},
-	{merceID, "dades-merce", "Attendance at La Mercè city festival in the city of Barcelona", bcn},
-	{grecID, "dades-festival-grec", "Data on Grec Festival of Barcelona", bcn},
-	{auditoriumsID, "dades-grans-auditoris", "Data from the big auditoriums of the city of Barcelona", bcn},
-	{weatherStationsID, weatherStationsID, "Metadades estacions meteorològiques automàtiques", meteo},
-	{weatherVariablesID, weatherVariablesID, "Metadades variables meteorològiques", meteo},
-	{catalanAirID, catalanAirID, "Qualitat de l’aire als punts de mesurament automàtics de la Xarxa de Vigilància i Previsió de la Contaminació Atmosfèrica", environment},
-	{regionalHolidaysID, regionalHolidaysID, "Calendari laboral de Catalunya", labour},
-	{localHolidaysID, localHolidaysID, "Calendari de festes locals a Catalunya", labour},
-	{regionalCultureID, regionalCultureID, "Agenda cultural de Catalunya (per localitzacions)", culture},
-	{passengersID, "estadistiques-de-trfic-de-passatgers", "Estadístiques de tràfic de passatgers", port},
-	{vesselsID, "estadistiques-de-trfic-de-vaixells", "Estadístiques de tràfic de vaixells", port},
-	{ConcertsID, "recintes-gran-aforament", "Large capacity venues in the city of Barcelona", concerts},
-	{FixturesID, "fc-barcelona", "FC Barcelona La Liga fixture", fixtures},
-}
-
-// PublisherFor returns the source identity used for discovery and receipts.
-// An unknown ID has no default publisher.
+// PublisherFor binds native parsers to registered publisher identities.
+// Optional display metadata must never change how a snapshot is verified.
 func PublisherFor(id string) string {
-	for _, d := range datasets {
-		if d.id == id {
-			return d.source.publisher
-		}
+	switch id {
+	case FlowsID:
+		return "MITMS"
+	case "d7802fd1-cdfb-4562-9148-d18722d7e2d8", "25752522-3528-4c14-b68d-5f09a3e393bd", "462e7ea8-aa84-4892-b93f-3bc9ab8e5b4b", DailyID,
+		EquipmentID, NoiseID, BicingStatusID, BicingInfoID,
+		roadStateID, roadGeometryID, travelTimeID, gaugeSitesID,
+		gaugeValuesID, districtsID, airID, electricityID,
+		incidentsID, cultureID, sportsID, holidaysID,
+		cityFestivalsID, festivalAttendanceID, merceID, grecID,
+		auditoriumsID, ConcertsID:
+		return publisher
+	case PortID, passengersID, vesselsID:
+		return PortPublisher
+	case WeatherID, weatherStationsID, weatherVariablesID:
+		return "Servei Meteorològic de Catalunya"
+	case catalanAirID:
+		return "Departament de Territori, Habitatge i Transició Ecològica"
+	case regionalHolidaysID, localHolidaysID:
+		return "Departament d'Empresa i Treball"
+	case regionalCultureID:
+		return "Agenda Cultural"
+	case FixturesID:
+		return "Fixture Download"
 	}
 	return ""
 }
-
-func (d dataset) metadataURL() string { return strings.ReplaceAll(d.source.template, "{id}", d.id) }

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 type Request struct {
@@ -86,7 +86,7 @@ func Search(root string, q Request) (Result, error) {
 
 func SearchWith(root string, q Request, extra []Installed) (Result, error) {
 	q.Language = strings.ToLower(strings.TrimSpace(q.Language))
-	if aliases[q.Language] == nil {
+	if !language(q.Language) {
 		return Result{}, invalid("supported search languages are en, es, ca and ru")
 	}
 	if q.Limit == 0 {
@@ -126,8 +126,11 @@ func SearchWith(root string, q Request, extra []Installed) (Result, error) {
 
 func matches(query, p string, q Request, manifests []snapshot.Snapshot) []Match {
 	var groups []Match
-	for _, d := range datasets {
-		if (q.City != "" && q.City != "barcelona") || q.Year != "" || !d.source.accepts(p) {
+	// Directory traversal order must not affect metadata selection or cursors.
+	slices.SortFunc(manifests, func(a, b snapshot.Snapshot) int { return cmp.Compare(a.ID, b.ID) })
+	registered := configured()
+	for i, d := range withLocal(registered, manifests, query, q.Month) {
+		if (q.City != "" && q.City != "barcelona") || q.Year != "" || !d.accepts(p) {
 			continue
 		}
 		reason, alias := d.match(query, q.Language)
@@ -135,13 +138,16 @@ func matches(query, p string, q Request, manifests []snapshot.Snapshot) []Match 
 			continue
 		}
 		m := Match{
-			City: "barcelona", DatasetID: d.id, OriginalName: d.name, OriginalTitle: d.title, Publisher: d.source.publisher,
-			MetadataURL: d.metadataURL(), MetadataAccessDate: d.source.accessed,
+			City: "barcelona", DatasetID: d.ID, OriginalName: d.Name, OriginalTitle: d.Title, Publisher: d.Publisher,
+			MetadataURL: d.URL, MetadataAccessDate: d.AccessDate,
 			MatchReason: reason, MatchedAlias: alias, Editions: []Edition{},
 		}
 		for _, s := range manifests {
 			src := s.Source
-			if src.Input.Synthetic || src.DatasetID != d.id || src.Publisher != m.Publisher || (q.Month != "" && q.Month != src.DeclaredMonth) {
+			if src.Input.Synthetic || src.DatasetID != d.ID || src.Publisher != m.Publisher || (q.Month != "" && q.Month != src.DeclaredMonth) {
+				continue
+			}
+			if i >= len(registered) && reason == "original_name" && query != normalize(src.Input.File) {
 				continue
 			}
 			m.Editions = append(m.Editions, Edition{
@@ -161,7 +167,6 @@ func matches(query, p string, q Request, manifests []snapshot.Snapshot) []Match 
 	}
 	// Generic editions keep their original, operator-reviewed search vocabulary
 	// even when opened with a different pack or restored from a bundle.
-	slices.SortFunc(manifests, func(a, b snapshot.Snapshot) int { return cmp.Compare(a.ID, b.ID) })
 	byID := map[string]int{}
 	for _, snap := range manifests {
 		m := snap.Source

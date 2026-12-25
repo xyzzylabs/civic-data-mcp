@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/rail"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/spain/rail"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 // Tests inject a fixed clock, synthetic metadata and in-process callbacks.

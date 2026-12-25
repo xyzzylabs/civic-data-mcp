@@ -12,9 +12,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/acquire"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/publichttp"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portals"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
 func main() {
@@ -134,7 +134,7 @@ func downloadCatalog(ctx context.Context, dir, p string) error {
 			case <-time.After(time.Second):
 			}
 		}
-		b, err := acquire.ReadPortal(ctx, url, 8<<20)
+		b, err := publichttp.ReadPortal(ctx, url, 8<<20)
 		if err != nil {
 			return err
 		}

@@ -9,20 +9,20 @@ import (
 	"strings"
 	"time"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/packs/catalonia"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/weather"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/regionpins"
 	"github.com/xyzzylabs/civic-data-mcp/internal/tabular"
-	"github.com/xyzzylabs/civic-data-mcp/internal/weather"
 )
 
 // The reviewed profiles have a narrower contract than generic pack tables.
 // Guard the positional readers against future changes to field order.
 func municipalCapability(m snapshot.Manifest) (string, string) {
-	kind := catalonia.Kind(m)
+	kind := regionpins.Kind(m)
 	if kind == "xema" && m.Transform == weather.Version && m.Parser == "xema-city-json/v1" {
 		return kind, "hour"
 	}
-	if m.Transform != tabular.Version || m.Parser != "native-pack-table/v1" {
+	if kind == "" || m.Transform != tabular.Version || m.Parser != "native-pack-table/v1" {
 		return "", ""
 	}
 	columns := strings.Join(m.Profile.Columns, ",")

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/fixture"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/tabular"
 )
 
@@ -61,12 +61,12 @@ func TestSourcePageIntegrity(t *testing.T) {
 	code(t, err, "invalid_request")
 	q = DataRequest{SnapshotID: id, Group: "idTram", Limit: 1}
 	page, err = QueryData(root, q)
-	if err != nil || page.Distinct != 2 || len(page.Groups) != 1 || page.Groups[0] != (GroupCount{"001", 2}) || page.Next == "" {
+	if err != nil || page.Distinct != 2 || len(page.Groups) != 1 || page.Groups[0] != (GroupCount{Value: "001", Count: 2}) || page.Next == "" {
 		t.Fatal(page, err)
 	}
 	q.Cursor = page.Next
 	last, err := QueryData(root, q)
-	if err != nil || last.Next != "" || !reflect.DeepEqual(last.Groups, []GroupCount{{"002", 1}}) {
+	if err != nil || last.Next != "" || !reflect.DeepEqual(last.Groups, []GroupCount{{Value: "002", Count: 1}}) {
 		t.Fatal(last, err)
 	}
 	desc, err := DescribeDataset(root, DatasetRequest{id})

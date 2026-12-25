@@ -32,13 +32,14 @@ jobs:
           go mod verify
           go mod tidy -diff
           go vet ./...
-          CGO_ENABLED=0 go build -trimpath -o ./bin/ ./cmd/...
-      - name: Compare both published schemas with the CLI
+          bash scripts/build_local.sh bin
+      - name: Compare published schemas with the CLI
         shell: bash
         run: |
+          bin/universal/civic schemas | jq -e --slurpfile checked schemas/universal-v1.json '$checked == [.]'
           bin/civic schemas | jq -e --slurpfile checked schemas/v1.json '$checked == [.]'
           bin/civic -online schemas | jq -e --slurpfile checked schemas/online-v1.json '$checked == [.]'
       - name: Run Go unit and stdio integration tests
-        run: CIVIC_BIN="$PWD/bin" go test -count=1 ./...
+        run: CIVIC_BIN="$PWD/bin" CIVIC_UNIVERSAL_BIN="$PWD/bin/universal" go test -count=1 ./...
       - name: Run synthetic research tests
         run: python -B -m unittest discover -s scripts -v

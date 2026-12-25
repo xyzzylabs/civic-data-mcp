@@ -12,6 +12,7 @@ import (
 // Each enabled predicate must match. A join never silently falls back to
 // fewer predicates when one side lacks a usable key.
 type Request struct {
+	DiskIndex           bool     `json:"disk_index,omitempty" jsonschema:"Stream two pinned CSV or flat Parquet inputs. Build a private temporary disk index. Explicit points, times, municipality or scalar keys only. Omit stream_left and unique_pairs."`
 	StreamLeft          bool     `json:"stream_left,omitempty" jsonschema:"Stream a pinned CSV or Parquet left input against an indexed right input. Specify left.space_fields for point predicates, left.time_fields and grain for time, and source_timezone for floating clocks."`
 	ExcludeSuspectDates bool     `json:"exclude_suspect_dates,omitempty" jsonschema:"Omit possible sentinel dates documented for specific expanded samples."`
 	SpatialPredicate    string   `json:"spatial_predicate,omitempty" jsonschema:"Topological relation from left to right. At least one side must contain polygons."`
@@ -98,6 +99,19 @@ func (w *window) useTerritories(q Request, t *Territories) error {
 
 func (q *Request) validate() (window, error) {
 	var w window
+	if q.DiskIndex {
+		if q.StreamLeft || q.UniquePairs || q.SpatialPredicate != "" {
+			return w, invalid("disk_index requires two distinct table inputs without stream_left, unique_pairs or polygon predicates")
+		}
+		for _, in := range []Input{q.Left, q.Right} {
+			if len(in.files()) == 0 || in.FullCube || in.SnapshotID != "" || in.SampleID != "" || in.CaptureIDs != nil {
+				return w, invalid("disk_index requires table_id or table_ids on each side")
+			}
+			if q.Grain != "" && len(in.TimeFields) == 0 || (q.PairRadiusM > 0 || q.assignMunicipality() && in.MunicipalityField == "") && len(in.SpaceFields) == 0 || q.SameMunicipality && !q.assignMunicipality() && in.MunicipalityField == "" {
+				return w, invalid("disk_index requires explicit time, point and municipality fields for the requested predicates on both sides")
+			}
+		}
+	}
 	if q.StreamLeft {
 		if q.UniquePairs || q.Left.TableID == "" && len(q.Left.TableIDs) == 0 || q.Left.FullCube || q.Left.SnapshotID != "" || q.Left.SampleID != "" || q.Left.CaptureIDs != nil {
 			return w, invalid("stream_left requires a distinct left table_id or table_ids")
@@ -478,6 +492,9 @@ func runWithIndex(ctx context.Context, root string, q Request, emit func(Match) 
 		if err := w.useTerritories(q, t); err != nil {
 			return Result{}, err
 		}
+	}
+	if q.DiskIndex {
+		return diskJoin(ctx, root, q, w, emit)
 	}
 	if q.StreamLeft {
 		return streamIndexed(ctx, root, q, w, emit)

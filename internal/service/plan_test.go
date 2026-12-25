@@ -9,11 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/catalog"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/barcelona/places"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/fixture"
 	"github.com/xyzzylabs/civic-data-mcp/internal/packs"
-	"github.com/xyzzylabs/civic-data-mcp/internal/places"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
 func expectPlanBlock(t *testing.T, root string, q PlanRequest, want string) {
@@ -21,24 +20,6 @@ func expectPlanBlock(t *testing.T, root string, q PlanRequest, want string) {
 	p, err := PlanQuery(root, q)
 	if err != nil || p.Status != "blocked" || p.Tool != "" || p.Arguments != nil || p.DataArguments != nil || p.MapArguments != nil || p.WeatherArguments != nil || !slices.ContainsFunc(p.Issues, func(i PlanIssue) bool { return i.Code == want }) {
 		t.Fatalf("%+v wanted %q, got %+v %v", q, want, p, err)
-	}
-}
-
-func TestPlanVocabulary(t *testing.T) {
-	for _, q := range []PlanRequest{
-		{Question: "Show me noise and bikes in April 2025"},
-		{Question: "ruido y bicicletas en abril de 2025", Language: "es"},
-		{Question: "Soroll i bicicletes a l’abril del 2025", Language: "ca"},
-		{Question: "Уровень шума и доступность велосипедов в апреле 2025 года", Language: "ru"},
-		{Question: "LAeq + Bicing 2025-04"},
-		{Question: "weather", Datasets: []string{"noise", "bikes"}, Month: "2025-04"},
-	} {
-		var p PlanResult
-		words := p.calendar(&q)
-		ids := p.topics(&q, words, planningLexicon(q.Language, q.City, nil), nil)
-		if q.Month != "2025-04" || len(p.Issues) != 0 || !slices.Equal(ids, []string{catalog.NoiseID, catalog.BicingStatusID}) {
-			t.Errorf("%+v gave %v %+v", q, ids, p.Issues)
-		}
 	}
 }
 
@@ -71,7 +52,7 @@ func TestPlanRoad(t *testing.T) {
 	id := prepareRoad(t, root)
 	q := PlanRequest{Question: "estado del tráfico en abril de 2024", Language: "es"}
 	expectPlanBlock(t, root, q, "road_clock_required")
-	q.Clock = planZone
+	q.Clock = "Europe/Madrid"
 	p, err := PlanQuery(root, q)
 	if err != nil || p.Status != "ready" || p.Tool != "join_sources" || p.Arguments == nil || p.DataArguments != nil || !slices.Equal(p.Arguments.IDs, []string{id}) || !p.Sources[0].Synthetic {
 		t.Fatalf("%+v %v", p, err)
@@ -86,7 +67,7 @@ func TestPlanRoad(t *testing.T) {
 	}
 	q.Radius, q.Lat, q.Lon = 500, 41.39, 2.17
 	expectPlanBlock(t, root, q, "missing_source")
-	q = PlanRequest{Question: "road traffic 2025-04", Clock: planZone}
+	q = PlanRequest{Question: "road traffic 2025-04", Clock: "Europe/Madrid"}
 	expectPlanBlock(t, root, q, "outside_coverage")
 	q.SnapshotIDs = []string{id}
 	expectPlanBlock(t, root, q, "incompatible_snapshot")
@@ -204,7 +185,7 @@ func TestPlanRealBarcelona(t *testing.T) {
 	}{
 		{PlanRequest{Question: "noise and bikes in April 2025", Lat: 41.387, Lon: 2.17, Radius: 500}, []string{"noise", "bicing", "equipment", "positions"}},
 		{PlanRequest{Question: "soroll i Bicing a l'abril de 2025", Place: "Eixample", Language: "ca"}, []string{"noise", "bicing", "districts", "equipment", "positions"}},
-		{PlanRequest{Question: "estado del tráfico en abril de 2025", District: "02", Clock: planZone}, []string{"traffic", "districts", "road-map"}},
+		{PlanRequest{Question: "estado del tráfico en abril de 2025", District: "02", Clock: "Europe/Madrid"}, []string{"traffic", "districts", "road-map"}},
 		{PlanRequest{Question: "noise and port weather 2025-04", District: "01", Context: true}, []string{"noise", "dispensari", "districts", "equipment"}},
 		{PlanRequest{Question: "daily weather and XEMA in April 2025", Station: "D5", City: "barcelona"}, []string{"daily", "xema"}},
 		{PlanRequest{Question: "traffic counts in April 2025", District: "02"}, []string{"gauge-values", "districts", "gauge-sites"}},
@@ -401,22 +382,6 @@ func TestPlanCityEditionsAndMap(t *testing.T) {
 		}
 		if result.(places.Collection).Matched != expected {
 			t.Fatalf("unexpected map: %+v", result)
-		}
-	}
-}
-
-func TestPlanCityWeather(t *testing.T) {
-	src := PlanSource{Kind: "pack-weather", City: "girona", Grain: "hour", SnapshotID: strings.Repeat("a", 64)}
-	p := PlanResult{Status: "blocked"}
-	p.planProfile(PlanRequest{Month: "2025-04"}, src)
-	if p.Status != "ready" || p.Tool != "get_weather_coverage" || p.WeatherArguments == nil || p.WeatherArguments.SnapshotID != src.SnapshotID || p.WeatherArguments.Start != "2025-04-01T00:00:00+02:00" || p.WeatherArguments.End != "2025-05-01T00:00:00+02:00" {
-		t.Fatal(p)
-	}
-	for _, q := range []PlanRequest{{}, {Month: "2025-04", Grain: "day"}, {Month: "2025-04", Radius: 500}} {
-		p := PlanResult{Status: "blocked"}
-		p.planProfile(q, src)
-		if p.Status != "blocked" || p.WeatherArguments != nil || len(p.Issues) == 0 {
-			t.Fatal(p)
 		}
 	}
 }

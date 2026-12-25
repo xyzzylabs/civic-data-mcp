@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/equipment"
-	"github.com/xyzzylabs/civic-data-mcp/internal/noise"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/barcelona/equipment"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/barcelona/noise"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 func TestResearchNoiseArchive(t *testing.T) {

@@ -4,7 +4,7 @@ package portals
 import (
 	"context"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 type Request struct {

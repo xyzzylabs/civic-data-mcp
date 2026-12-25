@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 // CompatibilityRequest takes the same predicates as join_portals. Explicit
@@ -202,9 +202,9 @@ func (out *CompatibilityResult) check(ctx context.Context, root string, in Compa
 	if in.Mode != "" && !slices.Contains(CompatibilityModes(), in.Mode) {
 		return Result{}, invalid("unknown compatibility mode")
 	}
-	if q.StreamLeft {
+	if q.StreamLeft || q.DiskIndex {
 		if in.Mode != "" && in.Mode != "exact" && in.Mode != "auto" {
-			return Result{}, invalid("stream_left requires explicit predicates. Omit mode or use exact")
+			return Result{}, invalid("Streaming joins require explicit predicates. Omit mode or use exact")
 		}
 		return Join(ctx, root, q)
 	}

@@ -16,8 +16,8 @@ import (
 	"time"
 	_ "time/tzdata"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
-	"github.com/xyzzylabs/civic-data-mcp/internal/weather"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/weather"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 type availability struct {

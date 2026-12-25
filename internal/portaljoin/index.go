@@ -20,6 +20,8 @@ func Predicates() []string {
 }
 
 type Stats struct {
+	DiskBytes int64  `json:"disk_bytes,omitempty" jsonschema:"Logical bytes of temporary index files, including sorted runs and right projections. Excludes filesystem overhead and any CLI export."`
+	DiskRuns  int    `json:"disk_runs,omitempty" jsonschema:"Number of sorted batches spilled to private temporary storage."`
 	Strategy  string `json:"strategy"`
 	KeyGroups int    `json:"right_key_groups"`
 	Tested    int    `json:"tested_pairs" jsonschema:"Exact pair tests after indexing. Pure equality joins can count entire groups without pair tests."`
@@ -115,8 +117,13 @@ func (c *collector) add(row Row, a, b *keyed, metres float64, ordinal int) error
 	if !visible && c.emit == nil {
 		return nil
 	}
+	return c.addProjected(row, a, b, project(c.r.rows[b.index], q.Right.Columns), metres, visible)
+}
+
+func (c *collector) addProjected(row Row, a, b *keyed, right Row, metres float64, visible bool) error {
+	q := &c.out.Request
 	m := Match{LeftOffset: c.leftOffset + a.index, RightOffset: c.r.scope.Query.Offset + b.index,
-		LeftValues: project(row, q.Left.Columns), RightValues: project(c.r.rows[b.index], q.Right.Columns), Bucket: a.bucket}
+		LeftValues: project(row, q.Left.Columns), RightValues: right, Bucket: a.bucket}
 	if q.SameMunicipality {
 		m.MunicipalityCode = a.code[:5]
 		if q.assignMunicipality() {
@@ -135,7 +142,7 @@ func (c *collector) add(row Row, a, b *keyed, metres float64, ordinal int) error
 		m.Intersection = geometry
 	}
 	if visible {
-		if q.StreamLeft {
+		if q.StreamLeft || q.DiskIndex {
 			for key, cell := range m.LeftValues {
 				if text, ok := cell.(string); ok {
 					m.LeftValues[key] = strings.Clone(text)

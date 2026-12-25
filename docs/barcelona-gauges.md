@@ -20,7 +20,7 @@ bin/civic-gauges -dir "$RAW" -manifest examples/gauges/inputs.json \
   -month 2024-04 -store "$STORE"
 bin/civic -store "$STORE" read_mobility_gauges < examples/gauges/april-2024.json
 bin/civic -store "$STORE" read_mobility_gauges < examples/gauges/circle.json
-CIVIC_MOBILITY_STORE="$STORE" go test -count=1 -race ./internal/gauges
+CIVIC_MOBILITY_STORE="$STORE" go test -count=1 -race ./internal/adapters/barcelona/gauges
 ```
 
 For MCP, start `bin/civic-data-mcp -store "$STORE"` over stdio. Call `read_mobility_gauges` with the same JSON. Paths, URLs and import operations stay outside the tool arguments. Every read verifies both archives and their indexes, then replays the native tables. A digest mismatch fails the read. The receipt contains both input pins, access dates, transform version and SHA-256 values of the effective request and the page excluding `evidence`. Hashes use compact Go `encoding/json` output in struct order without a trailing newline.

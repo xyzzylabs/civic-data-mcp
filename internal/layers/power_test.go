@@ -3,7 +3,7 @@ package layers
 import (
 	"testing"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/weather"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/weather"
 )
 
 func TestPowerScope(t *testing.T) {

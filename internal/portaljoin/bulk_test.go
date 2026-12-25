@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 func installCSV(t *testing.T, root, ds, body string, cols ...string) TableInfo {

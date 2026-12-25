@@ -7,8 +7,8 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/packs"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
 func profileTool(t *testing.T, tools []Tool, name string) Tool {

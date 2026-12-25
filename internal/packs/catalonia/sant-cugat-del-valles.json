@@ -1,6 +1,7 @@
 {
   "version": "civic-pack/v1",
   "city": "sant-cugat-del-valles",
+  "city_aliases": ["сан-кугат-дель-вальес", "сан-кугат", "сан-кугате"],
   "name": "Sant Cugat del Vallès",
   "municipality_code": "08205",
   "timezone": "Europe/Madrid",

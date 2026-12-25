@@ -1,6 +1,7 @@
 {
   "version": "civic-pack/v1",
   "city": "l-hospitalet-de-llobregat",
+  "city_aliases": ["lhospitalet-de-llobregat", "l-hospitalet", "hospitalet-de-llobregat", "оспиталет-де-льобрегат", "л-оспиталет-де-льобрегат", "оспиталет"],
   "name": "L'Hospitalet de Llobregat",
   "municipality_code": "08101",
   "timezone": "Europe/Madrid",

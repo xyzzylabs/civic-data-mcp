@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/fixture"
 	"github.com/xyzzylabs/civic-data-mcp/internal/replay"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
 func TestReplayCLI(t *testing.T) {

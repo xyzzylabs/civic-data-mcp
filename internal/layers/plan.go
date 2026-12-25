@@ -4,7 +4,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 // Capability describes the same alignment used at execution. A blank

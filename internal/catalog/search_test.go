@@ -9,8 +9,25 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
+
+func TestMain(m *testing.M) {
+	var p struct {
+		Catalog []Dataset `json:"catalog"`
+	}
+	raw, err := os.ReadFile("../packs/barcelona.json")
+	if err != nil {
+		panic(err)
+	}
+	if err = json.Unmarshal(raw, &p); err != nil {
+		panic(err)
+	}
+	if err = Install(p.Catalog, nil); err != nil {
+		panic(err)
+	}
+	os.Exit(m.Run())
+}
 
 func search(t *testing.T, root string, q Request) Result {
 	t.Helper()
@@ -45,9 +62,9 @@ func TestAliases(t *testing.T) {
 			}
 		}
 	}
-	for _, d := range datasets {
-		for query, reason := range map[string]string{d.id: "dataset_id", d.name: "original_name", d.title: "original_title"} {
-			publisher := d.source.publisher
+	for _, d := range configured() {
+		for query, reason := range map[string]string{d.ID: "dataset_id", d.Name: "original_name", d.Title: "original_title"} {
+			publisher := d.Publisher
 			switch publisher {
 			case "Ajuntament de Barcelona":
 				publisher = "Open Data BCN"
@@ -56,11 +73,11 @@ func TestAliases(t *testing.T) {
 			case "Servei Meteorològic de Catalunya":
 				publisher = "Meteocat"
 			}
-			if query == d.id {
+			if query == d.ID {
 				reason = "dataset_id"
 			}
 			v := search(t, root, Request{Language: "ca", Query: query, Publisher: publisher})
-			if len(v.Matches) != 1 || v.Matches[0].DatasetID != d.id || v.Matches[0].MatchReason != reason {
+			if len(v.Matches) != 1 || v.Matches[0].DatasetID != d.ID || v.Matches[0].MatchReason != reason {
 				t.Fatalf("%q: %+v", query, v)
 			}
 		}
@@ -204,20 +221,20 @@ func TestWeatherSources(t *testing.T) {
 func TestRegisteredSources(t *testing.T) {
 	// Each row represents a distinct dataset or direct feed. Annual editions
 	// and supplementary catalogue responses share the same dataset ID.
-	if len(datasets) != 38 || PublisherFor("unregistered") != "" {
+	if len(configured()) != 38 || PublisherFor("unregistered") != "" {
 		t.Fatal("unexpected catalogue size or default publisher")
 	}
 	root := t.TempDir()
 	seen := map[string]bool{}
-	for _, d := range datasets {
-		if seen[d.id] || d.id == "" || d.title == "" || d.name == "" || PublisherFor(d.id) == "" || !strings.HasPrefix(d.metadataURL(), "https://") || strings.Contains(d.metadataURL(), "{id}") {
+	for _, d := range configured() {
+		if seen[d.ID] || d.ID == "" || d.Title == "" || d.Name == "" || PublisherFor(d.ID) == "" || !strings.HasPrefix(d.URL, "https://") || strings.Contains(d.URL, "{id}") {
 			t.Fatalf("invalid catalogue identity: %v", d)
 		}
-		seen[d.id] = true
+		seen[d.ID] = true
 		for _, lang := range []string{"en", "es", "ca", "ru"} {
-			names := aliases[lang][d.id]
+			names := d.Aliases[lang]
 			if len(names) == 0 {
-				t.Fatalf("missing %s aliases for %s", lang, d.id)
+				t.Fatalf("missing %s aliases for %s", lang, d.ID)
 			}
 
 			unique := false
@@ -225,31 +242,25 @@ func TestRegisteredSources(t *testing.T) {
 				v := search(t, root, Request{Language: lang, Query: name})
 				ok := false
 				for _, m := range v.Matches {
-					if m.DatasetID == d.id && m.Publisher == PublisherFor(d.id) {
+					if m.DatasetID == d.ID && m.Publisher == PublisherFor(d.ID) {
 						ok = true
 					}
 				}
 				if !ok {
-					t.Fatalf("%s alias %q should find %s", lang, name, d.id)
+					t.Fatalf("%s alias %q should find %s", lang, name, d.ID)
 				}
 				unique = unique || v.Total == 1
 			}
 			if !unique {
-				t.Fatalf("missing unambiguous %s alias for %s", lang, d.id)
+				t.Fatalf("missing unambiguous %s alias for %s", lang, d.ID)
 			}
-			v := search(t, root, Request{Language: lang, Query: d.id})
-			if v.Total != 1 || v.Matches[0].DatasetID != d.id || v.Matches[0].MatchReason != "dataset_id" {
-				t.Fatalf("wrong ID for %s: %+v", d.id, v)
-			}
-		}
-	}
-	for lang, byID := range aliases {
-		for id := range byID {
-			if !seen[id] {
-				t.Fatalf("aliases for unregistered dataset %q in %s", id, lang)
+			v := search(t, root, Request{Language: lang, Query: d.ID})
+			if v.Total != 1 || v.Matches[0].DatasetID != d.ID || v.Matches[0].MatchReason != "dataset_id" {
+				t.Fatalf("wrong ID for %s: %+v", d.ID, v)
 			}
 		}
 	}
+
 }
 
 func TestSourceDisambiguation(t *testing.T) {

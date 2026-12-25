@@ -90,10 +90,10 @@ Other supported inventories include weather stations, traffic gauges, cultural l
 ## Replay tests
 
 ```sh
-go test ./internal/places
-CIVIC_CATALONIA_STORE="$store" go test -count=1 -v -run TestCataloniaPlaceReferences ./internal/places
+go test ./internal/adapters/barcelona/places
+CIVIC_CATALONIA_STORE="$store" go test -count=1 -v -run TestCataloniaPlaceReferences ./internal/adapters/barcelona/places
 CIVIC_PLACE_FILES=/path/to/municipal-files CIVIC_PLACE_STORE="$store" \
-  go test -count=1 -v ./internal/places
+  go test -count=1 -v ./internal/adapters/barcelona/places
 ```
 
 `CIVIC_CATALONIA_STORE` enables checks against the reviewed Badalona school editions and Girona station directory. `CIVIC_PLACE_FILES` points to the three municipal CSV files and their `pins.json` import manifest. `CIVIC_PLACE_STORE` enables read-only integration tests on an existing store with districts, road sections, Bicing information and noise equipment. Each variable enables its respective test independently.

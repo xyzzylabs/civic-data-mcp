@@ -6,6 +6,7 @@ import (
 	"sort"
 	"time"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portals"
 )
 
@@ -19,13 +20,6 @@ type HistoryScope struct {
 	Cautions     []string `json:"cautions"`
 }
 
-func annualHistoryOnly(id string) bool {
-	switch id {
-	case "9bb28151-ea67-4724-8d59-3c93376cd175", "9cefbfa2-bcdf-44a0-b63a-372b48f9da93", "02e60e3b-5a66-4b64-a20d-8f402991085a", "181c302f-b866-4566-a3c9-6edfe7f23cf7":
-		return true
-	}
-	return false
-}
 func historyScope(h *portals.History) *HistoryScope {
 	v := &HistoryScope{BaseSampleID: h.Manifest.BaseSampleID, Sampled: h.Sampled, Duplicates: h.Sampled - len(h.Combined.Rows), PrimaryRows: h.PrimaryRows, PrimaryTotal: h.PrimaryTotal, Resources: h.Resources}
 	v.Cautions = []string{"Coverage is limited to observed rows. Period and location extremes are targeted samples. Counts do not estimate prevalence."}
@@ -33,31 +27,11 @@ func historyScope(h *portals.History) *HistoryScope {
 		v.Cautions = append(v.Cautions, "Rows from separate releases are distinct. An entity or observation may recur across releases.")
 	}
 	id := h.Base.Request.DatasetID
-	if annualHistoryOnly(id) {
+	if adapters.AnnualOnly(h.Base.Portal, id) {
 		v.Cautions = append(v.Cautions, "Day and month appear ambiguous in the API. Annual precision only. No dates have been swapped.")
 	}
-	switch id {
-	case "dd3a6220-bcd3-482d-a4a6-a27489d682b5":
-		v.Cautions = append(v.Cautions, "Fiscal calendar and rolls only. Fiscal years can postdate publication.")
-	case "375x-2wzk":
-		v.Cautions = append(v.Cautions, "Multi-year changes are counted separately from individual calendar years.")
-	case "7vig-4syr":
-		v.Cautions = append(v.Cautions, "Offer start dates can refer to future courses. They do not prove attendance.")
-	case "fe177673-0f83-42e7-b35a-ddea901be8bc":
-		v.Cautions = append(v.Cautions, "Survey review dates can differ from release years. The 2014 resource has incompatible fields and is excluded.")
-	case "a912b129-7c87-4482-b0e5-c68ae875c64f":
-		v.Cautions = append(v.Cautions, "Two older releases encode latitude and longitude as a single coordinate pair.")
-	case "xsvx-ym46":
-		v.Cautions = append(v.Cautions, "The year denotes a traffic plan. Collection dates may differ.")
-	case "qg74-87s9":
-		v.Cautions = append(v.Cautions, "The month identifies records. Daily measurement completeness is unknown.")
-	case "tasf-thgu":
-		v.Cautions = append(v.Cautions, "A date does not establish hourly measurement completeness. Where scalar coordinates are unusable, a valid publisher GeoJSON point takes precedence.")
-	case "2bwe-vgpr":
-		v.Cautions = append(v.Cautions, "The publisher describes this series as superseded.")
-	}
-	if id == "a19034e1-1b61-4b81-8672-f4733e104eaf" {
-		v.Cautions = append(v.Cautions, "A date does not establish hourly measurement completeness. This feed may overlap Generalitat air data.")
+	if note := adapters.HistoryCaution(h.Base.Portal, id); note != "" {
+		v.Cautions = append(v.Cautions, note)
 	}
 	return v
 }

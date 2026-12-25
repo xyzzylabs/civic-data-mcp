@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portals"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
 func batchPair(a, b *BatchCapture, q Request) Request {
@@ -95,6 +95,7 @@ func TestBatchGuardrails(t *testing.T) {
 		func(q *Request) { q.Left.TimeFields = []string{"any"} },
 		func(q *Request) { q.Offset = 1 },
 		func(q *Request) { q.StreamLeft = true },
+		func(q *Request) { q.DiskIndex = true },
 		func(q *Request) { q.UniquePairs = true },
 	} {
 		q := valid

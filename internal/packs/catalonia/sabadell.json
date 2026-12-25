@@ -1,6 +1,7 @@
 {
   "version": "civic-pack/v1",
   "city": "sabadell",
+  "city_aliases": ["сабадель", "сабаделе", "сабаделя"],
   "name": "Sabadell",
   "municipality_code": "08187",
   "timezone": "Europe/Madrid",

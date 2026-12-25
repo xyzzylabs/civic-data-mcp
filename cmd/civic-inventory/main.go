@@ -20,11 +20,11 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/packs"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portalcatalog"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portaljoin"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portals"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 )
 
 type key struct {

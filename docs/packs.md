@@ -1,6 +1,8 @@
 # Find and prepare public sources
 
-For live access beyond pinned releases, see the [public portal adapters](portals.md). `browse_portal` searches a publisher catalogue. `query_portal` reads a bounded page. `capture_portal` preserves the inputs for `replay_portal` without changing the registered packs.
+For the universal CLI and MCP, [select regional metadata](modules.md#select-regional-metadata) with repeatable `-pack` flags. Each pack describes one city. The optional `city_aliases` list maps additional names to the canonical slug. Aliases must be distinct after normalization and must not shadow configured cities or codes. The Barcelona-specific `catalog` field holds dataset display names, metadata URLs and search terms. For other cities, use each source's declarative profile and aliases. New parser semantics still require adapter code.
+
+The examples below use the full distribution, where a single `-pack FILE` replaces the built-in acquisition library. For live access beyond pinned releases, see the [public portal adapters](portals.md). `browse_portal` searches a publisher catalogue. `query_portal` reads a bounded page. `capture_portal` preserves the inputs for `replay_portal` without changing the registered packs.
 
 Use `discover_sources` to find reviewed keys and their local snapshots. The built-in library supports [15 municipalities](catalonia.md). Pass `city` to `discover_sources` to select one. The default [Barcelona pack](../internal/packs/barcelona.json) includes 61 entries for 38 datasets and feeds, including [NASA POWER](power.md). Entries identify files, parser profiles and, where needed, months. A metadata export and an observation table can belong to the same dataset. The pack records the URL, access date and SHA-256 for each entry. The three place references were checked on 2026-12-23. The earlier capture dates appear in the pack.
 

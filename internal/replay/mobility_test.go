@@ -10,12 +10,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/flows"
-	"github.com/xyzzylabs/civic-data-mcp/internal/gauges"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/barcelona/gauges"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/barcelona/traffic"
+	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/spain/flows"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/service"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
 	"github.com/xyzzylabs/civic-data-mcp/internal/tabular"
-	"github.com/xyzzylabs/civic-data-mcp/internal/traffic"
 )
 
 func mobilityPins(t *testing.T, dir string, files map[string]string) string {

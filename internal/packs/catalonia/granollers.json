@@ -1,6 +1,7 @@
 {
   "version": "civic-pack/v1",
   "city": "granollers",
+  "city_aliases": ["гранольерс", "гранольерсе", "гранольерса"],
   "name": "Granollers",
   "municipality_code": "08096",
   "timezone": "Europe/Madrid",

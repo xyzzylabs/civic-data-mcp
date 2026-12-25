@@ -12,8 +12,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/xyzzylabs/civic-data-mcp/internal/acquire"
-	"github.com/xyzzylabs/civic-data-mcp/internal/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/publichttp"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 const (
@@ -252,6 +252,18 @@ type Engine struct {
 	nextReus time.Time
 }
 
+// This publisher signals an oversized cube with HTTP 416. Other portals
+// retain the generic range error from the shared transport.
+func readPortal(ctx context.Context, raw string, limit int64) ([]byte, error) {
+	b, err := publichttp.ReadPortal(ctx, raw, limit)
+	if publichttp.IsRangeRejected(err) {
+		if u, parseErr := url.Parse(raw); parseErr == nil && u.Host == "api.idescat.cat" {
+			return nil, fail("budget_exceeded", "Idescat exceeds the cell limit. Add dimension filters")
+		}
+	}
+	return b, err
+}
+
 // A short bounded in-process cache avoids re-downloading catalogue and
 // dimension metadata during an MCP session. The source date stays unchanged.
 func (e *Engine) download(ctx context.Context, raw string) (payload, error) {
@@ -284,14 +296,14 @@ func (e *Engine) download(ctx context.Context, raw string) (payload, error) {
 			case <-time.After(wait):
 			}
 		}
-		b, err = acquire.ReadPortal(ctx, raw, int64(responseLimit(raw)))
-		if location, moved := err.(*acquire.PortalLocation); moved {
+		b, err = readPortal(ctx, raw, int64(responseLimit(raw)))
+		if location, moved := err.(*publichttp.PortalLocation); moved {
 			if !validFileLocation(ctx, raw, location.URL) {
 				return payload{}, fail("unsupported_endpoint", "unapproved file destination")
 			}
 			resolved = location.URL
-			b, err = acquire.ReadPortal(ctx, resolved, maxResponse)
-			if _, again := err.(*acquire.PortalLocation); again {
+			b, err = readPortal(ctx, resolved, maxResponse)
+			if _, again := err.(*publichttp.PortalLocation); again {
 				return payload{}, fail("unsupported_endpoint", "multiple redirects are disabled")
 			}
 		}
