@@ -15,7 +15,7 @@ Exact ICGC and MDC IIIF records and saved [Commons descriptions](archive-images.
 Use the store where you imported the material. The JSON is also the MCP tool argument.
 
 ```sh
-civic=bin/0.57.0-rc.1/civic
+civic=bin/0.57.0/civic
 store="$PWD/.local/archives"
 echo '{"query":"Gerona","kind":"municipality","limit":10}' |
   "$civic" -store "$store" search_timeline |

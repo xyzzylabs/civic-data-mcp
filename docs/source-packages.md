@@ -20,7 +20,7 @@ Use the built-in catalog for acquisition and assembly. The default MCP server re
 For Barcelona's 1888 exhibition and the air raids of March 1938, start without identifiers. Use only public words and place names. The keys are private labels.
 
 ```sh
-civic=bin/0.57.0-rc.1/civic
+civic=bin/0.57.0/civic
 store="$PWD/.local/visual-sources"
 needs='{"needs":[{"key":"exhibition","query":"Exposicio","place":"Barcelona"},{"key":"air-raid","query":"Barcelona bombing 1938"}]}'
 printf '%s\n' "$needs" | "$civic" -store "$store" find_missing_sources

@@ -19,7 +19,7 @@ The [positive input](../cmd/civic-clock-audit/testdata/positive.txt) crosses bot
 
 With [`negative.txt`](../cmd/civic-clock-audit/testdata/negative.txt), [the report](../cmd/civic-clock-audit/testdata/negative.json) counts two matches, two mismatches and five uncheckable pairs. The first two records repeat a nonexistent local label. The third conflicts with that same UTC key. One three-hour interval contains two missing hourly slots. A separate irregular interval adds no inferred slots. These examples use synthetic data and exercise the limits of the rules.
 
-For an exact replay of both examples and the original roster example, pass the output directory from `scripts/build_local.sh` to `bash scripts/check_clock_audits.sh bin/0.57.0-rc.1`. A silent exit with status 0 means all three JSON files matched byte for byte.
+For an exact replay of both examples and the original roster example, pass the output directory from `scripts/build_local.sh` to `bash scripts/check_clock_audits.sh bin/0.57.0`. A silent exit with status 0 means all three JSON files matched byte for byte.
 
 ## Input contract
 
@@ -52,3 +52,5 @@ Limits are 16 MiB including the header, 100,000 data records and 4,096 bytes per
 Sort distinct UTC instants separately per ID. An interval of `n` exact cadence steps, with `n > 1`, contributes one gap and `n − 1` missing slots. Nonintegral steps count as irregular, without rounding. The example for an interval is the first record at its later endpoint. No leading or trailing slots are inferred. Sorting or repeating rows can change the input digest, example positions and row counts. Distinct UTC keys determine spacing.
 
 These checks describe the supplied records only. They cannot establish why data is missing or whether a device or service was operating.
+
+See the [offline consumer example](../examples/audit-consumer/README.md) to verify clock and coverage reports from the same observations and distinguish interior gaps from absence at a window edge.

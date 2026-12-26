@@ -13,7 +13,7 @@ Choose a source by the question you need to answer. Both online tools are read-o
 The [Arxiu Històric de la Ciutat de Barcelona](https://ahcbdigital.bcn.cat/ca/hemeroteca) offers a content search across collections. This [July 1896 search for Rambla](https://ahcbdigital.bcn.cat/ca/hemeroteca/cerca-avancada?content=Rambla&order=date-asc&page=1&since=01%2F07%2F1896&until=31%2F07%2F1896) returned 150 different issue records across 13 result pages when checked on 2026-12-26 UTC.
 
 ```sh
-civic=bin/0.57.0-rc.1/civic
+civic=bin/0.57.0/civic
 store="$PWD/.local/newspapers"
 request='{"query":"Rambla","from":"1896-07-01","until":"1896-07-31","max_pages":2}'
 echo "$request" | "$civic" -store "$store" -online search_ahcb |

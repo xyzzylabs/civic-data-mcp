@@ -9,6 +9,7 @@ import sys
 AUDIT_DIRS = ("cmd/civic-temporal-audit/testdata/", "cmd/civic-clock-audit/testdata/")
 
 FIXTURES = {
+    "examples/audit-consumer/pins.json": "5a2d10ab0765c728655676ca2065368ed482b4571ea0c830a4f1e313b400e876",
     "cmd/civic-temporal-audit/testdata/expected.json": "4084163e2c82b007ae3e87f598fa050f3ae4d0e8fd9a5ccb598f092411dd9549",
     "cmd/civic-temporal-audit/testdata/roster.txt": "b9abcdfcb8c2838ce6c15693a1c6743c3194a8e19f650b0eb310c8a6ca299bd2",
     "cmd/civic-temporal-audit/testdata/rows.txt": "598f4a718e57fdfcaf94e8eed9264d580bff0ab810e10198b3367fd32cd7ca95",
@@ -21,7 +22,7 @@ FIXTURES = {
 }
 
 OPERATOR_SCHEMAS = {
-    "civic-temporal-audit/v1", "civic-clock-audit/v1",
+    "civic-temporal-audit/v1", "civic-clock-audit/v1", "civic-audit-example/v1",
     "civic-source-handoff/v1", "archive-permissions/v1", "civic-source-package/v1", "research-partitions/v1", "research-freeze/v1", "research-quality/v1",
     "measurement-rehearsal/v1", "measurement-lock/v1", "measurement-result/v1",
     "measurement-verification/v1", "civic-rehearsal/v1", "civic-reconciliation/v1",

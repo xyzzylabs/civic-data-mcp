@@ -7,7 +7,7 @@ The offline Civic CLI verifies a [source package](source-packages.md) against th
 Run from the checkout. Use a private parent directory and a fresh destination. Set `store` to the store that built the package and `package_id` to the digest from the build receipt.
 
 ```sh
-civic=bin/0.57.0-rc.1/civic
+civic=bin/0.57.0/civic
 work=$(mktemp -d)
 jq -nc --arg package_id "$package_id" '{package_id:$package_id}' |
   "$civic" -store "$store" export_source_handoff -out "$work/handoff"

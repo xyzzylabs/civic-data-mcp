@@ -1,0 +1,16 @@
+{
+  "negative": {
+    "clock.csv": "1c809d0c8fc6568e577ca502699a4c176c9bf9de6b353b04bcc2362145c6d9c7",
+    "clock.json": "2360d47eac5b9793a409bfbabf25c7a9579b1091e7c5a421e9546a1cc3ba3e49",
+    "coverage.json": "4818e07e5e7b2c379d4eef9d0fe950610eba67c1696062b6b6c5e51b96847ce1",
+    "roster.csv": "211dd2b4eab7dd46747a027222998003aeb99fa4fabdca5bdbedc2c8c7d6219e",
+    "rows.csv": "cb7cbcc8ed932eb55b8d5c448e09d464720beaa97c296bdea7eaf142615c3240"
+  },
+  "positive": {
+    "clock.csv": "f664ec81d7bc180c169094cd04984ce0073106e0bfdb4c882f407c439f6d9ea4",
+    "clock.json": "70768438696eaabb7f9e08472fa3778425cc2e1c778ae859c142a62002496627",
+    "coverage.json": "65e776a40cdea9e8f2f4fc0a7c6e9e127eb312a0f0a7014d1021e8084e885246",
+    "roster.csv": "211dd2b4eab7dd46747a027222998003aeb99fa4fabdca5bdbedc2c8c7d6219e",
+    "rows.csv": "6ebb28896ee544820228c04f3b0047b4a09aef701c32d60dd68e2f515ccaae3f"
+  }
+}

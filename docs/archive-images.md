@@ -7,7 +7,7 @@ For multiple subjects, [compare local files with the brief, search for gaps and 
 ## Discover a record
 
 ```sh
-civic=bin/0.57.0-rc.1/civic
+civic=bin/0.57.0/civic
 store="$PWD/.local/archives"
 echo '{"archive":"icgc","query":"Exposicio","place":"Barcelona","collection":"vistes","from":"1888","until":"1888","limit":10}' |
   "$civic" -store "$store" -online search_archive_images |

@@ -46,3 +46,5 @@ Within each bin, count every roster ID once. Assign rows by snapshot time, even 
 `rows_read` counts input records. `outside_window` is counted first, then `outside_roster` for in-window records. Reordering or duplicating records preserves the bin counts. The two SHA-256 values bind the original CSV bytes, including headers and line endings. A changed input can therefore produce the same counts with a different digest.
 
 This audit describes evidence in the supplied rows. The caller chooses the roster, clock conventions, thresholds and interpretation. Neither a flag nor a missing row establishes service availability, trips or an outage.
+
+See the [offline consumer example](../examples/audit-consumer/README.md) to verify clock and coverage reports from the same observations and distinguish interior gaps from absence at a window edge.

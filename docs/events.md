@@ -8,7 +8,7 @@ Start with [`search_timeline`](timeline.md) and set `include_context` to true. T
 ## Check the March 1938 attacks
 
 ```sh
-civic=bin/0.57.0-rc.1/civic
+civic=bin/0.57.0/civic
 store="$PWD/.local/history"
 echo '{"query":"March 1938","include_context":true}' |
   "$civic" -store "$store" search_timeline |

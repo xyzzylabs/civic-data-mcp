@@ -35,7 +35,14 @@ class PublicIndex(unittest.TestCase):
                     (root / dest / source.name).write_bytes(source.read_bytes())
                 subprocess.run(["git", "add", str(dest)], cwd=root, check=True)
             subprocess.run(check, cwd=root, check=True)
+            pins = Path("examples/audit-consumer/pins.json")
+            (root / pins).parent.mkdir(parents=True)
+            (root / pins).write_bytes((ROOT / pins).read_bytes())
+            subprocess.run(["git", "add", str(pins)], cwd=root, check=True)
+            subprocess.run(check, cwd=root, check=True)
             blocked = {
+                str(pins): {},
+                "summary-copy.json": {"schema": "civic-audit-example/v1"},
                 "clock-copy.json": {"schema": "civic-clock-audit/v1"},
                 "coverage-copy.json": {"schema": "civic-temporal-audit/v1"},
                 "cmd/civic-temporal-audit/testdata/rows.txt": {},

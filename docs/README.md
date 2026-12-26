@@ -2,6 +2,8 @@
 
 [Install the CLI and server](../README.md#install) · [Connect an MCP client](clients.md) · [Tool reference](tools.md) · [Architecture](architecture.md)
 
+[0.57.0 review and rollback](release-0.57.0.md)
+
 ## Choose a starting point
 
 | I want to… | First step | Check the result |
@@ -22,6 +24,7 @@
 | Trace a former name | [Search historical descriptions](historical-search.md) | [Verify a link to a modern record](historical-search.md#check-a-link) |
 | Check UTC and local timestamps | [Replay both clock changes](clock-audit.md) | [Read pair, delay and gap diagnostics](clock-audit.md#read-civic-clock-auditv1) |
 | Check snapshot coverage by age | [Supply a roster and two clocks](temporal-audit.md) | [Distinguish absent, stale, uncertain and recent IDs](temporal-audit.md#read-the-counts) |
+| Verify both audit reports offline | [Run the two synthetic cases](../examples/audit-consumer/README.md) | [Verify saved reports by digest](../examples/audit-consumer/README.md#read-previously-saved-reports) |
 | Check the structure of a source | [Screen the catalog](source-structures.md) | [Inspect a sample and its time intervals](inspect-sample.md) |
 | Compare large tables | [Check for overlap](table-analytics.md#check-before-joining) | [Check cardinality and totals](disk-joins.md) |
 | Upgrade an existing server | [Upgrade from 0.56.0](modules.md#upgrade-from-0560) | [Pin the new installation](modules.md#pin-an-installation) |

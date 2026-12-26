@@ -99,13 +99,14 @@ cd civic-data-mcp
 
 For the full CLI and stdio server, follow the [installation instructions](../README.md#install). To build both distributions, all providers and operator commands, use the commands below. The destination must be new. For subsequent examples, replace `bin/civic` and `bin/civic-data-mcp` with the corresponding paths under `$out`.
 
-Use Go 1.25+, Bash, jq and `shasum`. Bicing imports and archive tests require `bsdtar` with 7z support, available as `libarchive-tools` on Linux. Run `go mod download` with network access once to populate the Go module cache on a fresh machine.
+Use Go 1.25+, Bash, jq and `shasum`. The [offline audit example](../examples/audit-consumer/README.md) also uses Python 3.11+ with IANA zone data. Bicing imports and archive tests require `bsdtar` with 7z support, available as `libarchive-tools` on Linux. Run `go mod download` with network access once to populate the Go module cache on a fresh machine.
 
 ```bash
 go mod verify
-out="$PWD/bin/0.57.0-rc.1"
+out="$PWD/bin/0.57.0"
 bash scripts/build_local.sh "$out"
 bash scripts/check_clock_audits.sh "$out"
+python3 -B examples/audit-consumer/test_consumer.py "$out" -v
 CIVIC_BIN="$out" CIVIC_UNIVERSAL_BIN="$out/universal" \
   go test -count=1 -run '^Test(SyntheticStdio|UniversalStdio|UniversalMetadata)$' ./integration
 ```

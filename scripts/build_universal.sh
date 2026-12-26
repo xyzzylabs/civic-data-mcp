@@ -3,7 +3,7 @@
 # when named explicitly. No provider discovery occurs during this build.
 set -euo pipefail
 export CGO_ENABLED=0 GOWORK=off GOPROXY=off
-out=${1:-bin/0.57.0-rc.1/universal}
+out=${1:-bin/0.57.0/universal}
 if (( $# > 0 )); then shift; fi
 if [[ -e "$out" || -L "$out" || -z "$out" ]]; then
   echo "Choose a new output directory" >&2

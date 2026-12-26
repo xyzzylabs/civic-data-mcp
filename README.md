@@ -1,6 +1,6 @@
 # Civic Data MCP
 
-[![CI](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml) &nbsp; **0.57.0-rc.1** (release candidate) · [Go 1.25+](go.mod) · [MIT](LICENSE)
+[![CI](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml) &nbsp; [**0.57.0**](docs/release-0.57.0.md) (local candidate) · [Go 1.25+](go.mod) · [MIT](LICENSE)
 
 **A Model Context Protocol server and Go CLI for public data.**
 
@@ -54,7 +54,7 @@ Merge the generated entry into your client's `mcpServers` configuration. The cli
 | Historical geography | [Compare aerial imagery](docs/orthophotos.md) · [Query cadastral buildings and courtyards](docs/cadastre.md) |
 | Visual sources | [Build a ZIP with credits](docs/source-packages.md) · Check [direct archive permissions](docs/archive-permissions.md) · [Find alternatives for excluded images](docs/source-packages.md#find-alternatives) · [Compare historical orthophotos](docs/orthophotos.md) |
 | Public archives | [Reference-only sources and ICRC](docs/archives.md#reference-only-sources) · [Find images and check rights](docs/archive-images.md) · [Trace events](docs/events.md) · [Ranked historical search](docs/timeline.md) · [Catalog search](docs/explore.md#search-data-and-archives-together) · [Catalan press archives](docs/catalan-press.md) · [Full-text search and OCR](docs/newspapers.md) · [Dates and historical names](docs/historical-search.md) · [Europeana, Filmoteca, Biblioteca de Catalunya, city exhibitions and historical newspapers](docs/archives.md) |
-| Offline clock checks | [Check paired UTC and local timestamps](docs/clock-audit.md) · [Audit snapshot age and absence](docs/temporal-audit.md) |
+| Offline clock checks | [Check paired UTC and local timestamps](docs/clock-audit.md) · [Audit snapshot age and absence](docs/temporal-audit.md) · [Verify both reports](examples/audit-consumer/README.md) |
 | Sample inspection | [Find time series, cubes and geographic data](docs/source-structures.md) · [Check rows, time intervals and dimensions](docs/inspect-sample.md) |
 | Comparisons | [Match measurements across publishers](docs/semantics.md) · [Publisher methods](docs/method-extraction.md) · [Check values](docs/sample-comparison.md) · [Select a source](docs/source-selection.md) · [Track revisions](docs/source-history.md) · [Units](docs/units.md) · [Indicators and territories](docs/indicators.md) · [Potential factors](docs/factors.md) |
 | Table analytics | [CSV and Parquet](docs/table-analytics.md) · [Statistics and pivots](docs/analytics.md) · [Large joins](docs/disk-joins.md) |

@@ -35,6 +35,8 @@ jobs:
           bash scripts/build_local.sh bin
       - name: Replay synthetic offline clock and coverage reports
         run: bash scripts/check_clock_audits.sh bin
+      - name: Verify the offline consumer against pinned reports
+        run: python -B examples/audit-consumer/test_consumer.py bin -v
       - name: Compare published schemas with the CLI
         shell: bash
         run: |
