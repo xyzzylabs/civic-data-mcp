@@ -1,0 +1,7 @@
+{
+  "manifest_sha256": "4f2ca31bae37f370db61c51d42db0747446dad312f036e311e102f6c7bcbd325",
+  "package_id": "27ad86aeedec8b0c5e3d9aa09b88dc8b14ecd2876427dc191541cb51de2477c6",
+  "producer_version": "0.55.0",
+  "schema": "civic-source-handoff/v1",
+  "verified_at": "2026-01-15T12:00:00Z"
+}

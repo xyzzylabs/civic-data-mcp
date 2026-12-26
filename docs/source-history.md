@@ -2,6 +2,8 @@
 
 Use `source_history` to compare saved editions of one source. Use `audit_equivalence` to check whether a republisher might be behind its upstream source. Both are offline in the full CLI, MCP server and [indicators provider](modules.md). No background collector runs. Store a new capture when you need another observation. A saved file never changes in place.
 
+Use [`select_source`](source-selection.md) to choose one source for a reporting period after checking the population, definitions and quality flags.
+
 ## Check for older copies
 
 Start with the same `scope.json` as in [sample comparison](sample-comparison.md). Include the saved `catalog_id` and `directory_ids`. Directory evidence joins the catalog by exact host, dataset ID and access day. The `edition` field in `semantic_catalog` separates data, resource, metadata and other timestamps.

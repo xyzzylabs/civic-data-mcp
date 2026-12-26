@@ -108,7 +108,7 @@ func TestJoinReplay(t *testing.T) {
 
 func TestNoDynamicReplay(t *testing.T) {
 	root, b, _ := fixture(t)
-	for _, tool := range []string{"capture_gtfs", "prepare_dataset", "query_portal", "capture_portal", "search_datasets", "other"} {
+	for _, tool := range []string{"capture_gtfs", "prepare_dataset", "query_portal", "capture_portal", "acquire_source", "capture_archive", "capture_newspaper", "import_newspaper", "index_newspapers", "search_ahcb", "search_uab_press", "fetch_uab_press", "import_uab_press", "import_history_reference", "search_datasets", "other"} {
 		if _, err := run(root, "", tool, b); err == nil {
 			t.Fatal(tool)
 		}

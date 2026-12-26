@@ -1,10 +1,10 @@
 # Civic Data MCP
 
-[![CI](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml) &nbsp; **0.41.0** · [Go 1.25+](go.mod) · [MIT](LICENSE)
+[![CI](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml) &nbsp; **0.56.0** · [Go 1.25+](go.mod) · [MIT](LICENSE)
 
 **A Model Context Protocol server and Go CLI for public data.**
 
-Search open data catalogs, join sources by location and time, and compare trends across regions. Explore local CSV and Parquet data with maps, charts and summaries linked to their sources. The CLI and MCP server accept the same JSON requests. Both work offline by default.
+Search [newspaper pages, archive records and open data together](docs/timeline.md). Follow a place or organization across years, join sources by location and time, and compare trends across regions. Explore local CSV and Parquet data with maps, charts and summaries linked to their sources. The CLI and MCP server accept the same JSON requests. Both work offline by default.
 
 [Install](#install) · [Connect an MCP client](#connect-a-client) · [Modules](docs/modules.md) · [Tool reference](docs/tools.md) · [Documentation](docs/README.md)
 
@@ -13,9 +13,9 @@ Search open data catalogs, join sources by location and time, and compare trends
 | | Universal | Full |
 | --- | --- | --- |
 | Best for | Local tables and custom deployments | Built-in regional sources and public portal access |
-| Default tools | 3 for table access and module inventory | 68 offline tools |
-| Configuration | Choose from [18 providers](docs/modules.md#add-a-provider) and load regional metadata separately | Select a [tool profile](docs/local-readiness.md#start-with-a-small-tool-list) and use the built-in catalog or a custom pack |
-| Network access | Offline | Optional `-online` flag adds 9 tools to the default configuration |
+| Default tools | 3 for table access and module inventory | 85 offline tools |
+| Configuration | Choose from [19 providers](docs/modules.md#add-a-provider) and load regional metadata separately | Select a [tool profile](docs/local-readiness.md#start-with-a-small-tool-list) and use the built-in catalog or a custom pack |
+| Network access | Offline | Optional `-online` flag adds 23 tools to the default configuration |
 
 The [regional packs](docs/packs.md) contain metadata and checksums for 139 source entries across [15 municipalities](docs/catalonia.md). Starting the server does not download the data.
 
@@ -42,16 +42,20 @@ jq -n --arg exe "$PWD/bin/civic-data-mcp" --arg dir "$store" \
   '{mcpServers: {"civic-data": {command: $exe, args: ["-store", $dir, "-profile", "core"]}}}'
 ```
 
-Merge the generated entry into your client's `mcpServers` configuration. The client starts the server over stdio. The `core` profile exposes 23 read-only tools. Call `doctor` with `{}` to check the connection and inspect the store.
+Merge the generated entry into your client's `mcpServers` configuration. The client starts the server over stdio. The `core` profile exposes 28 read-only tools. Call `doctor` with `{}` to check the connection and inspect the store.
 
-[Client setup and troubleshooting](docs/clients.md) · [Local HTTP and MCP Apps](docs/mcp-apps.md) · [All profiles](docs/local-readiness.md) · [Upgrade from 0.39.0](docs/modules.md#upgrade-from-0390)
+[Client setup and troubleshooting](docs/clients.md) · [Local HTTP and MCP Apps](docs/mcp-apps.md) · [All profiles](docs/local-readiness.md) · [Upgrade from 0.55.0](docs/modules.md#upgrade-from-0550)
 
 ## Capabilities
 
 | Area | Documentation |
 | --- | --- |
-| Data discovery | [17 public portals](docs/portals.md) · [API discovery](docs/sourcedir.md) · [Search and preview](docs/explore.md) · [Answers with sources](docs/workflows.md) |
-| Comparisons | [Match measurements across publishers](docs/semantics.md) · [Publisher methods](docs/method-extraction.md) · [Check values](docs/sample-comparison.md) · [Track revisions](docs/source-history.md) · [Units](docs/units.md) · [Indicators and territories](docs/indicators.md) · [Potential factors](docs/factors.md) |
+| Data discovery | [Find a source from a question](docs/find-source.md) · [Fetch missing samples](docs/acquire-source.md) · [17 public portals](docs/portals.md) · [API discovery](docs/sourcedir.md) · [Search and preview](docs/explore.md) · [Answers with sources](docs/workflows.md) |
+| Historical geography | [Compare aerial imagery](docs/orthophotos.md) · [Query cadastral buildings and courtyards](docs/cadastre.md) |
+| Visual sources | [Build a ZIP with credits](docs/source-packages.md) · Check [direct archive permissions](docs/archive-permissions.md) · [Find alternatives for excluded images](docs/source-packages.md#find-alternatives) · [Compare historical orthophotos](docs/orthophotos.md) |
+| Public archives | [Reference-only sources and ICRC](docs/archives.md#reference-only-sources) · [Find images and check rights](docs/archive-images.md) · [Trace events](docs/events.md) · [Ranked historical search](docs/timeline.md) · [Catalog search](docs/explore.md#search-data-and-archives-together) · [Catalan press archives](docs/catalan-press.md) · [Full-text search and OCR](docs/newspapers.md) · [Dates and historical names](docs/historical-search.md) · [Europeana, Filmoteca, Biblioteca de Catalunya, city exhibitions and historical newspapers](docs/archives.md) |
+| Sample inspection | [Find time series, cubes and geographic data](docs/source-structures.md) · [Check rows, time intervals and dimensions](docs/inspect-sample.md) |
+| Comparisons | [Match measurements across publishers](docs/semantics.md) · [Publisher methods](docs/method-extraction.md) · [Check values](docs/sample-comparison.md) · [Select a source](docs/source-selection.md) · [Track revisions](docs/source-history.md) · [Units](docs/units.md) · [Indicators and territories](docs/indicators.md) · [Potential factors](docs/factors.md) |
 | Table analytics | [CSV and Parquet](docs/table-analytics.md) · [Statistics and pivots](docs/analytics.md) · [Large joins](docs/disk-joins.md) |
 | Results | [Maps and charts](docs/mcp-apps.md#interactive-results) · [CSV, GeoJSON and Parquet exports](docs/workflows.md#export-rows-locally) |
 | Geography and time | [Radius queries](docs/spatial.md) · [Polygon intersections](docs/bulk-joins.md) · [Period comparisons](docs/comparison.md) |

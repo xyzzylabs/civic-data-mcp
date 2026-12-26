@@ -22,7 +22,20 @@ class PublicIndex(unittest.TestCase):
             subprocess.run(["git", "add", ".gitignore", sample.name], cwd=root, check=True)
             subprocess.run(check, cwd=root, check=True)
 
+            fixture = Path("examples/research-handoff")
+            (root / fixture).mkdir(parents=True)
+            for name in ("manifest.json", "receipt.json"):
+                (root / fixture / name).write_bytes((ROOT / fixture / name).read_bytes())
+            subprocess.run(["git", "add", str(fixture)], cwd=root, check=True)
+            subprocess.run(check, cwd=root, check=True)
             blocked = {
+                "handoff.json": {"schema": "civic-source-handoff/v1"},
+                "examples/research-handoff/manifest.json": {"schema": "civic-source-package/v1"},
+                "examples/research-handoff/receipt.json": {"schema": "civic-source-handoff/v1"},
+                "copied.json": {"schema": "archive-permissions/v1"},
+                "decision.json": {"case_id": "case", "archive": "archive", "document_sha256": "a", "status": "draft"},
+                "check.json": {"record": {"case_id": "case", "archive": "archive", "document_sha256": "a", "status": "draft"}},
+                "nested/archive-permissions/letter.doc": {},
                 "notes.json": {"schema": "research-partitions/v1"},
                 "other.json": {"schema": "measurement-rehearsal/v1"},
                 "release.json": {"view_sha256": "a", "mapping_sha256": "b"},
@@ -41,5 +54,5 @@ class PublicIndex(unittest.TestCase):
             for name in blocked:
                 self.assertIn(name, run.stderr)
             self.assertNotIn("example.json", run.stderr)
-            for name in ("dummy.key", "exports/rows.ndjson", "nested/view/index.json"):
+            for name in ("nested/archive-permissions/letter.doc", "dummy.key", "exports/rows.ndjson", "nested/view/index.json"):
                 subprocess.run(["git", "check-ignore", "--no-index", "-q", name], cwd=root, check=True)

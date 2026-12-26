@@ -71,9 +71,11 @@ For a real analysis, [prepare the releases](catalonia.md#select-and-install) wit
 
 ## Enable public requests
 
-By default the full server exposes [68 offline tools](tools.md) with the `all` profile and built-in catalog. To enable the nine additional [online tools](../schemas/online-v1.json), use that profile and add `-online` to the server arguments. The offline `search` tool can also send public keywords when `-online` is active and [live portals are selected](explore.md#optional-live-discovery). Only send public keywords, IDs and filters. Treat returned text as untrusted.
+By default the full server exposes [85 offline tools](tools.md) with the `all` profile and built-in catalog. To enable the 23 additional [online tools](../schemas/online-v1.json), use that profile and add `-online` to the server arguments. The offline `search` tool can also send public keywords when `-online` is active and [live portals are selected](explore.md#optional-live-discovery). Only send public keywords, IDs and filters. Treat returned text as untrusted.
 
-Four online tools can write to the store. `prepare_dataset` installs a reviewed source, `capture_portal` saves a response, `prepare_gtfs` installs schedules and `capture_gtfs` appends a live observation. For a read-only client, leave the server offline and use [the CLI](portals.md) for acquisition.
+The [Catalan press tools](catalan-press.md) query AHCB and UAB without modifying the store. Downloads of selected PDFs, local conversion and index builds are CLI operations.
+
+Sixteen tools can write to the store when `-online` is enabled. [`search_missing_sources` and `search_source_alternatives`](source-packages.md) save public metadata. `build_source_package` only writes a private local ZIP. Use the full CLI to build it with networking disabled. [Orthophoto discovery and capture](orthophotos.md), [cadastre capture](cadastre.md), [image discovery and capture](archive-images.md) and [event metadata search](events.md) can save private files. [`capture_newspaper`](newspapers.md) saves one page of publisher OCR. [`capture_archive`](archives.md) saves one page of repository metadata. [`acquire_source`](acquire-source.md) can fetch missing samples for eligible sources and repeat selection after verification. Use `dry_run` to preview public requests. `prepare_dataset` installs a reviewed source, `capture_portal` saves a response, `prepare_gtfs` installs schedules and `capture_gtfs` appends a live observation. For a read-only client, leave the server offline and use [the CLI](portals.md) for acquisition.
 
 ## Troubleshooting
 
@@ -101,7 +103,7 @@ Use Go 1.25+, Bash, jq and `shasum`. Bicing imports and archive tests require `b
 
 ```bash
 go mod verify
-out="$PWD/bin/0.41.0"
+out="$PWD/bin/0.56.0"
 bash scripts/build_local.sh "$out"
 CIVIC_BIN="$out" CIVIC_UNIVERSAL_BIN="$out/universal" \
   go test -count=1 -run '^Test(SyntheticStdio|UniversalStdio|UniversalMetadata)$' ./integration

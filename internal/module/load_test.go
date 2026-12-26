@@ -183,7 +183,7 @@ func TestProviderPipeLimit(t *testing.T) {
 }
 
 func TestReservedHostOperations(t *testing.T) {
-	for _, name := range []string{"answer_query", "execute_plan", "export_result", "list_portals", "browse_portal", "query_portal", "describe_portal_dataset", "search_portal"} {
+	for _, name := range []string{"answer_query", "execute_plan", "export_result", "list_portals", "browse_portal", "acquire_source", "capture_archive", "search_events_online", "export_source_handoff", "record_archive_permission", "search_source_alternatives", "search_missing_sources", "build_source_package", "search_archive_images", "capture_archive_image", "search_orthophotos", "capture_orthophoto", "capture_cadastre", "import_orthophoto", "import_cadastre", "import_archive_image", "capture_newspaper", "import_newspaper", "index_newspapers", "search_ahcb", "search_uab_press", "fetch_uab_press", "import_uab_press", "import_history_reference", "query_portal", "describe_portal_dataset", "search_portal"} {
 		manifest := strings.Replace(sample(t), `"name":"example"`, `"name":"`+name+`"`, 1)
 		path := fixture(t, manifest, "exit 1")
 		if _, _, err := Load(t.Context(), []Spec{{Path: path}}, nil, nil); err == nil || !strings.Contains(err.Error(), "reserved") {

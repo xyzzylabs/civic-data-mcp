@@ -48,9 +48,40 @@ func TestProfilesAndFingerprints(t *testing.T) {
 				}
 				seen[name] = true
 			}
-			if !slices.Contains(info.Tools, "source_history") || slices.Contains(info.Tools, "read_traffic") != (profile == "all" || profile == "transport") || slices.Contains(info.Tools, "prepare_dataset") != online {
+			for _, name := range []string{"list_archive_permissions", "check_archive_permission", "find_source_alternatives", "find_missing_sources", "read_source_package", "list_archives", "search_archive", "search_history", "search_timeline", "search_newspapers", "lookup_street_names", "inspect_sample"} {
+				profileTool(t, tools, name)
+			}
+			if slices.Contains(info.Tools, "search_source_alternatives") != online || slices.Contains(info.Tools, "search_missing_sources") != online || slices.Contains(info.Tools, "build_source_package") != online || slices.Contains(info.Tools, "search_ahcb") != online || slices.Contains(info.Tools, "search_uab_press") != online || slices.Contains(info.Tools, "capture_newspaper") != online || slices.Contains(info.Tools, "capture_archive") != online {
+				t.Fatal("unexpected archive writer availability")
+			}
+			finder := profileTool(t, tools, "find_source")
+			if !slices.Contains(info.Tools, finder.Name) || !slices.Equal(finder.Input.Required, []string{"question"}) {
+				t.Fatalf("unexpected question-based discovery contract in profile %s", profile)
+			}
+			if slices.Contains(info.Tools, "acquire_source") != online {
+				t.Fatalf("unexpected acquire_source availability in profile %s (online=%t)", profile, online)
+			}
+			if online {
+				input := profileTool(t, tools, "acquire_source").Input
+				if !slices.Equal(input.Required, []string{"question"}) || input.Properties["dry_run"] == nil || input.Properties["max_pages"] == nil || input.Properties["url"] != nil {
+					t.Fatalf("unexpected acquisition contract in profile %s", profile)
+				}
+			}
+			if !slices.Contains(info.Tools, "select_source") || !slices.Contains(info.Tools, "source_history") || slices.Contains(info.Tools, "read_traffic") != (profile == "all" || profile == "transport") || slices.Contains(info.Tools, "prepare_dataset") != online {
 				t.Fatal(info)
 			}
+		}
+	}
+}
+
+func TestAcquisitionRequiresBuiltInCatalog(t *testing.T) {
+	tools, err := Profile("../../examples/packs/local-pack.json", true, "", "all")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tool := range tools {
+		if tool.Name == "search_source_alternatives" || tool.Name == "search_missing_sources" || tool.Name == "build_source_package" || tool.Name == "acquire_source" || tool.Name == "capture_archive" || tool.Name == "capture_newspaper" || tool.Name == "search_ahcb" || tool.Name == "search_uab_press" {
+			t.Fatal("custom pack exposed a built-in acquisition tool")
 		}
 	}
 }

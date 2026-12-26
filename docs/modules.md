@@ -1,6 +1,6 @@
 # Universal host and optional providers
 
-Version 0.41.0 has two distributions. The universal host starts with three offline tools and zero regional providers. The full distribution retains its built-in registry, operator commands, profiles and opt-in acquisition. Both use the same [MCP transports](../internal/stdio/) and [pinned table readers](../internal/core/tables/).
+Version 0.56.0 has two distributions. The universal host starts with three offline tools and zero regional providers. The full distribution retains its built-in registry, operator commands, profiles and opt-in acquisition. Both use the same [MCP transports](../internal/stdio/) and [pinned table readers](../internal/core/tables/).
 
 For a working client configuration, try [one city with discovery](clients.md#select-one-city). To move an existing installation, see [upgrading from 0.33.0](#upgrade-from-0330).
 
@@ -63,13 +63,13 @@ CGO_ENABLED=0 go build -trimpath -o "$u/modules/civic-barcelona" ./cmd/civic-bar
 echo '{}' | "$u/civic" -store "$store" -module "$u/modules/civic-barcelona" list_modules
 ```
 
-For a new installation with all three regional executables, run `bash scripts/build_universal.sh bin/regions barcelona catalonia spain`. For both distributions and all 18 providers, use `bash scripts/build_local.sh bin/0.41.0`. In that layout the universal commands and their optional providers live under `bin/0.41.0/universal/`. Building a provider leaves it disabled.
+For a new installation with all three regional executables, run `bash scripts/build_universal.sh bin/regions barcelona catalonia spain`. For both distributions and all 19 providers, use `bash scripts/build_local.sh bin/0.56.0`. In that layout the universal commands and their optional providers live under `bin/0.56.0/universal/`. Building a provider leaves it disabled.
 
 | Provider | Added operations | Data |
 |---|---:|---|
 | [Barcelona](../cmd/civic-barcelona/) | 5 | Noise and Bicing coverage, station history, observation receipts, TRAMS and ITINERARIS, mobility gauges |
-| [Catalonia](../cmd/civic-catalonia/) | 4 | Selected municipal packs, Idescat search, reading and territorial or time planning |
-| [Spain](../cmd/civic-spain/) | 8 | MITMS district flows, FGC and Renfe schedule queries, GTFS-RT replay, matching, history and reliability |
+| [Catalonia](../cmd/civic-catalonia/) | 5 | [Orthophoto comparison](orthophotos.md), Selected municipal packs, Idescat search, reading and territorial or time planning |
+| [Spain](../cmd/civic-spain/) | 9 | [Cadastral buildings](cadastre.md), MITMS district flows, FGC and Renfe schedule queries, GTFS-RT replay, matching, history and reliability |
 | [Spatial](../cmd/civic-spatial/) | 7 | Place lookup, maps, source joins, railway context, hourly comparisons and spatial receipts |
 | [Weather](../cmd/civic-weather/) | 2 | Hourly coverage and weather receipts |
 | [Portals](../cmd/civic-portals/) | 10 | Saved pages, catalogs, history, compatibility and joins |
@@ -81,12 +81,13 @@ For a new installation with all three regional executables, run `bash scripts/bu
 | [Evidence](../cmd/civic-evidence/) | 1 | `get_evidence` |
 | [Explore](explore.md) | 5 | `search`, `list_categories`, `recommend_sources`, `related_datasets`, `preview_dataset` |
 | [Analytics](analytics.md) | 4 | `analyze_table`, `pivot_table`, `compare_groups`, `analyze_series` |
-| [Indicators](semantics.md) | 6 | `semantic_catalog`, `audit_equivalence`, [`source_history`](source-history.md), `list_indicators`, `match_indicators`, `compare_territories` |
+| [Archives](archives.md) | 12 | [`list_archive_permissions`, `check_archive_permission`](archive-permissions.md), [`find_missing_sources`, `find_source_alternatives`, `read_source_package`](source-packages.md), [`read_archive_image`](archive-images.md), `list_archives`, `search_archive`, [`search_history`, `lookup_street_names`](historical-search.md), [`search_newspapers`](newspapers.md), [`search_timeline`](timeline.md) |
+| [Indicators](semantics.md) | 9 | `semantic_catalog`, [`inspect_sample`](inspect-sample.md), `audit_equivalence`, [`find_source`](find-source.md), [`select_source`](source-selection.md), [`source_history`](source-history.md), `list_indicators`, `match_indicators`, `compare_territories` |
 | [Source directories](sourcedir.md) | 2 | `list_directories`, `discover_apis` |
 | [Transit network](transportnet.md) | 3 | `route_transit`, `transit_isochrone`, `analyze_accessibility` |
 | [Factors](factors.md) | 1 | `find_factors` |
 
-The bare host exposes three tools. The 0.35 planner enables two additional host operations, [`execute_plan` and `answer_query`](workflows.md). With the five providers from the former Extended the host exposes 14 tools. With every provider it exposes 74, including every name in the [full offline registry](tools.md). The six additional tools are `list_modules`, `read_table`, `list_catalonia_municipalities`, `get_observation_evidence`, `get_spatial_evidence` and `get_weather_evidence`.
+The bare host exposes three tools. The 0.35 planner enables two additional host operations, [`execute_plan` and `answer_query`](workflows.md). With the five providers from the former Extended the host exposes 14 tools. With every provider it exposes 91, including every name in the [full offline registry](tools.md). The six additional tools are `list_modules`, `read_table`, `list_catalonia_municipalities`, `get_observation_evidence`, `get_spatial_evidence` and `get_weather_evidence`.
 
 ## Select regional metadata
 
@@ -116,9 +117,69 @@ This selection adds 15 municipalities with 139 source entries. The metadata sear
 - Native municipal joins bind known layouts to exact input pins and profiles from the selected packs. Supply the same metadata and store when reproducing a receipt. A data profile alone cannot enable a positional reader for unrelated input. [Generic tables](packs.md#add-a-local-table-without-go) retain their own field mapping.
 - Each invocation accepts at most 64 documents, 2 MiB each and 8 MiB total. Directories are limited to 1,024 entries. Use regular files. Duplicate cities, municipality codes, source keys, ambiguous aliases, malformed packs or a selection with no pack-aware provider fail at startup.
 
+## Upgrade from 0.55.0
+
+Rebuild the host and providers together and refresh [module locks](#pin-an-installation). The archives provider lists [Reference-only sources](archives.md#reference-only-sources) separately from metadata adapters. Existing calls with an empty object still list all 12 archive IDs. Keep captures separate from manual links. No store migration is required.
+
+## Upgrade from 0.54.0
+
+Rebuild the host and providers together and refresh [module locks](#pin-an-installation). The `archives` provider can [list direct archive permissions and check a planned use](archive-permissions.md) offline. Use the full CLI to record decisions in the same private store as the [source package](source-packages.md#build-and-verify). Existing packages need no migration.
+
+## Upgrade from 0.53.0
+
+Build in a fresh directory and refresh [module locks](#pin-an-installation). The archives provider can [look up alternatives](source-packages.md#find-alternatives) in the same store as a partial package. The full distribution adds public metadata search and explicit replacements. No store migration is required. New image acquisitions check for competing saved rights statements before fetching a file.
+
+## Upgrade from 0.52.0
+
+Rebuild in a new directory and refresh [module locks](#pin-an-installation). The `archives` provider adds local [visual discovery and ZIP verification](source-packages.md). Give it the store holding the package and its underlying captures, including any orthophotos. The full CLI builds packages offline. The full stdio server keeps all store writes behind `-online`. Existing stores need no migration. Earlier image pins can require review when saved rights disagree or additional Commons permission fields fail verification.
+
+## Upgrade from 0.51.0
+
+Rebuild the host and providers together and refresh [module locks](#pin-an-installation). The archives provider reads [saved images](archive-images.md) and can include [event context](events.md) in `search_timeline`. Catalonia compares verified [orthophotos](orthophotos.md). Spain reads [cadastral captures](cadastre.md). Each reader needs the store that holds its input. Use the full CLI for local imports or the full distribution with the built-in catalog and `-online` for public requests. The universal host remains offline.
+
+## Upgrade from 0.50.0
+
+Rebuild the host and providers together and refresh [module locks](#pin-an-installation). The archives provider adds [ranked historical search](timeline.md). Route it to the store containing the saved pages, descriptions, catalog and public reference rows you want to search. Existing imports and newspaper indexes remain usable.
+
+## Upgrade from 0.49.0
+
+Rebuild and refresh [module locks](#pin-an-installation). Existing newspaper captures remain readable. Use the full CLI to build the [optional index](newspapers.md#use-a-persistent-index) in the store routed to `archives`. Both distributions can use that index and search for OCR variants offline. [AHCB and UAB discovery](catalan-press.md) require the full distribution with the built-in catalog and `-online`.
+
+## Upgrade from 0.48.0
+
+Rebuild in a new directory and refresh [module locks](#pin-an-installation). Existing captures and reference imports work unchanged. The `archives` provider gains offline newspaper search and street chronology. Use the full CLI to [import newspaper text](newspapers.md) into the same store. Only the full server with its built-in catalog and `-online` can fetch publisher OCR. External OCR tools are optional, local CLI dependencies.
+
+## Upgrade from 0.47.0
+
+Rebuild in a new directory and update [module locks](#pin-an-installation). Existing archive and portal pages need no conversion. The full distribution and the optional `archives` provider now support [historical search](historical-search.md). Keep the archive pages, optional registers and selected portal pages together in the store routed to `archives`. The bare host is unchanged.
+
+## Upgrade from 0.46.0
+
+Rebuild in a new directory and regenerate [module locks](#pin-an-installation) after reviewing the binaries. The full distribution searches saved archive descriptions alongside open data by default. For the universal distribution route both `explore` and `archives` to the same store. Use [search filters](explore.md#search-data-and-archives-together) to restrict a request. Existing captures work without conversion. The archive year filter now accepts ISO calendar dates as well as bare years. `distinct_identifiers` groups shared Europeana identifiers across archive views.
+
+## Upgrade from 0.45.0
+
+Rebuild in a fresh directory, verify the binaries and regenerate [module locks](#pin-an-installation). Add the optional `archives` provider to browse and search [public archive metadata](archives.md). Only the full CLI and stdio server with the built-in catalog and `-online` can save archive pages. The `indicators` provider adds [structure filters](source-structures.md) and [sample inspection](inspect-sample.md) for existing portal stores. The bare host still exposes three tools.
+
+## Upgrade from 0.44.0
+
+Rebuild in a fresh directory, review the executables and regenerate [module locks](#pin-an-installation). With the full CLI or stdio server, the built-in catalog and `-online`, [`acquire_source`](acquire-source.md) can fetch additional linked municipal series and verify eligible standalone samples. A single verified sample leaves the decision at `review_required`. Use `dry_run` to preview the requests. Tool counts and offline defaults are unchanged.
+
+## Upgrade from 0.43.0
+
+Rebuild in a fresh directory and regenerate [module locks](#pin-an-installation) after reviewing the executables. If you run the full CLI or stdio server with the built-in catalog and `-online`, every profile now includes [`acquire_source`](acquire-source.md). It can download missing samples, write to the store and rerun source selection. Use `dry_run` to preview requests. The universal host stays offline and the [`choose_source` prompt](mcp-apps.md#resources-and-prompts) still uses saved data only.
+
+## Upgrade from 0.42.0
+
+Rebuild the host and providers in a fresh directory, review the executables and regenerate [module locks](#pin-an-installation). The [indicators provider](semantics.md) adds [`find_source`](find-source.md) for discovering candidates from a question and comparing the saved evidence with `select_source`. Loading this provider alone gives the universal host 11 tools. The full distribution includes `find_source` in every profile. Both builds offer the [`choose_source` prompt](mcp-apps.md#resources-and-prompts) when the tool is enabled.
+
+## Upgrade from 0.41.0
+
+Rebuild the host and providers in a fresh directory, review the executables and regenerate [module locks](#pin-an-installation). The [indicators provider](semantics.md) adds [`select_source`](source-selection.md) for choosing among saved sources based on coverage, quality and provenance. The full distribution includes `select_source` in every profile.
+
 ## Upgrade from 0.39.0
 
-Rebuild the host and providers in a fresh directory. Review their fingerprints and regenerate [module locks](#pin-an-installation). The [indicators provider](semantics.md) adds [`source_history`](source-history.md) for reviewing saved editions and changes in values. Loading this provider alone gives the universal host nine tools. The full distribution includes `source_history` in every profile. Review publisher update dates alongside observed values when checking whether a republished dataset may be out of date.
+Rebuild the host and providers in a fresh directory. Review their fingerprints and regenerate [module locks](#pin-an-installation). The [indicators provider](semantics.md) adds [`source_history`](source-history.md) for reviewing saved editions and changes in values. The full distribution includes `source_history` in every profile. Review publisher update dates alongside observed values when checking whether a republished dataset may be out of date.
 
 ## Upgrade from 0.38.0
 
@@ -188,7 +249,7 @@ To replay an existing weather request and its receipt with just one executable, 
 Providers use the default store unless assigned their own. Start the server with repeated flags. Use absolute provider paths and absolute paths for store overrides.
 
 ```sh
-u="$PWD/bin/0.41.0/universal"
+u="$PWD/bin/0.56.0/universal"
 "$u/civic-data-mcp" -store "$store" \
   -module "$u/modules/civic-barcelona" -module-store "barcelona=$city_store" \
   -module "$u/modules/civic-catalonia" -module-store "catalonia=$region_store"
@@ -260,7 +321,7 @@ The host accepts 24 providers, 64 tools per provider and 128 external tools comb
 
 ## Verification
 
-Run `go test -count=1 ./internal/module ./internal/core/tables` and `go test -count=1 -run '^TestUniversal' ./integration`. The tests check dependencies and embedded data, all 29 moved contracts, single and combined providers, altered locks, failed lookups, private table rejection and CLI versus MCP output. Set `CIVIC_UNIVERSAL_BIN` to a prebuilt directory with both hosts and all 18 providers, or let the tests build them.
+Run `go test -count=1 ./internal/module ./internal/core/tables` and `go test -count=1 -run '^TestUniversal' ./integration`. The tests check dependencies and embedded data, all 29 moved contracts, single and combined providers, altered locks, failed lookups, private table rejection and CLI versus MCP output. Set `CIVIC_UNIVERSAL_BIN` to a prebuilt directory with both hosts and all 19 providers, or let the tests build them.
 
 The optional [domain replay](../integration/domains_real_test.go) uses `CIVIC_UNIVERSAL_AUDIT` for the private audit root, its sibling `bin/0.32.0` for the comparison CLI and `CIVIC_DOMAIN_STORE` for the April observation cache. The older regional tests use `bin/0.31.0`. Set `CIVIC_DOMAIN_APRIL` to a separate April 2024 development directory with a `dataset.json` receipt and `research-store/` to check the panel reader. No test needs an experiment package for this check.
 

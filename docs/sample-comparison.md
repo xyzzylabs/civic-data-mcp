@@ -2,6 +2,8 @@
 
 Use this check to investigate a specific pair from the [semantic catalog](semantics.md). It works on saved pages. It counts exact numerical agreement without changing the reviewed definitions, publishing rows or assuming the publishers are independent.
 
+Use [`select_source`](source-selection.md) to choose one source for a reporting period after checking the population, definitions and quality flags.
+
 ## Select the sources
 
 Set `store` to the operator store. Save the `catalog_id` and optional `directory_ids` as a JSON object in `scope.json`. Inspect the sources and their [method evidence](method-extraction.md) first.

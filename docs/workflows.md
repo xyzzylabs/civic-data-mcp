@@ -1,6 +1,6 @@
 # From a question to a verified result
 
-Start with [source discovery](explore.md) if you need to choose an edition. A [query plan](planner.md) selects one supported reader and its arguments. The reader checks local data at execution time. All three calls accept the same JSON over CLI and MCP.
+Use [`find_source`](find-source.md) to discover candidates from a question and choose a source when the evidence permits. Use [search and previews](explore.md) to inspect individual editions. A [query plan](planner.md) selects one supported reader and its arguments. The reader checks local data at execution time. The CLI and MCP accept the same JSON for each tool.
 
 ## Get an answer
 
@@ -47,6 +47,7 @@ The receipt reports the number of rows and pages, the output SHA-256, hash of th
 
 - The default is one page. Set `-max-pages` between 1 and 100. Check `more` and continue with `next_request` when present. For `answer_query` and `execute_plan` only the nested first page is exported. To continue, use the direct reader with arguments from the plan. Some tools rescan all inputs per page.
 - Readers cover local discovery results, native tables, measurements, mobility, Idescat, portal joins, [table analyses](analytics.md), [API metadata](sourcedir.md), [source history](source-history.md), [indicators](indicators.md), [factor results](factors.md) and [timetables](transportnet.md). Use GeoJSON for isochrones and destination maps. The universal host also exports `read_table`. Unsupported operations and empty results fail without creating the destination.
+- [Source selection](source-selection.md) exports one row per candidate with the target period, decision, reasons, warnings and result digest. A missing `selected_source_id` means that no candidate was selected. Keep the JSON response for the full request and pairwise evidence.
 - CSV uses quoted cells as needed. Empty strings and nulls both appear blank. Import untrusted publisher cells as text in spreadsheets to avoid evaluating formulas.
 - Parquet uses nullable columns. It preserves strings such as district codes. Compatible numbers use INT64 or DOUBLE. Mixed types use text. Nested values such as pivot cells are encoded as JSON text in both tabular formats.
 - GeoJSON preserves `get_geojson` features. For point data from other readers set `-lat-field` and `-lon-field` to top-level WGS84 fields. Missing, invalid and out-of-range coordinates stop the export. Verify the source CRS before choosing these fields.

@@ -17,6 +17,26 @@ func Serve(ctx context.Context, root string, tools []module.Tool) error {
 	return newServer(root, tools).Run(ctx, &mcp.StdioTransport{})
 }
 
+func toolAnnotations(name string) *mcp.ToolAnnotations {
+	switch name {
+	case "search_ahcb", "search_uab_press":
+		online := true
+		return &mcp.ToolAnnotations{ReadOnlyHint: true, OpenWorldHint: &online}
+	case "build_source_package":
+		local, destructive := false, false
+		return &mcp.ToolAnnotations{ReadOnlyHint: false, OpenWorldHint: &local, DestructiveHint: &destructive, IdempotentHint: true}
+	case "search_source_alternatives", "search_missing_sources", "search_events_online", "search_archive_images", "capture_archive_image", "search_orthophotos", "capture_orthophoto", "capture_cadastre", "acquire_source", "capture_archive", "capture_newspaper":
+		// Acquisition can fetch public data and add verified pages even
+		// though a preview or a cache hit leaves the store unchanged.
+		online, destructive := true, false
+		return &mcp.ToolAnnotations{ReadOnlyHint: false, OpenWorldHint: &online, DestructiveHint: &destructive}
+	case "prepare_dataset", "capture_portal", "prepare_gtfs", "capture_gtfs":
+		return &mcp.ToolAnnotations{ReadOnlyHint: false}
+	default:
+		return &mcp.ToolAnnotations{ReadOnlyHint: true}
+	}
+}
+
 func newServer(root string, tools []module.Tool) *mcp.Server {
 	server := mcp.NewServer(&mcp.Implementation{Name: "civic-data-mcp", Version: version.Version}, nil)
 	registerResources(server, tools)
@@ -25,7 +45,7 @@ func newServer(root string, tools []module.Tool) *mcp.Server {
 	for _, t := range tools {
 		server.AddTool(&mcp.Tool{
 			Name: t.Name, Meta: viewMeta(t.Name), Description: t.Description, InputSchema: t.Input, OutputSchema: t.Output,
-			Annotations: &mcp.ToolAnnotations{ReadOnlyHint: t.Name != "prepare_dataset" && t.Name != "capture_portal" && t.Name != "prepare_gtfs" && t.Name != "capture_gtfs"},
+			Annotations: toolAnnotations(t.Name),
 		}, func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			select {
 			case slots <- struct{}{}:

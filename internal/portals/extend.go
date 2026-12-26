@@ -16,9 +16,10 @@ func ExpansionSeed(ctx context.Context, root, id string) (Seed, error) {
 		return Seed{}, err
 	}
 	q := p.Request
-	if (p.Mode != "socrata" && p.Mode != "ckan_datastore") || len(p.Sources) != 2 || len(p.Datasets) != 1 ||
+	supported := p.Mode == "socrata" || p.Mode == "ckan_datastore" || p.Mode == "ods_records" && odsHosts[p.Portal] != ""
+	if !supported || len(p.Sources) != 2 || len(p.Datasets) != 1 ||
 		q.Offset != 0 || len(q.Filters) > 0 || q.GroupBy != "" || p.Sources[0].Extract == nil {
-		return Seed{}, fail("unsupported_expansion", "requires a first-page CKAN or Socrata catalog capture")
+		return Seed{}, fail("unsupported_expansion", "requires a first-page CKAN, Socrata or Explore record catalog capture")
 	}
 	b, err := historyBytes(root, pages, id, maxCapture)
 	if err != nil {

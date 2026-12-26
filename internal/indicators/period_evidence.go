@@ -59,25 +59,10 @@ func indexPeriods(v *valueIndex, year, month int, labels map[string]int, window 
 			window.Invalid++
 			continue
 		}
-		stamp := parts[year]
-		if len(stamp) != 4 || !wholeCount.MatchString(stamp) || stamp == "0000" {
+		stamp, ok := periodStamp(parts, year, month, labels)
+		if !ok {
 			window.Invalid++
 			continue
-		}
-		if month >= 0 {
-			m := parts[month]
-			if labels != nil {
-				m = strconv.Itoa(labels[m])
-			}
-			n, err := strconv.Atoi(m)
-			if err != nil || len(m) > 2 || !wholeCount.MatchString(m) || n < 1 || n > 12 {
-				window.Invalid++
-				continue
-			}
-			if len(m) == 1 {
-				m = "0" + m
-			}
-			stamp += "-" + m
 		}
 		if stamp < window.First || window.First == "" {
 			window.First = stamp
@@ -107,15 +92,8 @@ func laterPeriods(out *PeriodWindow, periods map[string]periodCount, end string)
 func comparePeriods(a, b *valueIndex, keys []ValueKey, link *Freshness) (*PeriodEvidence, error) {
 	year, month := -1, -1
 	for i, k := range keys {
-		if k.MonthEnds != nil {
-			if k.Period != "month" || len(k.MonthEnds) == 0 || len(k.MonthEnds) > 48 {
-				return nil, invalid("supply 1..48 exact month_ends labels on a month key")
-			}
-			for label, n := range k.MonthEnds {
-				if !clean(label) || len(label) > 100 || n < 1 || n > 12 {
-					return nil, invalid("expected nonblank period labels mapped to months 1..12")
-				}
-			}
+		if err := validateMonthEnds(k.Period, k.MonthEnds); err != nil {
+			return nil, err
 		}
 		if k.Period == "" {
 			continue
@@ -188,4 +166,43 @@ func usableOverlap(a, b *valueIndex) bool {
 		}
 	}
 	return false
+}
+
+func validateMonthEnds(period string, labels map[string]int) error {
+	if labels != nil {
+		if period != "month" || len(labels) == 0 || len(labels) > 48 {
+			return invalid("supply 1..48 exact month_ends labels on a month key")
+		}
+		for label, n := range labels {
+			if !clean(label) || len(label) > 100 || n < 1 || n > 12 {
+				return invalid("expected nonblank period labels mapped to months 1..12")
+			}
+		}
+	}
+	return nil
+}
+
+func periodStamp(parts []string, year, month int, labels map[string]int) (string, bool) {
+	if year < 0 || year >= len(parts) || month >= len(parts) {
+		return "", false
+	}
+	stamp := parts[year]
+	if len(stamp) != 4 || !wholeCount.MatchString(stamp) || stamp == "0000" {
+		return "", false
+	}
+	if month >= 0 {
+		m := parts[month]
+		if labels != nil {
+			m = strconv.Itoa(labels[m])
+		}
+		n, err := strconv.Atoi(m)
+		if err != nil || len(m) > 2 || !wholeCount.MatchString(m) || n < 1 || n > 12 {
+			return "", false
+		}
+		if len(m) == 1 {
+			m = "0" + m
+		}
+		stamp += "-" + m
+	}
+	return stamp, true
 }

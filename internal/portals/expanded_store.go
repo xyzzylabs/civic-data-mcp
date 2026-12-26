@@ -71,36 +71,75 @@ func SaveSample(ctx context.Context, store string, s Seed, p Result, b []byte) (
 }
 
 func ReadSample(ctx context.Context, store, id string) (Result, error) {
+	p, _, err := readSampleData(ctx, store, id)
+	return p, err
+}
+
+func readSampleData(ctx context.Context, store, id string) (Result, []byte, error) {
 	if !snapshot.DigestPattern.MatchString(id) {
-		return Result{}, fail("invalid_request", "invalid sample ID")
+		return Result{}, nil, fail("invalid_request", "invalid sample ID")
 	}
 	missing := fail("sample_not_found", "expanded sample unavailable")
 	mismatch := fail("digest_mismatch", "expanded sample or reconstructed result differs")
 	dir := filepath.Join(store, sampleDir)
 	if st, err := os.Lstat(dir); err != nil || !st.IsDir() {
-		return Result{}, missing
+		return Result{}, nil, missing
 	}
 	file := filepath.Join(dir, id+".json")
 	if st, err := os.Lstat(file); err != nil || !st.Mode().IsRegular() {
-		return Result{}, missing
+		return Result{}, nil, missing
 	}
 	f, err := os.Open(file)
 	if err != nil {
-		return Result{}, missing
+		return Result{}, nil, missing
 	}
 	defer f.Close()
 	b, err := io.ReadAll(io.LimitReader(f, maxCapture+1))
 	var rec sampleFile
 	if err != nil || len(b) > maxCapture || snapshot.Hash(b) != id || json.Unmarshal(b, &rec) != nil || rec.Version != sampleVersion {
-		return Result{}, mismatch
+		return Result{}, nil, mismatch
 	}
 	rec.Seed.Metadata = rec.Metadata
 	p, err := ReplayExpanded(ctx, rec.Seed, rec.Request, rec.Source, rec.Data)
 	if ctx.Err() != nil {
-		return Result{}, ctx.Err()
+		return Result{}, nil, ctx.Err()
 	}
 	if err != nil || resultHash(p) != rec.ResultHash {
-		return Result{}, mismatch
+		return Result{}, nil, mismatch
 	}
-	return p, nil
+	return p, rec.Data, nil
+}
+
+// CheckSampleOrder checks the native CKAN sort key across pages supplied in
+// query order. IDs can have gaps. Inspect the verified raw records because
+// the analytical projection need not include _id.
+func CheckSampleOrder(ctx context.Context, store string, ids []string) error {
+	var previous int64
+	seen := false
+	for _, id := range ids {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		p, body, err := readSampleData(ctx, store, id)
+		if err != nil {
+			return err
+		}
+		if p.Mode != "ckan_datastore" {
+			return fail("invalid_request", "expected CKAN DataStore pages")
+		}
+		var page ckanDataStorePage
+		fetch := func(context.Context, string) ([]byte, error) { return body, nil }
+		if err := ckanRead(ctx, fetch, "", &page); err != nil {
+			return err
+		}
+		for _, row := range page.Records {
+			n, ok := row["_id"].(json.Number)
+			value, err := n.Int64()
+			if !ok || err != nil || seen && value <= previous {
+				return fail("schema_changed", "expected strictly increasing integer CKAN row IDs")
+			}
+			previous, seen = value, true
+		}
+	}
+	return ctx.Err()
 }

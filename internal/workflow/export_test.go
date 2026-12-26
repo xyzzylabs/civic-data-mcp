@@ -2,9 +2,11 @@ package workflow
 
 import (
 	"context"
+	"encoding/csv"
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -111,5 +113,59 @@ func TestNativeProjections(t *testing.T) {
 	}
 	if got, e := records("get_station_history", record{"request": record{"at": "2025-01-01T00:00:00Z"}, "position": nil}); e != nil || len(got) != 1 {
 		t.Fatal("discarded unknown position")
+	}
+}
+
+func TestSourceSelectionExport(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "candidates.csv")
+	args := []string{"-tool", "select_source", "-out", path, "-format", "csv"}
+	if _, err := ExportResult(t.Context(), "", nil, args, strings.NewReader("{}")); err == nil {
+		t.Fatal("export bypassed a disabled provider")
+	}
+	result := record{
+		"rows": []record{{"source_id": "A"}, {"source_id": "B"}}, "total": 2,
+		"status": "selected", "selected_source_id": "B", "target_period": "2024",
+		"reasons": []string{"complete"}, "warnings": []string{"sample"}, "result_sha256": "digest",
+	}
+	tool := module.ToolOf("select_source", "test", func(context.Context, string, record) (record, error) {
+		return result, nil
+	})
+	receipt, err := ExportResult(t.Context(), "", []module.Tool{tool}, args, strings.NewReader("{}"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil || receipt.Rows != 2 || receipt.More || receipt.SHA256 != snapshot.Hash(raw) {
+		t.Fatal("expected a complete page of candidates", receipt, err)
+	}
+	rows, err := csv.NewReader(strings.NewReader(string(raw))).ReadAll()
+	if err != nil || len(rows) != 3 || !slices.Equal(rows[0], []string{"result_sha256", "selected_source_id", "selection_reasons", "selection_status", "selection_warnings", "source_id", "target_period"}) {
+		t.Fatal(rows, err)
+	}
+	for i, id := range []string{"A", "B"} {
+		if !slices.Equal(rows[i+1], []string{"digest", "B", `["complete"]`, "selected", `["sample"]`, id, "2024"}) {
+			t.Fatal(rows[i+1])
+		}
+	}
+
+	delete(result, "selected_source_id")
+	result["status"] = "review_required"
+	parquetPath := filepath.Join(t.TempDir(), "candidates.parquet")
+	args = []string{"-tool", tool.Name, "-out", parquetPath, "-format", "parquet"}
+	if _, err := ExportResult(t.Context(), "", []module.Tool{tool}, args, strings.NewReader("{}")); err != nil {
+		t.Fatal(err)
+	}
+	type decision struct {
+		Selected *string `parquet:"selected_source_id,optional"`
+		Status   *string `parquet:"selection_status,optional"`
+	}
+	got, err := parquet.ReadFile[decision](parquetPath)
+	if err != nil || len(got) != 2 {
+		t.Fatal(got, err)
+	}
+	for _, d := range got {
+		if d.Selected != nil || d.Status == nil || *d.Status != "review_required" {
+			t.Fatal("lost abstention", d)
+		}
 	}
 }

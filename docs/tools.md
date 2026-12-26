@@ -5,9 +5,9 @@ The CLI and MCP server accept the same JSON arguments for each shared tool. Run 
 | Configuration | Tools | Reference |
 | --- | ---: | --- |
 | Universal, bare host | 3 | [Inventory, reading and aggregation](../schemas/universal-v1.json) |
-| Universal, all 18 providers | 74 | [Tools by provider](modules.md#add-a-provider) and [domain readers](modules.md#domain-providers) |
-| Full, default offline | 68 | [Offline schemas](../schemas/v1.json) and [smaller profiles](local-readiness.md#start-with-a-small-tool-list) |
-| Full, online | 77 | [Online schemas](../schemas/online-v1.json) and [store writes](clients.md#enable-public-requests) |
+| Universal, all 19 providers | 91 | [Tools by provider](modules.md#add-a-provider) and [domain readers](modules.md#domain-providers) |
+| Full, default offline | 85 | [Offline schemas](../schemas/v1.json) and [smaller profiles](local-readiness.md#start-with-a-small-tool-list) |
+| Full, online | 108 | [Online schemas](../schemas/online-v1.json) and [store writes](clients.md#enable-public-requests) |
 
 The two full counts use the built-in catalog and `all` profile. A custom acquisition pack narrows the online list. The universal host runs offline even when every provider is enabled. Its six extra names are `list_modules`, `read_table`, `list_catalonia_municipalities`, `get_observation_evidence`, `get_spatial_evidence` and `get_weather_evidence`.
 
@@ -21,9 +21,30 @@ Both distributions offer [resources, prompts, charts and maps](mcp-apps.md). Use
 |---|---|
 | [`list_directories`, `discover_apis`](sourcedir.md) | Which APIs and dataset identifiers are present in this edition? Which access details changed? |
 | [`semantic_catalog`, `audit_equivalence`](semantics.md) | Which [methods](method-extraction.md) do publishers describe? Do the [values](sample-comparison.md) agree on shared keys? |
+| [`inspect_sample`](inspect-sample.md) | Which dimensions, geometries, intervals and missing values occur in a [sampled source](source-structures.md)? |
+| [`list_archives`, `search_archive`](archives.md) | Which metadata readers and [reference-only sources](archives.md#reference-only-sources) can I use? Which saved works and collections match a subject or year? |
+| [`search_events_online`](events.md) | Which reviewed links match an event, and which publisher descriptions can I verify now? |
+| [`find_missing_sources`, `search_missing_sources`](source-packages.md) | Which visual subjects have a verified local image, and which archives have alternatives? |
+| [`find_source_alternatives`, `search_source_alternatives`](source-packages.md#find-alternatives) | Which other works could replace an image excluded during rights review? |
+| [`list_archive_permissions`, `check_archive_permission`](archive-permissions.md) | What did the archive authorize for my project? Does the current grant cover this use and allow a local copy? |
+| [`build_source_package`, `read_source_package`](source-packages.md#build-and-verify) | Can I collect the selected JPEGs with credits, rights evidence and a list of unresolved entries? |
+| [`search_archive_images`, `capture_archive_image`, `read_archive_image`](archive-images.md) | Which records describe a scene? Can I save a permitted still with the original credit? |
+| [`search_orthophotos`, `capture_orthophoto`, `compare_orthophotos`](orthophotos.md) | Which epochs cover the same area and how do the rendered frames differ? |
+| [`capture_cadastre`, `read_cadastre`](cadastre.md) | Which building polygons intersect an area? Which parts have floor counts or recorded dates? |
+| [`search_timeline`](timeline.md) | Which newspaper pages, archival descriptions and open data mention the same place or organization across years? |
+| [`search_history`](historical-search.md) | Which descriptions mention a period, street, municipality or institution? Which present-day records match? |
+| [`lookup_street_names`](historical-search.md#street-name-dates) | What was the documented period for a former street name? |
+| [`search_ahcb`](catalan-press.md#search-the-barcelona-city-archive) | Which issues does the city archive match by content? Requires `-online`. |
+| [`search_uab_press`](catalan-press.md#find-dated-issues-at-uab) | Which issue dates and PDF digests does UAB publish? Requires `-online`. |
+| [`search_newspapers`](newspapers.md) | Which saved pages contain a phrase, a possible OCR variant or a former street name? |
+| [`capture_newspaper`](newspapers.md) | Can I save one OCR page from Historic Oregon Newspapers? Requires `-online` and the built-in catalog. |
+| [`capture_archive`](archives.md) | Can I save a collection page or an individual record? Requires `-online` and the built-in catalog. |
+| [`find_source`](find-source.md) | Which saved sources match my question? Is there enough evidence to choose one? |
+| [`acquire_source`](acquire-source.md) | Can I fetch missing samples, verify them and check the choice again? Requires `-online` and the built-in catalog. |
+| [`select_source`](source-selection.md) | Which source has the most recent usable coverage? How do data quality and provenance affect that choice? |
 | [`source_history`](source-history.md) | Which editions were saved, and which observed values changed between them? |
 | [`list_indicators`, `match_indicators`](indicators.md) | Which sources share units and methodology? Which cross-publisher matches need review? |
-| [`search`, `list_categories`](explore.md) | Which local or catalog sources cover a topic, city or period? |
+| [`search`, `list_categories`](explore.md) | Which datasets and [saved archive descriptions](explore.md#search-data-and-archives-together) match a query? Which data categories are available? |
 | [`recommend_sources`, `related_datasets`](explore.md) | Which sources match my question and which saved samples overlap? |
 | [`preview_dataset`](explore.md) | Which fields and sample rows can I inspect before choosing a reader? |
 | [`answer_query`, `execute_plan`](workflows.md) | What does the local evidence show, and can I review the plan first? |

@@ -7,6 +7,11 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/xyzzylabs/civic-data-mcp/internal/archiveimage"
+	"github.com/xyzzylabs/civic-data-mcp/internal/cadastre"
+	"github.com/xyzzylabs/civic-data-mcp/internal/orthophoto"
+	"github.com/xyzzylabs/civic-data-mcp/internal/permission"
+	"github.com/xyzzylabs/civic-data-mcp/internal/sourcepack"
 	"io"
 	"os"
 	"path/filepath"
@@ -17,9 +22,11 @@ import (
 	"github.com/xyzzylabs/civic-data-mcp/internal/adapters/weather"
 	"github.com/xyzzylabs/civic-data-mcp/internal/bundle"
 	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/history"
 	"github.com/xyzzylabs/civic-data-mcp/internal/packs"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portalcatalog"
 	"github.com/xyzzylabs/civic-data-mcp/internal/portaljoin"
+	"github.com/xyzzylabs/civic-data-mcp/internal/press"
 	"github.com/xyzzylabs/civic-data-mcp/internal/service"
 	"github.com/xyzzylabs/civic-data-mcp/internal/tabular"
 	"github.com/xyzzylabs/civic-data-mcp/internal/workflow"
@@ -37,6 +44,45 @@ const usage = `Usage:
   civic -store DIR -online describe_portal_dataset < dataset.json
   civic -store DIR -online query_portal < request.json
   civic -store DIR -online capture_portal < request.json
+  civic -store DIR -online search_orthophotos < area.json
+  civic -store DIR -online capture_orthophoto < frame.json
+  civic -store DIR compare_orthophotos < captures.json
+  civic -store DIR -online capture_cadastre < municipality.json
+  civic -store DIR read_cadastre < area.json
+  civic -store DIR -online search_archive_images < request.json
+  civic -store DIR -online capture_archive_image < request.json
+  civic -store DIR read_archive_image < capture.json
+  civic -store DIR find_source_alternatives < request.json
+  civic -store DIR -online search_source_alternatives < request.json
+  civic -store DIR find_missing_sources < needs.json
+  civic -store DIR -online search_missing_sources < needs.json
+  civic -store DIR build_source_package < selection.json
+  civic -store DIR read_source_package < package.json
+  civic -store DIR export_source_handoff -out NEW_DIR < package.json
+  civic -store DIR -online search_events_online < request.json
+  civic -store DIR import_orthophoto -archive FILE < manifest.json
+  civic -store DIR import_cadastre -archive FILE < manifest.json
+  civic -store DIR record_archive_permission -document FILE [-image JPEG] < decision.json
+  civic -store DIR list_archive_permissions < filters.json
+  civic -store DIR check_archive_permission < check.json
+  civic -store DIR import_archive_image -archive FILE < manifest.json
+  civic -store DIR import_newspaper -archive FILE < newspaper.json
+  civic -store DIR -online capture_newspaper < page.json
+  civic -store DIR -online search_ahcb < request.json
+  civic -store DIR -online search_uab_press < request.json
+  civic -store DIR -online fetch_uab_press -out NEW_DIR < selection.json
+  civic -store DIR import_uab_press -archive DIR < batch.json
+  civic -store DIR index_newspapers
+  civic -store DIR search_timeline < request.json
+  civic -store DIR search_newspapers < request.json
+  civic -store DIR lookup_street_names < request.json
+  civic -store DIR import_history_reference -archive FILE
+  civic -store DIR search_history < request.json
+  civic -store DIR list_archives
+  civic -store DIR -online capture_archive < request.json
+  civic -store DIR search_archive < request.json
+  civic -store DIR inspect_sample < request.json
+  civic -store DIR -online acquire_source < question.json
   civic -store DIR replay_portal < lookup.json
   civic -store DIR list_gtfs_schedules < empty-object.json
   civic -store DIR -online prepare_gtfs < source.json
@@ -103,7 +149,7 @@ const usage = `Usage:
   civic -store DIR get_weather_coverage < weather.json
   civic -store DIR get_evidence < lookup.json
 
-Offline by default. Imports, captures, index_gtfs, watch_gtfs and preparation commands write to the store. Run civic schemas for JSON arguments.`
+Offline by default. Imports, captures, build_source_package, acquire_source, index_gtfs, watch_gtfs and preparation commands can write to the store. Run civic schemas for JSON arguments.`
 
 func main() {
 	if len(os.Args) == 2 && (os.Args[1] == "-h" || os.Args[1] == "--help" || os.Args[1] == "help") {
@@ -210,6 +256,56 @@ func run(args []string, in io.Reader) (any, error) {
 		}
 		return watch(*store, f.Args()[1:], in)
 	}
+	switch f.Arg(0) {
+	case "export_source_handoff":
+		if *online || *pack != "" || *measurements != "" || f.NArg() != 3 || f.Arg(1) != "-out" || f.Arg(2) == "" {
+			return nil, errors.New("use civic -store DIR export_source_handoff -out NEW_DIR offline with a package ID on stdin")
+		}
+		return sourcepack.ExportHandoff(context.Background(), *store, f.Arg(2), in)
+	case "record_archive_permission":
+		if *online || *pack != "" || *measurements != "" || f.NArg() != 3 && f.NArg() != 5 || f.Arg(1) != "-document" || f.Arg(2) == "" || f.NArg() == 5 && (f.Arg(3) != "-image" || f.Arg(4) == "") {
+			return nil, errors.New("use civic -store DIR record_archive_permission -document FILE [-image JPEG] offline with a manifest on stdin")
+		}
+		return permission.Register(context.Background(), *store, f.Arg(2), f.Arg(4), in)
+	case "import_cadastre", "import_orthophoto", "import_archive_image":
+		if f.NArg() != 3 || f.Arg(1) != "-archive" || f.Arg(2) == "" || *online || *pack != "" || *measurements != "" {
+			return nil, errors.New("use civic -store DIR " + f.Arg(0) + " -archive FILE offline with a manifest on stdin")
+		}
+		if f.Arg(0) == "import_cadastre" {
+			return cadastre.Import(context.Background(), *store, f.Arg(2), in)
+		}
+		if f.Arg(0) == "import_archive_image" {
+			return archiveimage.Import(context.Background(), *store, f.Arg(2), in)
+		}
+		return orthophoto.Import(context.Background(), *store, f.Arg(2), in)
+	case "index_newspapers":
+		if f.NArg() != 1 || *online || *pack != "" || *measurements != "" {
+			return nil, errors.New("use civic -store DIR index_newspapers offline")
+		}
+		return press.BuildIndex(context.Background(), *store)
+	case "fetch_uab_press":
+		if f.NArg() != 3 || f.Arg(1) != "-out" || f.Arg(2) == "" || !*online || *pack != "" || *measurements != "" {
+			return nil, errors.New("use civic -store DIR -online fetch_uab_press -out NEW_DIR with a selection on stdin")
+		}
+		return press.FetchUAB(context.Background(), f.Arg(2), in)
+	case "import_uab_press":
+		if f.NArg() != 3 || f.Arg(1) != "-archive" || f.Arg(2) == "" || *online || *pack != "" || *measurements != "" {
+			return nil, errors.New("use civic -store DIR import_uab_press -archive DIR offline with a batch on stdin")
+		}
+		return press.ImportUAB(context.Background(), *store, f.Arg(2), in)
+	}
+	if f.Arg(0) == "import_newspaper" {
+		if f.NArg() != 3 || f.Arg(1) != "-archive" || *online || *pack != "" || *measurements != "" {
+			return nil, errors.New("use civic -store DIR import_newspaper -archive FILE offline with a manifest on stdin")
+		}
+		return press.Import(context.Background(), *store, f.Arg(2), in)
+	}
+	if f.Arg(0) == "import_history_reference" {
+		if f.NArg() != 3 || f.Arg(1) != "-archive" || *online || *pack != "" || *measurements != "" {
+			return nil, errors.New("use civic -store DIR import_history_reference -archive FILE offline")
+		}
+		return history.ImportReference(*store, f.Arg(2))
+	}
 	if f.Arg(0) == "import_table" && f.NArg() == 3 && f.Arg(1) == "-archive" {
 		return portaljoin.ImportTable(*store, f.Arg(2), in)
 	}
@@ -310,6 +406,10 @@ func run(args []string, in io.Reader) (any, error) {
 			return nil, errors.New("export_result requires offline mode")
 		}
 		return workflow.ExportResult(context.Background(), *store, tools, f.Args()[1:], in)
+	}
+	// CLI users may opt into this local write without enabling network tools.
+	if !*online && *pack == "" && f.Arg(0) == "build_source_package" {
+		tools = append(tools, sourcepack.Writer())
 	}
 	for _, t := range tools {
 		if f.NArg() == 1 && f.Arg(0) == t.Name {

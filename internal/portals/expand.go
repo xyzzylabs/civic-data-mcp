@@ -2,7 +2,9 @@ package portals
 
 import (
 	"context"
+	"encoding/json"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
@@ -30,6 +32,9 @@ func expandedEndpoint(s Seed, raw string) bool {
 	switch s.Route {
 	case "socrata":
 		return s.Portal == "generalitat" && strings.HasPrefix(raw, sodaBase+"/resource/"+s.DatasetID+".json?")
+	case "ods_records":
+		host := odsHosts[s.Portal]
+		return host != "" && odsID.MatchString(s.DatasetID) && strings.HasPrefix(raw, "https://"+host+odsPath+"/"+s.DatasetID+"/records?")
 	case "ckan_datastore":
 		site, ok := ckanSites[s.Portal]
 		return ok && strings.HasPrefix(raw, site+"/api/3/action/datastore_search?")
@@ -48,7 +53,7 @@ func expanded(ctx context.Context, s Seed, q Request, read reader) (Result, []by
 		return Result{}, nil, err
 	}
 	if q.Limit < 1 || q.Limit > 500 || len(q.Columns) == 0 || q.GroupBy != "" ||
-		s.Portal != q.Portal || s.DatasetID != q.DatasetID || q.ResourceID == "" && s.Route != "socrata" ||
+		s.Portal != q.Portal || s.DatasetID != q.DatasetID || q.ResourceID == "" && s.Route != "socrata" && s.Route != "ods_records" ||
 		!slices.ContainsFunc(s.Options, func(v Request) bool {
 			return v.Portal == q.Portal && v.DatasetID == q.DatasetID && v.ResourceID == q.ResourceID
 		}) {
@@ -56,10 +61,10 @@ func expanded(ctx context.Context, s Seed, q Request, read reader) (Result, []by
 	}
 	if len(q.Filters) != 0 {
 		switch s.Route {
-		case "socrata":
+		case "socrata", "ods_records":
 			for name := range q.Filters {
 				if !slices.Contains(q.Columns, name) {
-					return Result{}, nil, fail("invalid_request", "include Socrata filter fields in the projection for exact verification")
+					return Result{}, nil, fail("invalid_request", "include filter fields in the projection for exact verification")
 				}
 			}
 		case "ckan_datastore":
@@ -70,6 +75,11 @@ func expanded(ctx context.Context, s Seed, q Request, read reader) (Result, []by
 	}
 	if len(s.Metadata) == 0 || len(s.Metadata) > maxResponse || s.MetadataSource.Extract != nil || !permitted(q.Portal, s.MetadataSource.URL) {
 		return Result{}, nil, fail("digest_mismatch", "invalid catalogue metadata")
+	}
+	if s.Route == "ods_records" {
+		if err := checkODSExpansion(s, q); err != nil {
+			return Result{}, nil, err
+		}
 	}
 	var sources []Source
 	var body []byte
@@ -116,6 +126,14 @@ func expanded(ctx context.Context, s Seed, q Request, read reader) (Result, []by
 		len(out.Rows) > q.Limit || out.More && len(out.Rows) != q.Limit {
 		return Result{}, nil, fail("schema_changed", "inconsistent expanded page")
 	}
+	if s.Route == "ods_records" {
+		if out.More || out.Total == nil || *out.Total != len(out.Rows) {
+			return Result{}, nil, fail("budget_exceeded", "Explore expansion requires all matching records to fit on one page")
+		}
+		if err := checkExpandedODSRows(out, q.Columns); err != nil {
+			return Result{}, nil, err
+		}
+	}
 	if s.Route == "socrata" && len(q.Filters) > 0 {
 		if err := verifyExpandedFilters(body, out, q); err != nil {
 			return Result{}, nil, err
@@ -129,4 +147,64 @@ func expanded(ctx context.Context, s Seed, q Request, read reader) (Result, []by
 		out.NextOffset = count(q.Offset + q.Limit)
 	}
 	return out, body, nil
+}
+
+// Explore does not guarantee a portable stable row order. Require a complete
+// result at offset zero. Use the same typed projection and equality checks
+// as the normal records adapter and never expand file or live descriptors.
+func checkODSExpansion(s Seed, q Request) error {
+	_, live := rtSpec(q.Portal, q.DatasetID)
+	if live || odsHosts[q.Portal] == "" || q.ResourceID != "" || q.Offset != 0 || q.Limit > odsBatch {
+		return fail("invalid_request", "expected an ordinary Explore dataset and a single page of at most 100 records")
+	}
+	var entry odsEntry
+	if json.Unmarshal(s.Metadata, &entry) != nil || entry.ID != q.DatasetID {
+		return fail("schema_changed", "invalid Explore expansion metadata")
+	}
+	for _, f := range entry.Fields {
+		if !slices.Contains(q.Columns, f.Name) {
+			continue
+		}
+		switch f.Type {
+		case "int", "text", "boolean", "date", "datetime":
+		case "double":
+			if _, filtered := q.Filters[f.Name]; filtered {
+				return fail("invalid_request", "floating-point equality is not an exact Explore expansion filter")
+			}
+		default:
+			return fail("invalid_request", "only scalar Explore fields can be expanded")
+		}
+	}
+	return nil
+}
+
+// Reject type drift even for projected columns that did not carry a filter.
+// Missing cells in a declared column remain null.
+func checkExpandedODSRows(p Result, columns []string) error {
+	for _, f := range p.Datasets[0].Fields {
+		if !slices.Contains(columns, f.Name) {
+			continue
+		}
+		for _, row := range p.Rows {
+			v := row[f.Name]
+			if v == nil {
+				continue
+			}
+			var want string
+			switch x := v.(type) {
+			case string:
+				want = x
+			case json.Number:
+				want = x.String()
+			case bool:
+				want = strconv.FormatBool(x)
+			default:
+				return fail("schema_changed", "invalid Explore scalar")
+			}
+			if !odsEqual(f.Type, v, want) {
+				return fail("schema_changed", "Explore scalar type changed")
+			}
+		}
+	}
+	return nil
 }

@@ -20,6 +20,9 @@ type library []regions.Pack
 func Tools(lib []regions.Pack) []module.Tool {
 	e := library(lib)
 	return []module.Tool{
+		InspectTool(),
+		contracts.Contextual("find_source", "Find saved sources by question in English, Catalan, Spanish or Russian. Resolve a supported area or network and period, then run select_source on comparable local observations. Inspect reasons before using a choice.", e.findSource, findRules),
+		contracts.Contextual("select_source", "Choose a saved source for the latest, requested or full reporting window. Verify comparable expanded samples, quality and publisher links. Return review_required on insufficient evidence.", e.selectSource, selectionRules),
 		contracts.Contextual("source_history", "Trace publisher directory records or replay ordered versions of a portal query or pinned CSV/Parquet table. Compare numeric fields on exact keys. Partial windows cannot prove deletions.", sourceHistory, historyRules),
 		contracts.Contextual("semantic_catalog", "Inventory field meanings and cited publisher documentation hints. Summary before filters. Use list_indicators for reviewed comparisons.", e.semantic, semanticRules),
 		contracts.Contextual("audit_equivalence", "Compare labels, measurements, units, methods and territories. Use linked_only to check publication lag, freshness_status to filter or values to compare samples. No automatic merging.", e.audit, semanticRules),
@@ -38,6 +41,13 @@ func territoryRules(s *jsonschema.Schema) {
 func semanticRules(name string, s *jsonschema.Schema) {
 	territoryRules(s)
 	if name == "semantic_catalog" {
+		for _, grain := range structureGrains {
+			s.Properties["sample_grain"].Enum = append(s.Properties["sample_grain"].Enum, grain)
+		}
+		for _, feature := range structureChoices {
+			s.Properties["structure"].Enum = append(s.Properties["structure"].Enum, feature)
+		}
+		s.Properties["acquisition"].Enum = []any{"all", "eligible", "excluded"}
 		s.Properties["documentation_status"].Enum = []any{"unlinked", "no_text", "hints", "no_hints", "conflict"}
 		s.Properties["documentation_axis"].Enum = []any{"method", "operation", "grain", "quality", "scope", "denominator"}
 	} else {

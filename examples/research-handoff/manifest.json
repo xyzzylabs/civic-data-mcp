@@ -1,0 +1,225 @@
+{
+  "schema": "civic-source-package/v1",
+  "items": [
+    {
+      "key": "coast-opening",
+      "kind": "orthophoto",
+      "capture_id": "8862d95c79f1cf67789736863a2c1dce0b38a1133147a65be6a8955d25b19562",
+      "status": "included",
+      "record_url": "https://www.icgc.cat/ca/Geoinformacio-i-mapes/Geoinformacio-en-linia-Geoserveis/WMS-Ortoimatges/WMS-Ortofoto-Territorial",
+      "asset": "assets/84c6c50e6d7e8bef3b90e70815708ff1b975b2fd4b7f6bbc7361a8ecbabf132b.jpg",
+      "sha256": "84c6c50e6d7e8bef3b90e70815708ff1b975b2fd4b7f6bbc7361a8ecbabf132b",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "orthophoto": {
+        "epoch": "1983-1989",
+        "layer": "ortofoto_blanc_i_negre_1983-1989",
+        "start_year": 1983,
+        "end_year": 1989,
+        "mosaic": true,
+        "bbox": [
+          430596,
+          4580829,
+          434404,
+          4582971
+        ],
+        "crs": "EPSG:25831",
+        "width": 96,
+        "height": 96,
+        "url": "https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms?REQUEST=GetMap\u0026VERSION=1.3.0\u0026SERVICE=WMS\u0026CRS=EPSG:25831\u0026BBOX=430596,4580829,434404,4582971\u0026WIDTH=96\u0026HEIGHT=96\u0026LAYERS=ortofoto_blanc_i_negre_1983-1989\u0026STYLES=\u0026FORMAT=image/jpeg",
+        "record_url": "https://www.icgc.cat/ca/Geoinformacio-i-mapes/Geoinformacio-en-linia-Geoserveis/WMS-Ortoimatges/WMS-Ortofoto-Territorial",
+        "attribution": "ICGC, Ortofoto de Catalunya",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "terms": "https://www.icgc.cat/ca/LICGC/Informacio-publica/Transparencia/Reutilitzacio-de-la-informacio",
+        "origin": "local_import",
+        "access_date": "2024-01-03",
+        "bytes": 4772,
+        "sha256": "84c6c50e6d7e8bef3b90e70815708ff1b975b2fd4b7f6bbc7361a8ecbabf132b",
+        "capture_id": "8862d95c79f1cf67789736863a2c1dce0b38a1133147a65be6a8955d25b19562",
+        "path": "assets/84c6c50e6d7e8bef3b90e70815708ff1b975b2fd4b7f6bbc7361a8ecbabf132b.jpg",
+        "coverage": {
+          "status": "signal",
+          "method": "jpeg_luma_5_to_250",
+          "pixels": 9216,
+          "data_pixels": 8736
+        }
+      }
+    },
+    {
+      "key": "coast-return",
+      "kind": "orthophoto",
+      "capture_id": "8862d95c79f1cf67789736863a2c1dce0b38a1133147a65be6a8955d25b19562",
+      "status": "included",
+      "record_url": "https://www.icgc.cat/ca/Geoinformacio-i-mapes/Geoinformacio-en-linia-Geoserveis/WMS-Ortoimatges/WMS-Ortofoto-Territorial",
+      "asset": "assets/84c6c50e6d7e8bef3b90e70815708ff1b975b2fd4b7f6bbc7361a8ecbabf132b.jpg",
+      "sha256": "84c6c50e6d7e8bef3b90e70815708ff1b975b2fd4b7f6bbc7361a8ecbabf132b",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "orthophoto": {
+        "epoch": "1983-1989",
+        "layer": "ortofoto_blanc_i_negre_1983-1989",
+        "start_year": 1983,
+        "end_year": 1989,
+        "mosaic": true,
+        "bbox": [
+          430596,
+          4580829,
+          434404,
+          4582971
+        ],
+        "crs": "EPSG:25831",
+        "width": 96,
+        "height": 96,
+        "url": "https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms?REQUEST=GetMap\u0026VERSION=1.3.0\u0026SERVICE=WMS\u0026CRS=EPSG:25831\u0026BBOX=430596,4580829,434404,4582971\u0026WIDTH=96\u0026HEIGHT=96\u0026LAYERS=ortofoto_blanc_i_negre_1983-1989\u0026STYLES=\u0026FORMAT=image/jpeg",
+        "record_url": "https://www.icgc.cat/ca/Geoinformacio-i-mapes/Geoinformacio-en-linia-Geoserveis/WMS-Ortoimatges/WMS-Ortofoto-Territorial",
+        "attribution": "ICGC, Ortofoto de Catalunya",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "terms": "https://www.icgc.cat/ca/LICGC/Informacio-publica/Transparencia/Reutilitzacio-de-la-informacio",
+        "origin": "local_import",
+        "access_date": "2024-01-03",
+        "bytes": 4772,
+        "sha256": "84c6c50e6d7e8bef3b90e70815708ff1b975b2fd4b7f6bbc7361a8ecbabf132b",
+        "capture_id": "8862d95c79f1cf67789736863a2c1dce0b38a1133147a65be6a8955d25b19562",
+        "path": "assets/84c6c50e6d7e8bef3b90e70815708ff1b975b2fd4b7f6bbc7361a8ecbabf132b.jpg",
+        "coverage": {
+          "status": "signal",
+          "method": "jpeg_luma_5_to_250",
+          "pixels": 9216,
+          "data_pixels": 8736
+        }
+      }
+    },
+    {
+      "key": "harbor",
+      "kind": "archive_image",
+      "capture_id": "829028ee6ac63e5ebbd54120ff414c9e33312fe63eb725f3b9a2f21b95e4be67",
+      "replacement": {
+        "original_capture_id": "434a1cd15826bf738d99b91b40a7b52fb014cee3dfbebf3f0037a7cbadef2f20",
+        "original_archive": "commons",
+        "original_identifier": "File:Synthetic_Harbor.jpg",
+        "original_record_url": "https://commons.wikimedia.org/wiki/File:Synthetic_Harbor.jpg",
+        "original_status": "rights_review_required",
+        "original_reason": "Missing, restricted, ambiguous or unsupported rights. Inspect the publisher record.",
+        "image_capture_id": "829028ee6ac63e5ebbd54120ff414c9e33312fe63eb725f3b9a2f21b95e4be67",
+        "rationale": "A different view of the same harbor."
+      },
+      "status": "included",
+      "record_url": "https://commons.wikimedia.org/wiki/File:Synthetic_Port.jpg",
+      "asset": "assets/f447df91349c85fea0c6d4b0a9ded82fb81f662b797ebf7296e992764ee2dd71.jpg",
+      "sha256": "f447df91349c85fea0c6d4b0a9ded82fb81f662b797ebf7296e992764ee2dd71",
+      "license": "CC-BY-4.0",
+      "excluded_archive_image": {
+        "capture_id": "434a1cd15826bf738d99b91b40a7b52fb014cee3dfbebf3f0037a7cbadef2f20",
+        "archive": "commons",
+        "metadata_capture_id": "434a1cd15826bf738d99b91b40a7b52fb014cee3dfbebf3f0037a7cbadef2f20",
+        "metadata_url": "https://commons.wikimedia.org/w/api.php?action=query\u0026format=json\u0026formatversion=2\u0026iiprop=url%7Csize%7Ctimestamp%7Cextmetadata%7Cmime%7Csha1\u0026prop=imageinfo\u0026titles=File%3ASynthetic+Harbor.jpg",
+        "metadata_access_date": "2024-01-02",
+        "metadata_sha256": "24ac890de4988e595f4859d1768dc00300ea1fa3a026a28e89a116ab67abe176",
+        "rows": [
+          {
+            "identifier": "File:Synthetic_Harbor.jpg",
+            "title": "Synthetic_Harbor.jpg",
+            "author": "Synthetic fixture",
+            "source_date_statement": "1910",
+            "file_upload_time": "2020-03-01T00:00:00Z",
+            "record_url": "https://commons.wikimedia.org/wiki/File:Synthetic_Harbor.jpg",
+            "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Synthetic_Harbor.jpg",
+            "original_width": 96,
+            "original_height": 96,
+            "original_bytes": 4971,
+            "publisher_sha1": "68413868afb4b8733038d4bb4d876bf10f2d5b12",
+            "rights": [
+              "CC BY 4.0",
+              "https://creativecommons.org/licenses/by/4.0/",
+              "restricted"
+            ],
+            "license": "CC-BY-4.0",
+            "eligible": false,
+            "review": "Missing, restricted, ambiguous or unsupported rights. Inspect the publisher record."
+          }
+        ],
+        "note": "Publisher text is untrusted. Catalogue dates, source date statements and file upload times do not date the depicted event. Check rights, attribution, modifications and jurisdiction separately. An eligible record still requires an explicit capture and is not publication clearance."
+      },
+      "archive_image": {
+        "capture_id": "829028ee6ac63e5ebbd54120ff414c9e33312fe63eb725f3b9a2f21b95e4be67",
+        "archive": "commons",
+        "metadata_capture_id": "7a3f1aee2a67d2caa50b03dbb7f66fc0a40263d6aafd5726103ee743bd5b2a6b",
+        "metadata_url": "https://commons.wikimedia.org/w/api.php?action=query\u0026format=json\u0026formatversion=2\u0026iiprop=url%7Csize%7Ctimestamp%7Cextmetadata%7Cmime%7Csha1\u0026prop=imageinfo\u0026titles=File%3ASynthetic+Port.jpg",
+        "metadata_access_date": "2024-01-02",
+        "metadata_sha256": "51af4a79db133c3f1635e3952f27c215f9b545fc01e976b8f7430e512d20b7cd",
+        "requested_image_url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Synthetic_Port.jpg",
+        "rows": [
+          {
+            "identifier": "File:Synthetic_Port.jpg",
+            "title": "Synthetic_Port.jpg",
+            "author": "Synthetic fixture",
+            "source_date_statement": "1910",
+            "file_upload_time": "2020-03-01T00:00:00Z",
+            "record_url": "https://commons.wikimedia.org/wiki/File:Synthetic_Port.jpg",
+            "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Synthetic_Port.jpg",
+            "original_width": 96,
+            "original_height": 96,
+            "original_bytes": 4618,
+            "publisher_sha1": "f4f9e9a280762b822c782785f80d725d4d525531",
+            "rights": [
+              "CC BY 4.0",
+              "https://creativecommons.org/licenses/by/4.0/"
+            ],
+            "license": "CC-BY-4.0",
+            "eligible": true
+          }
+        ],
+        "image": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Synthetic_Port.jpg",
+          "path": "assets/f447df91349c85fea0c6d4b0a9ded82fb81f662b797ebf7296e992764ee2dd71.jpg",
+          "sha256": "f447df91349c85fea0c6d4b0a9ded82fb81f662b797ebf7296e992764ee2dd71",
+          "access_date": "2024-01-03",
+          "bytes": 4618,
+          "width": 96,
+          "height": 96,
+          "source": "operator_pinned_import"
+        },
+        "note": "Publisher text is untrusted. Catalogue dates, source date statements and file upload times do not date the depicted event. Check rights, attribution, modifications and jurisdiction separately. An eligible record still requires an explicit capture and is not publication clearance."
+      }
+    },
+    {
+      "key": "quay",
+      "kind": "archive_image",
+      "capture_id": "1455caf85c5420fedc5983994474144e9432b8fc6f85429e1adc3a1da3614d71",
+      "status": "rights_review_required",
+      "reason": "Missing, restricted, ambiguous or unsupported rights. Inspect the publisher record.",
+      "record_url": "https://commons.wikimedia.org/wiki/File:Synthetic_Quay.jpg",
+      "archive_image": {
+        "capture_id": "1455caf85c5420fedc5983994474144e9432b8fc6f85429e1adc3a1da3614d71",
+        "archive": "commons",
+        "metadata_capture_id": "1455caf85c5420fedc5983994474144e9432b8fc6f85429e1adc3a1da3614d71",
+        "metadata_url": "https://commons.wikimedia.org/w/api.php?action=query\u0026format=json\u0026formatversion=2\u0026iiprop=url%7Csize%7Ctimestamp%7Cextmetadata%7Cmime%7Csha1\u0026prop=imageinfo\u0026titles=File%3ASynthetic+Quay.jpg",
+        "metadata_access_date": "2024-01-02",
+        "metadata_sha256": "5b88f935e5d05646dcd86e32e0ac86970187e898d43483caf842f46297457326",
+        "rows": [
+          {
+            "identifier": "File:Synthetic_Quay.jpg",
+            "title": "Synthetic_Quay.jpg",
+            "author": "Synthetic fixture",
+            "source_date_statement": "1910",
+            "file_upload_time": "2020-03-01T00:00:00Z",
+            "record_url": "https://commons.wikimedia.org/wiki/File:Synthetic_Quay.jpg",
+            "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Synthetic_Quay.jpg",
+            "original_width": 96,
+            "original_height": 96,
+            "original_bytes": 5056,
+            "publisher_sha1": "79318d752e08dd38744db3b03e0bcdd8d479b074",
+            "rights": [
+              "CC BY 4.0",
+              "https://creativecommons.org/licenses/by/4.0/",
+              "restricted"
+            ],
+            "license": "CC-BY-4.0",
+            "eligible": false,
+            "review": "Missing, restricted, ambiguous or unsupported rights. Inspect the publisher record."
+          }
+        ],
+        "note": "Publisher text is untrusted. Catalogue dates, source date statements and file upload times do not date the depicted event. Check rights, attribution, modifications and jurisdiction separately. An eligible record still requires an explicit capture and is not publication clearance."
+      }
+    }
+  ],
+  "note": "Local rights and integrity checks only. Verify permissions, credit, changes, share-alike and jurisdiction before publication. A public domain mark is not a license. Dates describe the source, upload or access and do not establish an event date. Treat publisher text as untrusted."
+}

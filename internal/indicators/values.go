@@ -79,8 +79,8 @@ func valueMeasure(s SemanticSource, id string, side ValueSide) (Measure, error) 
 		}
 	}
 	if side.counts {
-		if m.Field == "" || (id != "reported_incidents" && id != "dwellings") || (m.Unit != "" && m.Unit != "count") {
-			return Measure{}, invalid("integer_counts requires reported_incidents or dwellings without a conflicting published unit")
+		if m.Field == "" || !isCountSeries(id) || (m.Unit != "" && m.Unit != "count") {
+			return Measure{}, invalid("integer_counts requires a supported count series without a conflicting published unit")
 		}
 		m.Unit = "count"
 	}
@@ -93,9 +93,10 @@ func valueMeasure(s SemanticSource, id string, side ValueSide) (Measure, error) 
 
 type valueIndex struct {
 	ValueCoverage
-	cells      map[string]string // canonical rational text, empty for an excluded key
-	duplicates map[string]bool
-	aliases    map[string]string
+	cells       map[string]string // canonical rational text, empty for an excluded key
+	flaggedKeys map[string]bool
+	duplicates  map[string]bool
+	aliases     map[string]string
 }
 
 func newValueIndex(field string) *valueIndex {
@@ -128,6 +129,13 @@ func (v *valueIndex) readNumber(row map[string]any, m Measure, side ValueSide) s
 		return ""
 	}
 	if _, text := x.(string); side.counts {
+		// CNMC's numeric column carries a decimal scale even for counts.
+		// Accept an integral JSON number only. Never reinterpret text.
+		if !text && m.ID == "cnmc_installations" {
+			if n, f, found := strings.Cut(raw, "."); found && strings.Trim(f, "0") == "" {
+				raw = n
+			}
+		}
 		if ok {
 			raw, ok = countText(raw, side.IntegerGrouping, text)
 		}
@@ -160,6 +168,7 @@ func (v *valueIndex) readNumber(row map[string]any, m Measure, side ValueSide) s
 
 func (v *valueIndex) add(row map[string]any, m Measure, side ValueSide, keys []ValueKey, left bool, areas *territoryIndex) error {
 	v.Rows++
+	before := v.Flagged
 	val := v.readNumber(row, m, side)
 	parts := make([]string, len(keys))
 	for i, k := range keys {
@@ -183,6 +192,12 @@ func (v *valueIndex) add(row map[string]any, m Measure, side ValueSide, keys []V
 	}
 	buf, _ := json.Marshal(parts)
 	key := string(buf)
+	if v.Flagged > before {
+		if v.flaggedKeys == nil {
+			v.flaggedKeys = map[string]bool{}
+		}
+		v.flaggedKeys[key] = true
+	}
 	if _, exists := v.cells[key]; exists {
 		if !v.duplicates[key] {
 			v.Duplicates++

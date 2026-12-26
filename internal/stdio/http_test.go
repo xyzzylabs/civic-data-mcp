@@ -89,7 +89,7 @@ func sampleTool(name string) module.Tool {
 }
 
 func TestStreamableHTTP(t *testing.T) {
-	server := newServer(t.TempDir(), []module.Tool{sampleTool("analyze_table"), sampleTool("doctor"), sampleTool("plan_query")})
+	server := newServer(t.TempDir(), []module.Tool{sampleTool("analyze_table"), sampleTool("doctor"), sampleTool("plan_query"), sampleTool("find_source")})
 	url := "http://" + addr + "/mcp"
 	h := localHandler(server, addr, testToken)
 	var next http.RoundTripper = transportFunc(func(r *http.Request) (*http.Response, error) {
@@ -124,7 +124,7 @@ func TestStreamableHTTP(t *testing.T) {
 	}
 	defer conn.Close()
 	tools, err := conn.ListTools(ctx, nil)
-	if err != nil || len(tools.Tools) != 3 {
+	if err != nil || len(tools.Tools) != 4 {
 		t.Fatal("unexpected tools", err)
 	}
 	for _, tool := range tools.Tools {
@@ -133,7 +133,7 @@ func TestStreamableHTTP(t *testing.T) {
 		}
 	}
 	prompts, err := conn.ListPrompts(ctx, nil)
-	if err != nil || len(prompts.Prompts) != 3 {
+	if err != nil || len(prompts.Prompts) != 4 {
 		t.Fatal("unexpected prompts", err)
 	}
 	p, err := conn.GetPrompt(ctx, &mcp.GetPromptParams{Name: "plan_local", Arguments: map[string]string{"question": "street trees"}})
@@ -145,6 +145,24 @@ func TestStreamableHTTP(t *testing.T) {
 	}
 	if _, err := conn.GetPrompt(ctx, &mcp.GetPromptParams{Name: "plan_local", Arguments: map[string]string{"question": strings.Repeat("ø", 161)}}); err == nil {
 		t.Fatal("accepted oversized question")
+	}
+	question := "¿Qué fuente mide el consumo de energía?\n\"electricidad\""
+	q, err := conn.GetPrompt(ctx, &mcp.GetPromptParams{Name: "choose_source", Arguments: map[string]string{"question": question}})
+	quoted, _ := json.Marshal(question)
+	if err != nil || len(q.Messages) != 1 {
+		t.Fatal("missing source discovery prompt", err)
+	}
+	text := q.Messages[0].Content.(*mcp.TextContent).Text
+	if !strings.Contains(text, "find_source") || !strings.HasSuffix(text, string(quoted)) {
+		t.Fatal("prompt must forward a quoted question to find_source")
+	}
+	if _, err := conn.GetPrompt(ctx, &mcp.GetPromptParams{Name: "choose_source", Arguments: map[string]string{"question": strings.Repeat("ø", 240)}}); err != nil {
+		t.Fatal("rejected 240-character question", err)
+	}
+	for _, args := range []map[string]string{nil, {"question": "  "}, {"question": strings.Repeat("ø", 241)}, {"question": "electricity", "preferred": "publisher"}} {
+		if _, err := conn.GetPrompt(ctx, &mcp.GetPromptParams{Name: "choose_source", Arguments: args}); err == nil {
+			t.Fatal("accepted invalid discovery prompt arguments")
+		}
 	}
 	res, err := conn.ListResources(ctx, nil)
 	if err != nil || len(res.Resources) != 3 {
@@ -202,6 +220,9 @@ func TestHiddenCapabilities(t *testing.T) {
 	}
 	if _, err := client.GetPrompt(ctx, &mcp.GetPromptParams{Name: "inspect_store"}); err == nil {
 		t.Fatal("disabled tool in prompts")
+	}
+	if _, err := client.GetPrompt(ctx, &mcp.GetPromptParams{Name: "choose_source", Arguments: map[string]string{"question": "electricity"}}); err == nil {
+		t.Fatal("source discovery prompt exposed without the reader")
 	}
 	if _, err := client.ReadResource(ctx, &mcp.ReadResourceParams{URI: viewURI}); err == nil {
 		t.Fatal("disabled app")

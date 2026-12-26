@@ -6,6 +6,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -33,6 +35,16 @@ func TestAcquisitionStdio(t *testing.T) {
 	store := t.TempDir()
 	ctx, cancel := context.WithTimeout(t.Context(), 90*time.Second)
 	defer cancel()
+	// Verify the operator gates before opening the online stdio session.
+	http := exec.CommandContext(ctx, filepath.Join(bin, "civic-data-mcp"), "-online", "-store", store, "-http", "127.0.0.1:41238")
+	http.Env = append(os.Environ(), "CIVIC_MCP_TOKEN=")
+	if out, err := http.CombinedOutput(); err == nil || !strings.Contains(string(out), "-http requires an offline profile") {
+		t.Fatalf("online HTTP guard: %s (%v)", out, err)
+	}
+	export := exec.CommandContext(ctx, filepath.Join(bin, "civic"), "-online", "-store", store, "export_result", "-tool", "acquire_source", "-format", "csv", "-out", filepath.Join(store, "out.csv"))
+	if out, err := export.CombinedOutput(); err == nil || !strings.Contains(string(out), "export_result requires offline mode") {
+		t.Fatalf("online export guard: %s (%v)", out, err)
+	}
 	cmd := exec.CommandContext(ctx, filepath.Join(bin, "civic-data-mcp"), "-online", "-store", store)
 	cmd.Stderr = os.Stderr
 	client := mcp.NewClient(&mcp.Implementation{Name: "acquisition-test", Version: "1"}, nil)
@@ -43,10 +55,64 @@ func TestAcquisitionStdio(t *testing.T) {
 	check(t, err)
 	hints := map[string]bool{}
 	for _, tool := range l.Tools {
-		hints[tool.Name] = tool.Annotations != nil && tool.Annotations.ReadOnlyHint
+		if tool.Annotations == nil {
+			t.Fatalf("missing MCP annotations for %s", tool.Name)
+		}
+		if a := tool.Annotations; (slices.Contains([]string{"search_source_alternatives", "search_missing_sources", "search_events_online", "search_archive_images", "capture_archive_image", "search_orthophotos", "capture_orthophoto", "capture_cadastre"}, tool.Name) || tool.Name == "acquire_source" || tool.Name == "capture_archive" || tool.Name == "capture_newspaper") && (a.OpenWorldHint == nil || !*a.OpenWorldHint || a.DestructiveHint == nil || *a.DestructiveHint) {
+			t.Fatal("expected additive public acquisition")
+		}
+		if a := tool.Annotations; tool.Name == "search_ahcb" || tool.Name == "search_uab_press" {
+			if !a.ReadOnlyHint || a.OpenWorldHint == nil || !*a.OpenWorldHint {
+				t.Fatalf("incorrect online search hints: %s", tool.Name)
+			}
+		}
+		if a := tool.Annotations; tool.Name == "build_source_package" && (a.OpenWorldHint == nil || *a.OpenWorldHint || a.DestructiveHint == nil || *a.DestructiveHint || !a.IdempotentHint) {
+			t.Fatal("expected additive local package write")
+		}
+		hints[tool.Name] = tool.Annotations.ReadOnlyHint
 	}
-	if read, ok := hints["prepare_dataset"]; !ok || read || !hints["search_portal"] || !hints["query_portal"] || !hints["replay_portal"] || hints["capture_portal"] || !hints["profile_portal"] || !hints["join_portals"] || !hints["search_portal_catalog"] || !hints["plan_portal_join"] || !hints["get_portal_history"] || !hints["plan_idescat_join"] || !hints["search_idescat"] || !hints["read_idescat"] || !hints["list_gtfs_rt"] || !hints["read_gtfs_rt"] || hints["prepare_gtfs"] || hints["capture_gtfs"] || !hints["get_gtfs_history"] || !hints["match_gtfs_rt"] || len(hints) != 77 || !hints["source_history"] || !hints["semantic_catalog"] || !hints["audit_equivalence"] || !hints["transit_isochrone"] || !hints["match_indicators"] || !hints["discover_apis"] || !hints["find_factors"] || !hints["answer_query"] || !hints["search"] || !hints["pivot_table"] || !hints["read_catalog_expansion"] || !hints["assess_join_quality"] || !hints["read_catalog_matrix"] || !hints["aggregate_table"] || !hints["check_compatibility"] || !hints["doctor"] || !hints["read_traffic"] || !hints["read_mobility_flows"] || !hints["read_mobility_gauges"] || !hints["get_research_quality"] || !hints["get_research_coverage"] || !hints["read_research_panel"] || !hints["join_gtfs_context"] || !hints["gtfs_route_reliability"] {
-		t.Fatal(hints)
+	if len(hints) != 108 {
+		t.Fatalf("got %d online tools, expected 108", len(hints))
+	}
+	writers := []string{"build_source_package", "search_source_alternatives", "search_missing_sources", "search_events_online", "search_archive_images", "capture_archive_image", "search_orthophotos", "capture_orthophoto", "capture_cadastre", "prepare_dataset", "capture_portal", "acquire_source", "prepare_gtfs", "capture_gtfs", "capture_archive", "capture_newspaper"}
+	for _, name := range writers {
+		if read, ok := hints[name]; !ok || read {
+			t.Fatalf("expected %s with readOnlyHint=false", name)
+		}
+	}
+	for name, read := range hints {
+		if !read && !slices.Contains(writers, name) {
+			t.Fatalf("unexpected store writer %s", name)
+		}
+	}
+	for _, name := range []string{
+		"search_portal", "query_portal", "replay_portal", "profile_portal",
+		"join_portals", "search_portal_catalog", "plan_portal_join", "get_portal_history",
+		"plan_idescat_join", "search_idescat", "read_idescat", "list_gtfs_rt",
+		"read_gtfs_rt", "get_gtfs_history", "match_gtfs_rt", "find_source",
+		"search_ahcb", "search_uab_press", "list_archives", "search_archive", "search_history", "search_timeline", "search_newspapers", "lookup_street_names", "inspect_sample",
+		"select_source", "source_history", "semantic_catalog", "audit_equivalence",
+		"transit_isochrone", "match_indicators", "discover_apis", "find_factors",
+		"answer_query", "search", "pivot_table", "read_catalog_expansion",
+		"assess_join_quality", "read_catalog_matrix", "aggregate_table", "check_compatibility",
+		"doctor", "read_traffic", "read_mobility_flows", "read_mobility_gauges",
+		"get_research_quality", "get_research_coverage", "read_research_panel", "join_gtfs_context",
+		"gtfs_route_reliability",
+	} {
+		if !hints[name] {
+			t.Fatalf("expected %s with readOnlyHint=true", name)
+		}
+	}
+	guide, err := s.ReadResource(ctx, &mcp.ReadResourceParams{URI: "civic://server/guide"})
+	check(t, err)
+	if len(guide.Contents) != 1 || !strings.Contains(guide.Contents[0].Text, "acquire_source") || !strings.Contains(guide.Contents[0].Text, "dry_run") {
+		t.Fatal("online guide must describe sample acquisition and preview")
+	}
+	prompt, err := s.GetPrompt(ctx, &mcp.GetPromptParams{Name: "choose_source", Arguments: map[string]string{"question": "CAT112 incidents in Castelldefels"}})
+	check(t, err)
+	instruction := prompt.Messages[0].Content.(*mcp.TextContent).Text
+	if !strings.Contains(instruction, "find_source") || strings.Contains(instruction, "acquire_source") {
+		t.Fatal("choose_source must stay read-only in online sessions")
 	}
 	call := func(name string, q object, shouldFail bool) object {
 		r, err := s.CallTool(ctx, &mcp.CallToolParams{Name: name, Arguments: q})
@@ -59,6 +125,8 @@ func TestAcquisitionStdio(t *testing.T) {
 		}
 		return r.StructuredContent.(object)
 	}
+	call("acquire_source", object{}, true)
+	call("acquire_source", object{"question": "CAT112 incidents in Castelldefels", "dry_run": true, "url": "https://example.org"}, true)
 	call("prepare_dataset", object{"source_key": "unknown"}, true)
 	call("prepare_dataset", object{"source_key": "streets", "url": "https://example.org"}, true)
 	if os.Getenv("CIVIC_LIVE_NETWORK") != "1" {

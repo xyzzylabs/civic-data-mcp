@@ -23,8 +23,11 @@ type Scope struct {
 	TableID     string   `json:"table_id,omitempty" jsonschema:"Select a table and verify its visible CSV or Parquet columns when no projection is recorded."`
 }
 type SemanticQuery struct {
-	DocStatus string `json:"documentation_status,omitempty" jsonschema:"Filter source metadata by evidence status."`
-	DocAxis   string `json:"documentation_axis,omitempty" jsonschema:"Require this axis in dataset or column evidence."`
+	SampleGrain string `json:"sample_grain,omitempty" jsonschema:"Require this automatically selected sample period in the saved catalog. Ambiguous or unconfirmed clocks do not match."`
+	Structure   string `json:"structure,omitempty" jsonschema:"Screen saved catalog sample profiles for time, dimensions, geography or format. Use all for the full inventory. Does not verify comparability."`
+	Acquisition string `json:"acquisition,omitempty" jsonschema:"Offline schema screen on a pinned or sole saved portal catalog. Use all, eligible or excluded. Does not verify publisher availability."`
+	DocStatus   string `json:"documentation_status,omitempty" jsonschema:"Filter source metadata by evidence status."`
+	DocAxis     string `json:"documentation_axis,omitempty" jsonschema:"Require this axis in dataset or column evidence."`
 	Scope
 	PageRequest
 	ID        string `json:"source_id,omitempty"`
@@ -50,6 +53,8 @@ type Reference struct {
 	Date           string `json:"access_date,omitempty"`
 }
 type SemanticSource struct {
+	Structure     *StructureProfile    `json:"structure,omitempty"`
+	Acquisition   *AcquisitionProfile  `json:"acquisition,omitempty"`
 	Edition       *Edition             `json:"edition,omitempty"`
 	Documentation *SourceDocumentation `json:"documentation,omitempty"`
 	indexed       *portalcatalog.Entry
@@ -89,14 +94,16 @@ type Inventory struct {
 	PublisherConflicts int                     `json:"publisher_conflicts"`
 }
 type SemanticPage struct {
-	Version   string           `json:"version"`
-	Scope     Scope            `json:"scope"`
-	Inventory Inventory        `json:"inventory"`
-	Total     int              `json:"total"`
-	Rows      []SemanticSource `json:"rows"`
-	Next      *int             `json:"next_offset,omitempty"`
-	Note      string           `json:"note"`
-	Digest    string           `json:"result_sha256,omitempty"`
+	Structure   *StructureInventory   `json:"structure_inventory,omitempty"`
+	Acquisition *AcquisitionInventory `json:"acquisition_inventory,omitempty"`
+	Version     string                `json:"version"`
+	Scope       Scope                 `json:"scope"`
+	Inventory   Inventory             `json:"inventory"`
+	Total       int                   `json:"total"`
+	Rows        []SemanticSource      `json:"rows"`
+	Next        *int                  `json:"next_offset,omitempty"`
+	Note        string                `json:"note"`
+	Digest      string                `json:"result_sha256,omitempty"`
 }
 
 func seal(v any) (string, error) {
@@ -132,6 +139,16 @@ func (q *Scope) validate() error {
 	}
 	return nil
 }
+func semanticSourceID(q Scope, s *SemanticSource) string {
+	// Keep the ID independent of display text and optional publisher enrichment.
+	identity := []string{q.Origin, q.CatalogID, s.Portal, s.Dataset, s.SourceKey, s.City, s.SnapshotID, s.CaptureID, s.TableID, s.ScheduleID}
+	if q.Origin == "directory" {
+		identity = append(identity, s.DirectoryID)
+	}
+	body, _ := json.Marshal(identity)
+	return snapshot.Hash(body)
+}
+
 func (e library) collect(ctx context.Context, root string, q *Scope) ([]SemanticSource, Inventory, error) {
 	var zero Inventory
 	if err := q.validate(); err != nil {
@@ -172,13 +189,7 @@ func (e library) collect(ctx context.Context, root string, q *Scope) ([]Semantic
 		if s.Title == "" {
 			s.Title = s.Dataset
 		}
-		// Keep the ID independent of display text and optional publisher enrichment.
-		identity := []string{q.Origin, q.CatalogID, s.Portal, s.Dataset, s.SourceKey, s.City, s.SnapshotID, s.CaptureID, s.TableID, s.ScheduleID}
-		if q.Origin == "directory" {
-			identity = append(identity, s.DirectoryID)
-		}
-		body, _ := json.Marshal(identity)
-		s.ID = snapshot.Hash(body)
+		s.ID = semanticSourceID(*q, s)
 		if seen[s.ID] {
 			return nil, zero, invalid("ambiguous source identity")
 		}
@@ -243,6 +254,30 @@ func (e library) collect(ctx context.Context, root string, q *Scope) ([]Semantic
 }
 func (e library) semantic(ctx context.Context, root string, q SemanticQuery) (SemanticPage, error) {
 	out := SemanticPage{Version: "semantic-catalog/v1", Rows: []SemanticSource{}, Note: "Inventory precedes filters. Contract means at least one defined indicator, subject to coverage checks. Descriptive fields and units alone do not authorize comparison. Missing metadata stays unknown. Publisher names are labels, not proof of independence."}
+	if q.SampleGrain != "" {
+		if !slices.Contains(structureGrains, q.SampleGrain) {
+			return SemanticPage{}, invalid("unknown catalog sample grain")
+		}
+		if q.Structure == "" {
+			q.Structure = "all"
+		}
+	}
+	if q.Acquisition != "" || q.Structure != "" {
+		if q.Origin != "" && q.Origin != "catalog" || q.TableID != "" {
+			return SemanticPage{}, invalid("acquisition and structure filters require a saved portal catalog")
+		}
+		if q.Acquisition != "" && !slices.Contains([]string{"eligible", "excluded", "all"}, q.Acquisition) {
+			return SemanticPage{}, invalid("acquisition requires all, eligible or excluded")
+		}
+		if q.Structure != "" && !slices.Contains(structureChoices, q.Structure) {
+			return SemanticPage{}, invalid("unknown catalog structure filter")
+		}
+		pins := SelectionQuery{CatalogID: q.CatalogID, Directories: q.Directories}
+		if err := findScope(root, &pins); err != nil {
+			return SemanticPage{}, err
+		}
+		q.Scope = Scope{Origin: "catalog", CatalogID: pins.CatalogID, Directories: pins.Directories}
+	}
 	rows, inv, err := e.collect(ctx, root, &q.Scope)
 	if err != nil {
 		return SemanticPage{}, err
@@ -251,6 +286,14 @@ func (e library) semantic(ctx context.Context, root string, q SemanticQuery) (Se
 		return SemanticPage{}, invalid("documentation filters require directory or catalog")
 	}
 	out.Scope, out.Inventory = q.Scope, inv
+	if q.Structure != "" {
+		out.Structure = structureInventory(rows)
+		out.Note += " Structure features overlap and describe saved samples only. Inspect original axes with profile_portal before choosing a clock, geography or observation key."
+	}
+	if q.Acquisition != "" {
+		out.Acquisition = acquisitionInventory(rows)
+		out.Note += " Acquisition eligibility screens saved column profiles before filtering. Use acquire_source with dry_run to verify a question against the actual captures."
+	}
 	query := catalog.Normalize(q.Query)
 	if query == "" && q.Query != "" {
 		return SemanticPage{}, invalid("empty normalized query")
@@ -259,6 +302,15 @@ func (e library) semantic(ctx context.Context, root string, q SemanticQuery) (Se
 		q.Limit = 10
 	}
 	for _, r := range rows {
+		if q.SampleGrain != "" && (r.Structure.Time == nil || !automaticAxis(*r.Structure.Time) || r.Structure.Time.Selected.Kind != q.SampleGrain) {
+			continue
+		}
+		if q.Structure != "" && q.Structure != "all" && !slices.Contains(r.Structure.Features, q.Structure) {
+			continue
+		}
+		if q.Acquisition == "eligible" && (r.Acquisition.Status != "eligible" || q.Indicator != "" && !slices.Contains(r.Acquisition.Measurements, q.Indicator)) || q.Acquisition == "excluded" && r.Acquisition.Status == "eligible" {
+			continue
+		}
 		if !r.Documentation.hasAxis(q.DocAxis) || q.DocStatus != "" && q.DocStatus != r.Documentation.status() {
 			continue
 		}

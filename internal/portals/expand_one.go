@@ -39,6 +39,10 @@ func (e *Engine) ExpandOne(ctx context.Context, store, id string, page Expansion
 }
 
 func expandOne(ctx context.Context, store, id string, page ExpansionPage, read reader) (ExpansionReceipt, error) {
+	return expandOneInto(ctx, store, store, id, page, read)
+}
+
+func expandOneInto(ctx context.Context, store, output, id string, page ExpansionPage, read reader) (ExpansionReceipt, error) {
 	s, err := ExpansionSeed(ctx, store, id)
 	if err != nil {
 		return ExpansionReceipt{}, err
@@ -71,7 +75,7 @@ func expandOne(ctx context.Context, store, id string, page ExpansionPage, read r
 	out.Receipt = &p.Sources[1]
 	out.Rows, out.More = len(p.Rows), p.More
 	if out.Rows > 0 {
-		out.SampleID, err = SaveSample(ctx, store, s, p, body)
+		out.SampleID, err = SaveSample(ctx, output, s, p, body)
 		if err != nil {
 			return ExpansionReceipt{}, err
 		}

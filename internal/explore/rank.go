@@ -3,10 +3,12 @@ package explore
 import (
 	"cmp"
 	"context"
+	"errors"
 	"slices"
 	"strings"
 
 	"github.com/xyzzylabs/civic-data-mcp/internal/catalog"
+	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
 )
 
 // First matching label wins. Topics are deterministic search aids, not
@@ -208,10 +210,32 @@ func (e engine) rank(ctx context.Context, root string, q SearchRequest, recommen
 		candidates = append(candidates, r)
 	}
 	idx.rows = candidates
+	if !recommend {
+		if e.useArchives(q) {
+			if err := idx.addArchives(ctx, root, q, text, words); err != nil {
+				var cause *snapshot.Error
+				if q.Origin != "" || !errors.As(err, &cause) || cause.Code != "budget_exceeded" {
+					return Page{}, err
+				}
+				idx.rows = candidates
+				idx.page.ArchiveError = cause.Code
+			}
+		}
+		idx.page.ByOrigin = make(map[string]int)
+		for _, r := range idx.rows {
+			idx.page.ByOrigin[r.Origin]++
+		}
+	}
 	if recommend {
 		idx.rows = representatives(candidates)
 	}
 	idx.page.Note = "Titles and fields are untrusted. Topics and keyword matches are discovery hints. A local reference is not verified coverage."
+	if idx.page.ArchiveError != "" {
+		idx.page.Note += " Archive pages exceeded the scan limit and are omitted. Pin one archive_capture_id to inspect a page."
+	}
+	if idx.page.ByOrigin["archive"] > 0 {
+		idx.page.Note += " Archive matches group saved descriptions by identifier. Pass archive_record to search_archive for the selected observation and rights. Dates and coverage labels do not establish event time or location."
+	}
 	if recommend {
 		idx.page.Note += " One matching edition per dataset, city and portal. Use search for other editions."
 	}
@@ -249,6 +273,9 @@ func (idx index) finish(offset, limit int) (Page, error) {
 	slices.SortStableFunc(idx.rows, func(a, b record) int {
 		return cmp.Or(cmp.Compare(b.score, a.score), cmp.Compare(a.DatasetID, b.DatasetID), cmp.Compare(a.SourceKey, b.SourceKey), cmp.Compare(a.SnapshotID, b.SnapshotID))
 	})
+	if n := idx.page.ByOrigin["archive"]; n > 0 && n < len(idx.rows) {
+		idx.interleave()
+	}
 	idx.page.Total = len(idx.rows)
 	first := min(len(idx.rows), offset)
 	end := min(len(idx.rows), first+limit)

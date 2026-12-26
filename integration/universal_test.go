@@ -42,15 +42,16 @@ func TestUniversalDependencies(t *testing.T) {
 }
 
 var providerTools = map[string][]string{
-	"indicators":   {"semantic_catalog", "audit_equivalence", "source_history", "list_indicators", "match_indicators", "compare_territories"},
+	"archives":     {"list_archives", "search_archive", "search_history", "search_timeline", "read_archive_image", "list_archive_permissions", "check_archive_permission", "find_source_alternatives", "find_missing_sources", "read_source_package", "search_newspapers", "lookup_street_names"},
+	"indicators":   {"inspect_sample", "semantic_catalog", "audit_equivalence", "find_source", "select_source", "source_history", "list_indicators", "match_indicators", "compare_territories"},
 	"sourcedir":    {"discover_apis", "list_directories"},
 	"transportnet": {"route_transit", "transit_isochrone", "analyze_accessibility"},
 	"factors":      {"find_factors"},
 	"explore":      {"search", "list_categories", "related_datasets", "recommend_sources", "preview_dataset"},
 	"analytics":    {"analyze_table", "pivot_table", "analyze_series", "compare_groups"},
 	"barcelona":    {"read_traffic", "read_mobility_gauges", "get_coverage", "get_station_history", "get_observation_evidence"},
-	"catalonia":    {"read_idescat", "search_idescat", "plan_idescat_join", "list_catalonia_municipalities"},
-	"spain":        {"read_mobility_flows", "list_gtfs_rt", "list_gtfs_schedules", "read_gtfs_schedule", "read_gtfs_rt", "match_gtfs_rt", "get_gtfs_history", "gtfs_route_reliability"},
+	"catalonia":    {"compare_orthophotos", "read_idescat", "search_idescat", "plan_idescat_join", "list_catalonia_municipalities"},
+	"spain":        {"read_cadastre", "read_mobility_flows", "list_gtfs_rt", "list_gtfs_schedules", "read_gtfs_schedule", "read_gtfs_rt", "match_gtfs_rt", "get_gtfs_history", "gtfs_route_reliability"},
 	"weather":      {"get_weather_coverage", "get_weather_evidence"},
 	"spatial":      {"compare_periods", "query_spatial", "join_sources", "resolve_place", "get_geojson", "join_gtfs_context", "get_spatial_evidence"},
 	"portals":      {"replay_portal", "read_catalog_expansion", "assess_join_quality", "read_catalog_matrix", "search_portal_catalog", "get_portal_history", "plan_portal_join", "check_compatibility", "profile_portal", "join_portals"},
@@ -185,7 +186,7 @@ func openUniversal(t *testing.T, bin, store string, names []string, flags ...str
 			t.Fatalf("host tool %s not scoped to planner", host)
 		}
 	}
-	if seen["import_table"] || seen["capture_portal"] || seen["export_result"] {
+	if seen["search_uab_press"] || seen["search_ahcb"] || seen["index_newspapers"] || seen["fetch_uab_press"] || seen["import_uab_press"] || seen["capture_newspaper"] || seen["import_newspaper"] || seen["import_table"] || seen["capture_portal"] || seen["build_source_package"] || seen["search_source_alternatives"] || seen["search_missing_sources"] || seen["capture_archive"] || seen["acquire_source"] || seen["export_result"] {
 		t.Fatal("operator command exposed over MCP")
 	}
 	for region, tools := range providerTools {
@@ -218,6 +219,40 @@ func openUniversal(t *testing.T, bin, store string, names []string, flags ...str
 		}
 	}
 	return s
+}
+
+func checkSourceSelectionGuide(t *testing.T, s universalSession, enabled bool) {
+	t.Helper()
+	guide, err := s.client.ReadResource(t.Context(), &mcp.ReadResourceParams{URI: "civic://server/guide"})
+	check(t, err)
+	if len(guide.Contents) != 1 {
+		t.Fatal("missing server guide")
+	}
+	for _, name := range []string{"find_source", "select_source"} {
+		if strings.Contains(guide.Contents[0].Text, name) != enabled {
+			t.Fatalf("%s guide does not match the enabled provider", name)
+		}
+		schema, err := s.client.ReadResource(t.Context(), &mcp.ReadResourceParams{URI: "civic://server/tool/" + name})
+		if !enabled {
+			if err == nil {
+				t.Fatalf("%s schema exposed without the indicators provider", name)
+			}
+			continue
+		}
+		check(t, err)
+		if len(schema.Contents) != 1 {
+			t.Fatalf("missing %s schema", name)
+		}
+		var tool mcp.Tool
+		check(t, json.Unmarshal([]byte(schema.Contents[0].Text), &tool))
+		if tool.Name != name || tool.InputSchema == nil || tool.OutputSchema == nil {
+			t.Fatalf("invalid %s schema", name)
+		}
+	}
+	_, err = s.client.GetPrompt(t.Context(), &mcp.GetPromptParams{Name: "choose_source", Arguments: map[string]string{"question": "electricity consumption"}})
+	if (err == nil) != enabled {
+		t.Fatalf("choose_source availability does not match the indicators provider: %v", err)
+	}
 }
 
 func TestUniversalStdio(t *testing.T) {
@@ -259,6 +294,7 @@ func TestUniversalStdio(t *testing.T) {
 	})
 	t.Run("standalone", func(t *testing.T) {
 		s := openUniversal(t, bin, store, nil)
+		checkSourceSelectionGuide(t, s, false)
 		q := object{"table_id": id, "limit": 1, "columns": []string{"site_id"}}
 		page := s.call(t, "read_table", q)
 		if page["total_rows"] != 3.0 || page["next_offset"] != 1.0 || !reflect.DeepEqual(page["rows"], []any{object{"site_id": "01"}}) {
@@ -281,9 +317,12 @@ func TestUniversalStdio(t *testing.T) {
 		}
 		s.call(t, "list_modules", object{})
 	})
-	for _, modules := range [][]string{{"barcelona"}, {"catalonia"}, {"spain"}, {"weather"}, {"spatial"}, {"research"}, {"portals"}, {"discovery"}, {"native"}, {"evidence"}, {"planner"}, {"diagnostics"}, {"explore"}, {"analytics"}, {"transportnet"}, {"sourcedir"}, {"indicators"}, {"factors"}, {"spain", "barcelona", "catalonia"}} {
+	for _, modules := range [][]string{{"barcelona"}, {"catalonia"}, {"spain"}, {"weather"}, {"spatial"}, {"research"}, {"portals"}, {"discovery"}, {"native"}, {"evidence"}, {"planner"}, {"diagnostics"}, {"explore"}, {"analytics"}, {"transportnet"}, {"sourcedir"}, {"indicators"}, {"archives"}, {"factors"}, {"spain", "barcelona", "catalonia"}} {
 		t.Run(strings.Join(modules, "+"), func(t *testing.T) {
 			s := openUniversal(t, bin, store, modules)
+			if slices.Contains(modules, "indicators") {
+				checkSourceSelectionGuide(t, s, true)
+			}
 			if slices.Contains(modules, "catalonia") {
 				got := s.call(t, "list_catalonia_municipalities", object{})
 				if len(got["municipalities"].([]any)) != 0 {
@@ -450,7 +489,7 @@ func TestUniversalRealStdio(t *testing.T) {
 // exposing an online tool or giving the MCP client a writable path.
 func TestUniversalLockedDistribution(t *testing.T) {
 	bin, store := universalBin(t), t.TempDir()
-	names := []string{"barcelona", "catalonia", "spain", "discovery", "native", "evidence", "planner", "diagnostics", "spatial", "weather", "portals", "research", "explore", "analytics", "indicators", "transportnet", "sourcedir", "factors"}
+	names := []string{"barcelona", "catalonia", "spain", "discovery", "native", "evidence", "planner", "diagnostics", "spatial", "weather", "portals", "research", "explore", "analytics", "indicators", "transportnet", "sourcedir", "archives", "factors"}
 	var args []string
 	for _, name := range names {
 		args = append(args, "-module", filepath.Join(bin, "modules", "civic-"+name))

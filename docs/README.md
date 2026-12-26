@@ -10,8 +10,19 @@
 | Use my own CSV or Parquet | [Build the standalone host](modules.md#build-a-host-with-no-regional-code) | [Import, read and sum a tiny CSV](modules.md#import-and-verify-a-local-table) |
 | Enable just one city | [Load the Vic pack](clients.md#select-one-city) | [Inspect local releases](catalonia.md#select-and-install) |
 | Ask a question about an address | [Prepare the Barcelona inputs](packs.md#from-place-to-hourly-observations) | [Understand a join](joins.md) |
+| Compare Barcelona across years | [Check real aerial coverage](orthophotos.md) | [Read building footprints and construction dates](cadastre.md) |
+| Collect visual sources | [Search for missing materials](source-packages.md) and [find alternatives](source-packages.md#find-alternatives) | [Build and verify a local ZIP](source-packages.md#build-and-verify) |
+| Verify an archive package for research | [Export the original manifest and receipt](research-handoff.md) | [Read the wire contract](research-handoff.md#wire-contract) |
+| Use a photograph supplied by an archive | [Record direct archive permissions](archive-permissions.md) | [Check the planned use before packaging](source-packages.md#build-and-verify) |
+| Document an event | [Review historical sources](events.md) | [Inspect image rights and credits](archive-images.md) |
+| Find a reference-only archive | [Discover ICRC and check its terms](archives.md#reference-only-sources) | [Separate links from timeline hits](events.md#reference-only-context) |
+| Explore cultural collections | [Find a repository and save metadata](archives.md) | [Search archive records and open data together](explore.md#search-data-and-archives-together) |
+| Search historical newspapers | [Browse Catalan issues](catalan-press.md) · [Import text or scans](newspapers.md) | [Verify a passage](newspapers.md#check-a-result) |
+| Follow an organization or place across years | [Search newspapers, archives and open data](timeline.md) | [Read the evidence behind a link](timeline.md#check-a-link) |
+| Trace a former name | [Search historical descriptions](historical-search.md) | [Verify a link to a modern record](historical-search.md#check-a-link) |
+| Check the structure of a source | [Screen the catalog](source-structures.md) | [Inspect a sample and its time intervals](inspect-sample.md) |
 | Compare large tables | [Check for overlap](table-analytics.md#check-before-joining) | [Check cardinality and totals](disk-joins.md) |
-| Upgrade an existing server | [Upgrade from 0.39.0](modules.md#upgrade-from-0390) | [Pin the new installation](modules.md#pin-an-installation) |
+| Upgrade an existing server | [Upgrade from 0.55.0](modules.md#upgrade-from-0550) | [Pin the new installation](modules.md#pin-an-installation) |
 
 Unless a guide specifies the universal host, `bin/civic` and `bin/civic-data-mcp` refer to the **full distribution**. Use the same binary directory and private store throughout a walkthrough. For a versioned installation, replace `bin/` with the directory you built. See [build instructions](clients.md#build-and-test-the-project), [example files](../examples/README.md) and [operator scripts](../scripts/README.md).
 
@@ -21,13 +32,13 @@ Unless a guide specifies the universal host, `bin/civic` and `bin/civic-data-mcp
 |---|---|
 | Choose a distribution | [Universal host and providers](modules.md), [provider contract](modules.md#provider-contract) |
 | Set up a local store | [Readiness checks](local-readiness.md), [source packs and local tables](packs.md), [extension points](design.md) |
-| Choose a source | [Search and previews](explore.md), [review and execute a plan](workflows.md) |
+| Choose a source | [Start with a question](find-source.md), [fetch missing samples and check the choice again](acquire-source.md), [search and preview datasets](explore.md), [compare coverage, quality and provenance](source-selection.md) |
 | Discover APIs | [Import and compare publisher metadata](sourcedir.md) |
 | Review equivalence | [Semantic catalog](semantics.md), [field meanings and units](field-semantics.md), [publisher methods](method-extraction.md), [value checks](sample-comparison.md) |
 | Compare measures | [Indicator definitions, matching and territories](indicators.md), [candidate factors](factors.md) |
 | Analyze access | [Transit routes, isochrones and destinations](transportnet.md) |
 | Interpret results | [Statistics, trends and gaps](analytics.md), [maps and charts](mcp-apps.md), [export rows](workflows.md#export-rows-locally) |
-| Find data | [Dataset search](search.md), [query planning](planner.md), [reading imported sources](sources.md) |
+| Find data | [Dataset search](search.md), [query planning](planner.md), [review and execute a plan](workflows.md), [reading imported sources](sources.md) |
 | Capture portal data | [Portal queries](portals.md), [combined directory](portal-directory.md), [availability and compatibility](portal-catalog.md) |
 | Check coverage | [Sample expansion](expanded-coverage.md), [historical pages](historical-coverage.md), [catalog expansion](catalog-expansion.md) |
 | Join and assess | [Captured pages](portal-joins.md), [table analytics](table-analytics.md), [join quality](join-quality.md) |

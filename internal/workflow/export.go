@@ -65,7 +65,7 @@ func ExportResult(ctx context.Context, root string, tools []module.Tool, args []
 	}
 	i := slices.IndexFunc(tools, func(t module.Tool) bool { return t.Name == out.Tool })
 	if i < 0 || !slices.Contains([]string{
-		"semantic_catalog", "audit_equivalence", "source_history", "list_indicators", "match_indicators", "compare_territories", "find_factors", "list_directories", "discover_apis",
+		"semantic_catalog", "audit_equivalence", "select_source", "source_history", "list_indicators", "match_indicators", "compare_territories", "find_factors", "list_directories", "discover_apis",
 		"route_transit", "transit_isochrone", "analyze_accessibility",
 		"read_table", "aggregate_table", "analyze_table", "pivot_table", "compare_groups", "analyze_series",
 		"join_sources", "query_spatial", "get_geojson", "query_data", "get_weather_coverage", "get_coverage",
@@ -224,6 +224,17 @@ func records(tool string, v record) ([]record, error) {
 	for _, item := range values {
 		switch r := item.(type) {
 		case record:
+			if tool == "select_source" {
+				// Eligibility is per candidate. Preserve the actual decision, including
+				// abstentions, when the table leaves its JSON envelope.
+				r = maps.Clone(r)
+				r["selection_status"] = v["status"]
+				r["selected_source_id"] = v["selected_source_id"]
+				r["target_period"] = v["target_period"]
+				r["selection_reasons"] = v["reasons"]
+				r["selection_warnings"] = v["warnings"]
+				r["result_sha256"] = v["result_sha256"]
+			}
 			rows = append(rows, r)
 		case []any:
 			names, _ := v["columns"].([]any)

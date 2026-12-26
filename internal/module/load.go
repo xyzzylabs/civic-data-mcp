@@ -194,7 +194,7 @@ func load(ctx context.Context, specs []Spec, stores map[string]string, builtins 
 	names := map[string]bool{}
 	reserved := map[string]bool{"schemas": true, "version": true, "import_table": true, "export_parquet": true, "export_result": true,
 		"list_portals": true, "browse_portal": true, "search_portal": true, "query_portal": true, "describe_portal_dataset": true,
-		"lock_modules": true, "prepare_dataset": true, "capture_portal": true, "prepare_gtfs": true, "capture_gtfs": true}
+		"lock_modules": true, "prepare_dataset": true, "capture_portal": true, "acquire_source": true, "capture_archive": true, "search_events_online": true, "search_source_alternatives": true, "search_missing_sources": true, "build_source_package": true, "search_archive_images": true, "capture_archive_image": true, "search_orthophotos": true, "capture_orthophoto": true, "capture_cadastre": true, "import_orthophoto": true, "import_cadastre": true, "export_source_handoff": true, "record_archive_permission": true, "import_archive_image": true, "capture_newspaper": true, "import_newspaper": true, "index_newspapers": true, "search_ahcb": true, "search_uab_press": true, "fetch_uab_press": true, "import_uab_press": true, "import_history_reference": true, "prepare_gtfs": true, "capture_gtfs": true}
 	for _, name := range builtins {
 		reserved[name] = true
 	}
