@@ -1,0 +1,65 @@
+{
+  "schema": "civic-temporal-audit/v1",
+  "config": {
+    "start_unix": 10000,
+    "end_unix": 12700,
+    "bin_seconds": 900,
+    "max_age_seconds": 900
+  },
+  "roster_sha256": "b9abcdfcb8c2838ce6c15693a1c6743c3194a8e19f650b0eb310c8a6ca299bd2",
+  "rows_sha256": "598f4a718e57fdfcaf94e8eed9264d580bff0ab810e10198b3367fd32cd7ca95",
+  "roster_size": 8,
+  "rows_read": 15,
+  "outside_window": 2,
+  "outside_roster": 1,
+  "bins": [
+    {
+      "start_unix": 10000,
+      "end_unix": 10900,
+      "listed": 7,
+      "no_row": 1,
+      "stale_only": 1,
+      "uncertain": 4,
+      "uncertain_by_reason": {
+        "missing_only": 1,
+        "invalid_only": 1,
+        "future_only": 1,
+        "mixed": 1
+      },
+      "recent": 2,
+      "recent_in_service": 1
+    },
+    {
+      "start_unix": 10900,
+      "end_unix": 11800,
+      "listed": 1,
+      "no_row": 7,
+      "stale_only": 0,
+      "uncertain": 0,
+      "uncertain_by_reason": {
+        "missing_only": 0,
+        "invalid_only": 0,
+        "future_only": 0,
+        "mixed": 0
+      },
+      "recent": 1,
+      "recent_in_service": 0
+    },
+    {
+      "start_unix": 11800,
+      "end_unix": 12700,
+      "listed": 0,
+      "no_row": 8,
+      "stale_only": 0,
+      "uncertain": 0,
+      "uncertain_by_reason": {
+        "missing_only": 0,
+        "invalid_only": 0,
+        "future_only": 0,
+        "mixed": 0
+      },
+      "recent": 0,
+      "recent_in_service": 0
+    }
+  ]
+}

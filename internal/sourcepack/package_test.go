@@ -91,7 +91,11 @@ func archive(t *testing.T, root string) archiveimage.Page {
 
 func frame(t *testing.T, root string) orthophoto.Receipt {
 	t.Helper()
-	b := fixtureJPEG(t, 9)
+	return frameFromJPEG(t, root, fixtureJPEG(t, 9))
+}
+
+func frameFromJPEG(t *testing.T, root string, b []byte) orthophoto.Receipt {
+	t.Helper()
 	file := filepath.Join(root, "coast.jpg")
 	check(t, os.WriteFile(file, b, 0600))
 	f := orthophoto.Frame{Area: orthophoto.Area{BBox: []float64{430596, 4580829, 434404, 4582971}}, Epoch: "1983-1989", Width: 96, Height: 96}

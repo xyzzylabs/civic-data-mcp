@@ -19,8 +19,16 @@ import (
 func handoffFixture(t *testing.T) ([]byte, []byte) {
 	t.Helper()
 	root := t.TempDir()
-	pin := func(name string, seed int, restricted bool) string {
-		b := fixtureJPEG(t, seed)
+	// JPEG encoders can emit different bytes for the same pixels. Keep the
+	// original inputs stable and regenerate every downstream artifact.
+	fixture := func(name string) []byte {
+		t.Helper()
+		b, err := os.ReadFile(filepath.Join("testdata", "handoff", name+".jpg"))
+		check(t, err)
+		return b
+	}
+	pin := func(name string, restricted bool) string {
+		b := fixture(name)
 		title := "File:Synthetic_" + name + ".jpg"
 		restriction := ""
 		if restricted {
@@ -38,11 +46,11 @@ func handoffFixture(t *testing.T) ([]byte, []byte) {
 		check(t, err)
 		return p.ID
 	}
-	coast := frame(t, root)
+	coast := frameFromJPEG(t, root, fixture("Coast"))
 	q := Request{
 		Orthophotos:  map[string]string{"coast-opening": coast.ID, "coast-return": coast.ID},
-		Images:       map[string]string{"harbor": pin("Harbor", 17, true), "quay": pin("Quay", 23, true)},
-		Replacements: []Replacement{{Key: "harbor", ImageID: pin("Port", 5, false), Rationale: "A different view of the same harbor."}},
+		Images:       map[string]string{"harbor": pin("Harbor", true), "quay": pin("Quay", true)},
+		Replacements: []Replacement{{Key: "harbor", ImageID: pin("Port", false), Rationale: "A different view of the same harbor."}},
 		Partial:      true,
 	}
 	out, err := build(t.Context(), root, q)

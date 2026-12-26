@@ -1,0 +1,16 @@
+id,snapshot_unix,device_unix,in_service
+A,9999,9999,1
+B,10000,10000,true
+C,10899,9999,false
+C,10899,9998,true
+C,10899,9999,false
+D,10000,9099,true
+E,10000,,1
+F,10000,invalid,0
+G,10000,10001,true
+H,10000,9000,true
+H,10001,0,false
+X,10000,9999,true
+B,10900,10901,1
+B,10901,10900,0
+A,12700,12699,true

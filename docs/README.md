@@ -20,6 +20,7 @@
 | Search historical newspapers | [Browse Catalan issues](catalan-press.md) · [Import text or scans](newspapers.md) | [Verify a passage](newspapers.md#check-a-result) |
 | Follow an organization or place across years | [Search newspapers, archives and open data](timeline.md) | [Read the evidence behind a link](timeline.md#check-a-link) |
 | Trace a former name | [Search historical descriptions](historical-search.md) | [Verify a link to a modern record](historical-search.md#check-a-link) |
+| Check snapshot coverage by age | [Supply a roster and two clocks](temporal-audit.md) | [Distinguish absent, stale, uncertain and recent IDs](temporal-audit.md#read-the-counts) |
 | Check the structure of a source | [Screen the catalog](source-structures.md) | [Inspect a sample and its time intervals](inspect-sample.md) |
 | Compare large tables | [Check for overlap](table-analytics.md#check-before-joining) | [Check cardinality and totals](disk-joins.md) |
 | Upgrade an existing server | [Upgrade from 0.55.0](modules.md#upgrade-from-0550) | [Pin the new installation](modules.md#pin-an-installation) |
