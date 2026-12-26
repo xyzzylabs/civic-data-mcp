@@ -5,7 +5,7 @@ Use `search_orthophotos` to discover dated imagery for an area. Select a publish
 ## Check the Barcelona waterfront
 
 ```sh
-civic=bin/0.56.0/civic
+civic=bin/0.57.0-rc.1/civic
 store="$PWD/.local/geography"
 box='[430596,4580829,434404,4582971]'
 jq -cn --argjson box "$box" '{bbox:$box,crs:"EPSG:25831",years:[1983,1990,1993,2025]}' |

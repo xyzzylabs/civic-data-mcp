@@ -1,0 +1,46 @@
+{
+  "schema": "civic-clock-audit/v1",
+  "config": {
+    "zone": "Europe/Madrid",
+    "cadence_seconds": 3600,
+    "max_delay_seconds": 30
+  },
+  "input_sha256": "57239d8c5ba2f32b5bd0914fe13a54bd70476520cc9ae5a40151bccb665bbc42",
+  "rows": 4,
+  "pairs": {
+    "matched": 4,
+    "mismatched": 0,
+    "uncheckable": 0,
+    "missing_utc": 0,
+    "invalid_utc": 0,
+    "missing_local": 0,
+    "invalid_local": 0,
+    "nonexistent_local": 0,
+    "ambiguous_local": 2,
+    "ambiguous_matched": 2
+  },
+  "device": {
+    "missing": 0,
+    "invalid": 0,
+    "uncheckable": 0,
+    "future": 0,
+    "within_limit": 4,
+    "delayed": 0,
+    "max_observed_delay_seconds": 30
+  },
+  "timeline": {
+    "ids_with_utc": 2,
+    "distinct_keys": 4,
+    "duplicate_rows": 0,
+    "conflict_keys": 0,
+    "gap_intervals": 0,
+    "missing_slots": 0,
+    "irregular_intervals": 0
+  },
+  "example_records": {
+    "ambiguous_local": [
+      3,
+      4
+    ]
+  }
+}

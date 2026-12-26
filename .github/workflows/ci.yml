@@ -33,6 +33,8 @@ jobs:
           go mod tidy -diff
           go vet ./...
           bash scripts/build_local.sh bin
+      - name: Replay synthetic offline clock and coverage reports
+        run: bash scripts/check_clock_audits.sh bin
       - name: Compare published schemas with the CLI
         shell: bash
         run: |

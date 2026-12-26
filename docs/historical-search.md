@@ -11,7 +11,7 @@ The [Barcelona municipal archive](https://ajuntament.barcelona.cat/arxiumunicipa
 Save the gallery once with the full distribution if it is missing. This is the only network request in the example.
 
 ```sh
-civic=bin/0.56.0/civic
+civic=bin/0.57.0-rc.1/civic
 store="$PWD/.local/archives"
 echo '{"archive":"amb","action":"records","set":"setmana-tragica:la-barcelona-de-principis-del-segle-xx-0"}' |
   "$civic" -store "$store" -online capture_archive

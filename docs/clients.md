@@ -103,8 +103,9 @@ Use Go 1.25+, Bash, jq and `shasum`. Bicing imports and archive tests require `b
 
 ```bash
 go mod verify
-out="$PWD/bin/0.56.0"
+out="$PWD/bin/0.57.0-rc.1"
 bash scripts/build_local.sh "$out"
+bash scripts/check_clock_audits.sh "$out"
 CIVIC_BIN="$out" CIVIC_UNIVERSAL_BIN="$out/universal" \
   go test -count=1 -run '^Test(SyntheticStdio|UniversalStdio|UniversalMetadata)$' ./integration
 ```

@@ -13,7 +13,7 @@ Use [`search_timeline`](timeline.md) to rank saved newspaper text, archival desc
 The [University of Oregon](https://oregonnews.uoregon.edu/ocr/) publishes machine-generated text for historic newspaper pages. The [Morning Oregonian front page of 30 July 1909](https://oregonnews.uoregon.edu/lccn/sn83025138/1909-07-30/ed-1/seq-1/) contains a headline about Barcelona. Both links and the [OCR text](https://oregonnews.uoregon.edu/lccn/sn83025138/1909-07-30/ed-1/seq-1/ocr.txt) were checked on 2026-12-25 UTC.
 
 ```sh
-civic=bin/0.56.0/civic
+civic=bin/0.57.0-rc.1/civic
 store="$PWD/.local/newspapers"
 request='{"lccn":"sn83025138","issue_date":"1909-07-30","page":1}'
 echo "$request" | jq '.dry_run=true' | "$civic" -store "$store" -online capture_newspaper

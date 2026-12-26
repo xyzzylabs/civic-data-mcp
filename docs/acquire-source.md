@@ -9,7 +9,7 @@ Set `store` to a private, writable collection with a [saved portal catalog and o
 Preview the exact first missing request for each candidate. This example compares the [Castelldefels municipal copy](https://dadesobertes.seu-e.cat/dataset/castelldefels-dades-d-incidents-operatius-gestionats-pel-cat112) and the [regional CAT112 series](https://analisi.transparenciacatalunya.cat/d/jq8m-d7cw), both accessed on 2026-12-25.
 
 ```sh
-civic=bin/0.56.0/civic
+civic=bin/0.57.0-rc.1/civic
 request='{"question":"CAT112 incidents in Castelldefels","max_pages":8}'
 echo "$request" | jq -c '.dry_run = true' |
   "$civic" -store "$store" -online acquire_source |

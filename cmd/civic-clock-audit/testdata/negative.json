@@ -1,0 +1,91 @@
+{
+  "schema": "civic-clock-audit/v1",
+  "config": {
+    "zone": "Europe/Madrid",
+    "cadence_seconds": 3600,
+    "max_delay_seconds": 30
+  },
+  "input_sha256": "6811ee5dfa6663a90cc6a5c3512f7b01e1e2daa0cc2111dfa0478eafbbb05cde",
+  "rows": 9,
+  "pairs": {
+    "matched": 2,
+    "mismatched": 2,
+    "uncheckable": 5,
+    "missing_utc": 1,
+    "invalid_utc": 1,
+    "missing_local": 1,
+    "invalid_local": 1,
+    "nonexistent_local": 2,
+    "ambiguous_local": 1,
+    "ambiguous_matched": 0
+  },
+  "device": {
+    "missing": 2,
+    "invalid": 1,
+    "uncheckable": 1,
+    "future": 1,
+    "within_limit": 2,
+    "delayed": 2,
+    "max_observed_delay_seconds": 31
+  },
+  "timeline": {
+    "ids_with_utc": 2,
+    "distinct_keys": 5,
+    "duplicate_rows": 1,
+    "conflict_keys": 1,
+    "gap_intervals": 1,
+    "missing_slots": 2,
+    "irregular_intervals": 1
+  },
+  "example_records": {
+    "ambiguous_local": [
+      6
+    ],
+    "conflict": [
+      3
+    ],
+    "delayed_device": [
+      1,
+      2
+    ],
+    "duplicate": [
+      2
+    ],
+    "future_device": [
+      4
+    ],
+    "gap": [
+      4
+    ],
+    "invalid_device": [
+      6
+    ],
+    "invalid_local": [
+      8
+    ],
+    "invalid_utc": [
+      7
+    ],
+    "irregular_interval": [
+      5
+    ],
+    "mismatched": [
+      4,
+      6
+    ],
+    "missing_device": [
+      5,
+      8
+    ],
+    "missing_local": [
+      9
+    ],
+    "missing_utc": [
+      8
+    ],
+    "nonexistent_local": [
+      1,
+      2
+    ]
+  }
+}

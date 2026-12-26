@@ -20,7 +20,7 @@ Use `list_archives` to choose between two routes. An empty object returns both. 
 The [ICRC Audiovisual Archives](https://avarchives.icrc.org/) are the first reference-only source. A collection match such as `refugees` may return the portal with no item links. A match for `Barcelona 1938` includes the [public record](https://avarchives.icrc.org/Picture/24921) credited to Marcel Junod, © ICRC, V-P-HIST-E-00190. Only the year is established. The link cannot identify a particular air raid, day or viewpoint.
 
 ```sh
-civic=bin/0.56.0/civic
+civic=bin/0.57.0-rc.1/civic
 echo '{"category":"reference_only","query":"Red Cross"}' |
   "$civic" -store "$store" list_archives
 echo '{"query":"Barcelona 1938","include_context":true,"context_publisher":"icrc"}' |
@@ -57,7 +57,7 @@ The reader has 12 archive IDs. Some are scoped views of the same upstream servic
 Use the full CLI or stdio server with its built-in catalog and `-online` for acquisition. Send only public IDs and filters. Each call to `capture_archive` sends at most one HTTPS request to a configured endpoint. Use `dry_run` to preview the URL without contact or writes.
 
 ```sh
-civic=bin/0.56.0/civic
+civic=bin/0.57.0-rc.1/civic
 store="$PWD/.local/archives"
 mkdir -p -m 700 "$store"
 echo '{}' | "$civic" -store "$store" list_archives

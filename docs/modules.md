@@ -1,6 +1,6 @@
 # Universal host and optional providers
 
-Version 0.56.0 has two distributions. The universal host starts with three offline tools and zero regional providers. The full distribution retains its built-in registry, operator commands, profiles and opt-in acquisition. Both use the same [MCP transports](../internal/stdio/) and [pinned table readers](../internal/core/tables/).
+The 0.57.0-rc.1 candidate has two distributions. The universal host starts with three offline tools and zero regional providers. The full distribution retains its built-in registry, operator commands, profiles and opt-in acquisition. Both use the same [MCP transports](../internal/stdio/) and [pinned table readers](../internal/core/tables/).
 
 For a working client configuration, try [one city with discovery](clients.md#select-one-city). To move an existing installation, see [upgrading from 0.33.0](#upgrade-from-0330).
 
@@ -63,7 +63,7 @@ CGO_ENABLED=0 go build -trimpath -o "$u/modules/civic-barcelona" ./cmd/civic-bar
 echo '{}' | "$u/civic" -store "$store" -module "$u/modules/civic-barcelona" list_modules
 ```
 
-For a new installation with all three regional executables, run `bash scripts/build_universal.sh bin/regions barcelona catalonia spain`. For both distributions and all 19 providers, use `bash scripts/build_local.sh bin/0.56.0`. In that layout the universal commands and their optional providers live under `bin/0.56.0/universal/`. Building a provider leaves it disabled.
+For a new installation with all three regional executables, run `bash scripts/build_universal.sh bin/regions barcelona catalonia spain`. For both distributions and all 19 providers, use `bash scripts/build_local.sh bin/0.57.0-rc.1`. In that layout the universal commands and their optional providers live under `bin/0.57.0-rc.1/universal/`. Building a provider leaves it disabled.
 
 | Provider | Added operations | Data |
 |---|---:|---|
@@ -116,6 +116,10 @@ This selection adds 15 municipalities with 139 source entries. The metadata sear
 - The [Barcelona pack](../internal/packs/barcelona.json) supplies 38 dataset descriptions, provenance links and lookup terms in four languages. The [supplemental packs](../internal/packs/catalonia/) supply municipal profiles and city aliases. The Catalonia directory lists only selected supplemental municipalities with qualifying provincial codes. To activate just Vic, use `-pack "$PWD/internal/packs/catalonia/vic.json"`.
 - Native municipal joins bind known layouts to exact input pins and profiles from the selected packs. Supply the same metadata and store when reproducing a receipt. A data profile alone cannot enable a positional reader for unrelated input. [Generic tables](packs.md#add-a-local-table-without-go) retain their own field mapping.
 - Each invocation accepts at most 64 documents, 2 MiB each and 8 MiB total. Directories are limited to 1,024 entries. Use regular files. Duplicate cities, municipality codes, source keys, ambiguous aliases, malformed packs or a selection with no pack-aware provider fail at startup.
+
+## Upgrade from 0.56.0
+
+Build the candidate in a fresh directory. The full build includes the standalone [clock checker](clock-audit.md) alongside the [snapshot audit](temporal-audit.md). Both run outside the MCP registry. The three published tool schemas, existing store and roster report format are unchanged. Rebuild the host and providers together and review new binary hashes before refreshing [module locks](#pin-an-installation).
 
 ## Upgrade from 0.55.0
 
@@ -249,7 +253,7 @@ To replay an existing weather request and its receipt with just one executable, 
 Providers use the default store unless assigned their own. Start the server with repeated flags. Use absolute provider paths and absolute paths for store overrides.
 
 ```sh
-u="$PWD/bin/0.56.0/universal"
+u="$PWD/bin/0.57.0-rc.1/universal"
 "$u/civic-data-mcp" -store "$store" \
   -module "$u/modules/civic-barcelona" -module-store "barcelona=$city_store" \
   -module "$u/modules/civic-catalonia" -module-store "catalonia=$region_store"

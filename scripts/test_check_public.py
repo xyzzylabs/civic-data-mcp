@@ -28,7 +28,20 @@ class PublicIndex(unittest.TestCase):
                 (root / fixture / name).write_bytes((ROOT / fixture / name).read_bytes())
             subprocess.run(["git", "add", str(fixture)], cwd=root, check=True)
             subprocess.run(check, cwd=root, check=True)
+            for cmd in ("civic-temporal-audit", "civic-clock-audit"):
+                dest = Path("cmd") / cmd / "testdata"
+                (root / dest).mkdir(parents=True)
+                for source in (ROOT / dest).iterdir():
+                    (root / dest / source.name).write_bytes(source.read_bytes())
+                subprocess.run(["git", "add", str(dest)], cwd=root, check=True)
+            subprocess.run(check, cwd=root, check=True)
             blocked = {
+                "clock-copy.json": {"schema": "civic-clock-audit/v1"},
+                "coverage-copy.json": {"schema": "civic-temporal-audit/v1"},
+                "cmd/civic-temporal-audit/testdata/rows.txt": {},
+                "cmd/civic-clock-audit/testdata/extra.txt": {},
+                "cmd/civic-clock-audit/testdata/positive.json": {"schema": "civic-clock-audit/v1"},
+                "unreviewed.csv": {},
                 "handoff.json": {"schema": "civic-source-handoff/v1"},
                 "examples/research-handoff/manifest.json": {"schema": "civic-source-package/v1"},
                 "examples/research-handoff/receipt.json": {"schema": "civic-source-handoff/v1"},

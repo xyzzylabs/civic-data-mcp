@@ -7,7 +7,7 @@ Use a private case when a collection supplies written terms for a specific photo
 Use the full CLI offline. Use the same private store as the [source package](source-packages.md). Keep documents and operator JSON outside Git. Store only the minimum information required. The server exposes case metadata and grant conditions to clients with access to this store. Keep private contacts out of those fields.
 
 ```sh
-civic=bin/0.56.0/civic
+civic=bin/0.57.0-rc.1/civic
 "$civic" -store "$store" record_archive_permission -document "$document" < "$decision"
 ```
 

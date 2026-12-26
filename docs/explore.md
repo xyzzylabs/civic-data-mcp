@@ -13,7 +13,7 @@ Pass an archive result’s `archive_record` to [`search_history`](historical-sea
 Use a single store for the [archive captures](archives.md#save-a-page) and the [portal catalog](portal-catalog.md). The full distribution includes both readers. In the universal distribution, load both `civic-explore` and `civic-archives` against the same store. A standalone Explore provider ignores archive pages. No archive requests are made during search, even with `-online`.
 
 ```sh
-civic=bin/0.56.0/civic
+civic=bin/0.57.0-rc.1/civic
 echo '{"query":"Barcelona"}' | "$civic" -store "$store" search |
   jq '{by_origin,matches:[.matches[]|{origin,title,url,archive_record}]}'
 ```

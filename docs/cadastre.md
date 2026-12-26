@@ -7,7 +7,7 @@ Use `capture_cadastre` to inspect one Spanish Catastro INSPIRE Buildings release
 The [Dirección General del Catastro INSPIRE portal](https://www.catastro.hacienda.gob.es/webinspire/) links to the [Buildings Atom catalog](https://www.catastro.hacienda.gob.es/INSPIRE/buildings/ES.SDGC.BU.atom.xml). Service reference checked 2026-12-26. Use the exact municipality directory token for a release with a supported layout. Barcelona also accepts `Barcelona` or `08900`. Its cadastral code differs from municipality INE code `08019`. Other cities require their publisher token. There is no automatic conversion from a town name or INE code.
 
 ```sh
-civic=bin/0.56.0/civic
+civic=bin/0.57.0-rc.1/civic
 store="$PWD/.local/geography"
 echo '{"municipality":"Barcelona","dry_run":true}' |
   "$civic" -store "$store" -online capture_cadastre

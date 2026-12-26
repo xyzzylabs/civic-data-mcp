@@ -7,7 +7,7 @@ Use `semantic_catalog` with `structure` or `sample_grain` to locate time series,
 Set `store` to the collection holding the catalog. If there are multiple indexes, include `catalog_id`. Add `directory_ids` to choose up to 24 publisher directories. Otherwise the tool uses the sole catalog and the available directories, as in [source discovery](find-source.md).
 
 ```sh
-civic=bin/0.56.0/civic
+civic=bin/0.57.0-rc.1/civic
 echo '{"structure":"all","limit":1}' |
   "$civic" -store "$store" semantic_catalog |
   jq '{sources:.total, structure_inventory}'

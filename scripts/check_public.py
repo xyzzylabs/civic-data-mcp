@@ -6,12 +6,22 @@ import subprocess
 import sys
 
 
+AUDIT_DIRS = ("cmd/civic-temporal-audit/testdata/", "cmd/civic-clock-audit/testdata/")
+
 FIXTURES = {
+    "cmd/civic-temporal-audit/testdata/expected.json": "4084163e2c82b007ae3e87f598fa050f3ae4d0e8fd9a5ccb598f092411dd9549",
+    "cmd/civic-temporal-audit/testdata/roster.txt": "b9abcdfcb8c2838ce6c15693a1c6743c3194a8e19f650b0eb310c8a6ca299bd2",
+    "cmd/civic-temporal-audit/testdata/rows.txt": "598f4a718e57fdfcaf94e8eed9264d580bff0ab810e10198b3367fd32cd7ca95",
+    "cmd/civic-clock-audit/testdata/negative.json": "eb331107fea3769b58962b695c69b23af90f4aec32d14c161be179127cc749a4",
+    "cmd/civic-clock-audit/testdata/negative.txt": "6811ee5dfa6663a90cc6a5c3512f7b01e1e2daa0cc2111dfa0478eafbbb05cde",
+    "cmd/civic-clock-audit/testdata/positive.json": "f6e783166a4d27d85fa6ee23783211fcf67853d79caf07aecc2d34aebcae7d9d",
+    "cmd/civic-clock-audit/testdata/positive.txt": "57239d8c5ba2f32b5bd0914fe13a54bd70476520cc9ae5a40151bccb665bbc42",
     "examples/research-handoff/manifest.json": "4f2ca31bae37f370db61c51d42db0747446dad312f036e311e102f6c7bcbd325",
     "examples/research-handoff/receipt.json": "db8aa53ad89e75c9895b8ccae2c3869b7b65b6dceb318797b9f974185887fdb1",
 }
 
 OPERATOR_SCHEMAS = {
+    "civic-temporal-audit/v1", "civic-clock-audit/v1",
     "civic-source-handoff/v1", "archive-permissions/v1", "civic-source-package/v1", "research-partitions/v1", "research-freeze/v1", "research-quality/v1",
     "measurement-rehearsal/v1", "measurement-lock/v1", "measurement-result/v1",
     "measurement-verification/v1", "civic-rehearsal/v1", "civic-reconciliation/v1",
@@ -44,16 +54,18 @@ def main():
     for path in paths():
         if "archive-permissions" in path.split("/"):
             blocked.add(path)
-        if path in blocked or not path.lower().endswith(".json"):
-            continue
+        # Only the exact synthetic bytes are allowed in the audit fixture directories.
         # Inspect the staged object even if the working copy was edited later.
-        raw = subprocess.check_output(["git", "show", ":" + path])
-        # Only the two exact, synthetic fixtures may carry these private schemas.
         if path in FIXTURES:
+            raw = subprocess.check_output(["git", "show", ":" + path])
             if hashlib.sha256(raw).hexdigest() != FIXTURES[path]:
                 blocked.add(path)
             continue
-        data = json.loads(raw)
+        if path.startswith(AUDIT_DIRS):
+            blocked.add(path)
+        if path in blocked or not path.lower().endswith(".json"):
+            continue
+        data = json.loads(subprocess.check_output(["git", "show", ":" + path]))
         if operator_document(data):
             blocked.add(path)
     if blocked:
