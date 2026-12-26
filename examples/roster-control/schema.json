@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synthetic roster denominator check",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "baseline", "duplicate_row", "without_a", "missing_roster_refused"],
+  "properties": {
+    "schema": {"const": "civic-roster-control/v1"},
+    "baseline": {"$ref": "#/$defs/counts"},
+    "duplicate_row": {"$ref": "#/$defs/counts"},
+    "without_a": {"$ref": "#/$defs/counts"},
+    "missing_roster_refused": {"const": true}
+  },
+  "$defs": {
+    "count": {"type": "integer", "minimum": 0},
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "report_sha256", "rows_read", "roster_size", "id_bins", "listed", "no_row",
+        "stale_only", "uncertain", "recent", "recent_in_service"
+      ],
+      "properties": {
+        "report_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "rows_read": {"$ref": "#/$defs/count"},
+        "roster_size": {"$ref": "#/$defs/count"},
+        "id_bins": {"$ref": "#/$defs/count"},
+        "listed": {"$ref": "#/$defs/count"},
+        "no_row": {"$ref": "#/$defs/count"},
+        "stale_only": {"$ref": "#/$defs/count"},
+        "uncertain": {"$ref": "#/$defs/count"},
+        "recent": {"$ref": "#/$defs/count"},
+        "recent_in_service": {"$ref": "#/$defs/count"}
+      }
+    }
+  }
+}
