@@ -6,7 +6,7 @@ Use [`civic-temporal-audit`](temporal-audit.md) for a different question about p
 
 ## Replay the examples
 
-Run from the repository root with Go 1.25 or later. This command uses only the standard library.
+Run from the repository root with Go 1.26 or later. This command uses only the standard library.
 
 ```bash
 data=cmd/civic-clock-audit/testdata

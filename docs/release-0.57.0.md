@@ -11,7 +11,7 @@ Local candidate for owner review. No release or tag has been created. The [CI ba
 
 ## Verify a fresh candidate
 
-Start at the root of the exact candidate tree. Use an empty destination. The [CI workflow](../.github/workflows/ci.yml) uses Linux, Go 1.25.x, Python 3.14 with DuckDB 2.0.1, jq and libarchive-tools. For offline use, populate the Go module cache beforehand and make IANA zone data available to Python. The public file check reads the Git index. Run it on the complete intended file set.
+Start at the root of the exact candidate tree. Use an empty destination. The current [CI workflow](../.github/workflows/ci.yml) uses Linux, Go 1.26.x, Python 3.14 with DuckDB 2.0.1, jq and libarchive-tools. For offline use, populate the Go module cache beforehand and make IANA zone data available to Python. The public file check reads the Git index. Run it on the complete intended file set.
 
 ```bash
 set -euo pipefail

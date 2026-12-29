@@ -14,7 +14,7 @@ For a working client configuration, try [one city with discovery](clients.md#sel
 
 ## Build a host with no regional code
 
-Run at the repository root with Go 1.25 or newer. Cache dependencies with `go mod download` once if needed. The build script runs with `GOPROXY=off` and expects a fresh output directory.
+Run at the repository root with Go 1.26 or newer. Cache dependencies with `go mod download` once if needed. The build script runs with `GOPROXY=off` and expects a fresh output directory.
 
 ```sh
 set -eo pipefail

@@ -6,7 +6,7 @@ See [Research Edition P1](research-p1.md) for district quality, separate supplem
 
 ## Reproduce the reference export
 
-From a built [checkout](../README.md), use Go 1.25 or newer, jq, and bsdtar with 7z support. For byte-exact replay retain the original binaries or use the pinned toolchain from the run record. Go 1.27.5 on darwin/arm64 was used for the December 2026 audit. The original source files and random key are private inputs. The project does not ship them.
+From a built [checkout](../README.md), use Go 1.26 or newer, jq, and bsdtar with 7z support. For byte-exact replay retain the original binaries or use the pinned toolchain from the run record. Go 1.27.5 on darwin/arm64 was used for the December 2026 audit. The original source files and random key are private inputs. The project does not ship them.
 
 For the local audit, run the following from the project directory. The private root contains the key and the re-identification tables. Limit access to the trusted operator.
 

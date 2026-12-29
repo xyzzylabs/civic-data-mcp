@@ -1,6 +1,6 @@
 # Check declared measurement coverage
 
-Compare a list of requested measures with local record declarations. The command uses only the Go standard library and takes no arguments. Run the synthetic example from the repository root with Go 1.25 or newer.
+Compare a list of requested measures with local record declarations. The command uses only the Go standard library and takes no arguments. Run the synthetic example from the repository root with Go 1.26 or newer.
 
 ```sh
 GOPROXY=off go build ./examples/measurement-coverage

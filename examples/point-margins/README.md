@@ -4,7 +4,7 @@ Find all targets up to a fixed distance beyond a radius. The standalone command 
 
 ## Run offline
 
-From the repository root with Go 1.25 or newer, build both commands in a fresh directory. This example uses a 100 m radius and a 10 m margin.
+From the repository root with Go 1.26 or newer, build both commands in a fresh directory. This example uses a 100 m radius and a 10 m margin.
 
 ```sh
 bin=$(mktemp -d)

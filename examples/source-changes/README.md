@@ -4,7 +4,7 @@ Compare two caller-selected observations of a data source. Use previously author
 
 ## Run the synthetic example
 
-From the repository root with Go 1.25 or newer, run the following commands.
+From the repository root with Go 1.26 or newer, run the following commands.
 
 ```sh
 GOPROXY=off go build ./examples/source-changes

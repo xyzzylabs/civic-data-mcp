@@ -1,6 +1,6 @@
 # Discover fields by name
 
-Match field names to a caller-supplied dictionary of concept aliases. The command uses the Go standard library, reads one request from stdin and takes no arguments. Run the synthetic example from the repository root with Go 1.25 or newer.
+Match field names to a caller-supplied dictionary of concept aliases. The command uses the Go standard library, reads one request from stdin and takes no arguments. Run the synthetic example from the repository root with Go 1.26 or newer.
 
 ```sh
 GOPROXY=off go build ./examples/field-discovery

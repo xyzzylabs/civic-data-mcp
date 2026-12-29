@@ -1,6 +1,6 @@
 # Group rows by keys and numeric intervals
 
-This offline command assigns one group to each row in a single request. Build and run the synthetic example from the repository root with Go 1.25 or newer.
+This offline command assigns one group to each row in a single request. Build and run the synthetic example from the repository root with Go 1.26 or newer.
 
 ```sh
 GOPROXY=off go build ./examples/pair-strata

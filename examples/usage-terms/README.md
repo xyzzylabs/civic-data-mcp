@@ -1,6 +1,6 @@
 # Record dataset permissions
 
-Use this offline command to record decisions already reviewed for **one proposed paid project**. It accepts one JSON object on stdin and takes no arguments. Run from the repository root with Go 1.25 or newer.
+Use this offline command to record decisions already reviewed for **one proposed paid project**. It accepts one JSON object on stdin and takes no arguments. Run from the repository root with Go 1.26 or newer.
 
 ```sh
 GOPROXY=off go run -mod=readonly ./examples/usage-terms <<'JSON'

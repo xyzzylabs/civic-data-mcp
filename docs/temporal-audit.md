@@ -4,7 +4,7 @@ Use `civic-temporal-audit` when a row has a snapshot time and a separate device 
 
 ## Replay the synthetic test
 
-From the repository root with Go 1.25 or later installed, run the following in a shell with pipeline error checking.
+From the repository root with Go 1.26 or later installed, run the following in a shell with pipeline error checking.
 
 ```sh
 set -o pipefail

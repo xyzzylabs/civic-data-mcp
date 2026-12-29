@@ -1,6 +1,6 @@
 # Civic Data MCP
 
-[![CI](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml) &nbsp; [**0.57.0**](docs/release-0.57.0.md) (local candidate) · [Go 1.25+](go.mod) · [MIT](LICENSE)
+[![CI](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xyzzylabs/civic-data-mcp/actions/workflows/ci.yml) &nbsp; [**0.57.0**](docs/release-0.57.0.md) (local candidate) · [Go 1.26+](go.mod) · [MIT](LICENSE)
 
 **A Model Context Protocol server and Go CLI for public data.**
 
@@ -21,7 +21,7 @@ The [regional packs](docs/packs.md) contain metadata and checksums for 139 sourc
 
 ## Install
 
-Build the full CLI and stdio server from the [repository root](docs/clients.md#build-and-test-the-project) with **Go 1.25+**. The first build may download Go dependencies.
+Build the full CLI and stdio server from the [repository root](docs/clients.md#build-and-test-the-project) with **Go 1.26+**. Use the latest patch of a supported Go release for security fixes in the standard library. The first build may download Go dependencies.
 
 ```bash
 mkdir -p bin
