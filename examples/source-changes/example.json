@@ -1,0 +1,13 @@
+{
+  "schema": "compare_source/v1",
+  "id": "alpha",
+  "coverage": "complete",
+  "before": {
+    "content": "1a4b18f93ca585604618021b2d4f23d2678ed515933c6ef4a60d22edf0c14e97",
+    "credit": "7178c7403a5b6395a09791d7389cd511cc5859f41db89746bf7833e824ad5012"
+  },
+  "after": {
+    "content": "1a4b18f93ca585604618021b2d4f23d2678ed515933c6ef4a60d22edf0c14e97",
+    "credit": "3d93ef54f024e3a3cc9e3191d8ec8410c4e74f75c4c9c96bfd8d0ae172cd893e"
+  }
+}
