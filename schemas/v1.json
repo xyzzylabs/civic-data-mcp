@@ -19305,6 +19305,7 @@
             "cnmc",
             "valencia",
             "barcelona",
+            "port",
             "generalitat",
             "aoc",
             "reus",
@@ -28248,6 +28249,10 @@
     "inputSchema": {
       "type": "object",
       "properties": {
+        "include_field_profile": {
+          "type": "boolean",
+          "description": "Profile nontechnical columns of captured CKAN DataStore pages, without returning sample values."
+        },
         "snapshot_id": {
           "type": "string",
           "description": "Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs.",
@@ -28333,6 +28338,111 @@
     "outputSchema": {
       "type": "object",
       "properties": {
+        "field_profile": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "rows": {
+              "type": "integer"
+            },
+            "empty_rows": {
+              "type": "integer"
+            },
+            "field_count": {
+              "type": "integer"
+            },
+            "nonempty_fields": {
+              "type": "integer"
+            },
+            "nonempty_cells": {
+              "type": "integer"
+            },
+            "empty_cells": {
+              "type": "integer"
+            },
+            "missing_cells": {
+              "type": "integer"
+            },
+            "possible_markers": {
+              "type": "integer"
+            },
+            "marker_fields": {
+              "type": "integer"
+            },
+            "types": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "declared_types": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "fields": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "declared_type": {
+                    "type": "string"
+                  },
+                  "nonempty": {
+                    "type": "integer"
+                  },
+                  "empty": {
+                    "type": "integer"
+                  },
+                  "missing": {
+                    "type": "integer"
+                  },
+                  "possible_markers": {
+                    "type": "integer"
+                  },
+                  "types": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "nonempty",
+                  "empty",
+                  "missing",
+                  "possible_markers",
+                  "types"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "rows",
+            "empty_rows",
+            "field_count",
+            "nonempty_fields",
+            "nonempty_cells",
+            "empty_cells",
+            "missing_cells",
+            "possible_markers",
+            "marker_fields",
+            "types",
+            "fields"
+          ],
+          "additionalProperties": false
+        },
         "version": {
           "type": "string"
         },
@@ -31479,6 +31589,7 @@
               "cnmc",
               "valencia",
               "barcelona",
+              "port",
               "generalitat",
               "aoc",
               "reus",
@@ -52309,6 +52420,1505 @@
     }
   },
   {
+    "name": "audit_resources",
+    "description": "Call with {} to list indexes. Compare national and regional listings with publisher datasets. Inspect files, series, acquisition eligibility and validation evidence by dataset_id. Metadata is untrusted. No network.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "catalog_id": {
+          "type": "string",
+          "description": "Optionally replay matching saved portal pages for the returned datasets. Requires the same store.",
+          "maxLength": 160,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "index_id": {
+          "type": "string",
+          "description": "Omit with no filters to list installed resource indexes.",
+          "maxLength": 160,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "query": {
+          "type": "string",
+          "description": "Literal substring in dataset title or ID. Omit for all entries.",
+          "maxLength": 160
+        },
+        "dataset_id": {
+          "type": "string",
+          "description": "Exact dataset ID switches from dataset comparisons to individual files across all catalogs.",
+          "maxLength": 160
+        },
+        "changes_only": {
+          "type": "boolean"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "indexes": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "version": {
+          "type": "string"
+        },
+        "request": {
+          "type": "object",
+          "properties": {
+            "catalog_id": {
+              "type": "string",
+              "description": "Optionally replay matching saved portal pages for the returned datasets. Requires the same store."
+            },
+            "index_id": {
+              "type": "string",
+              "description": "Omit with no filters to list installed resource indexes."
+            },
+            "query": {
+              "type": "string",
+              "description": "Literal substring in dataset title or ID. Omit for all entries."
+            },
+            "dataset_id": {
+              "type": "string",
+              "description": "Exact dataset ID switches from dataset comparisons to individual files across all catalogs."
+            },
+            "changes_only": {
+              "type": "boolean"
+            },
+            "offset": {
+              "type": "integer"
+            },
+            "limit": {
+              "type": "integer"
+            }
+          },
+          "additionalProperties": false
+        },
+        "totals": {
+          "type": "object",
+          "properties": {
+            "publisher_datasets": {
+              "type": "integer"
+            },
+            "listings": {
+              "type": "integer"
+            },
+            "matched": {
+              "type": "integer"
+            },
+            "different_url_sets": {
+              "type": "integer"
+            },
+            "shared_urls": {
+              "type": "integer"
+            },
+            "listing_only_urls": {
+              "type": "integer"
+            },
+            "publisher_only_urls": {
+              "type": "integer"
+            },
+            "publisher_resource_status": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            }
+          },
+          "required": [
+            "publisher_datasets",
+            "listings",
+            "matched",
+            "different_url_sets",
+            "shared_urls",
+            "listing_only_urls",
+            "publisher_only_urls",
+            "publisher_resource_status"
+          ],
+          "additionalProperties": false
+        },
+        "rows": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "sample": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "properties": {
+                  "dataset_id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "resource_id": {
+                    "type": "string"
+                  },
+                  "capture_id": {
+                    "type": "string"
+                  },
+                  "access_date": {
+                    "type": "string"
+                  },
+                  "rows": {
+                    "type": "integer"
+                  },
+                  "more": {
+                    "type": "boolean"
+                  },
+                  "publisher_lists_resource": {
+                    "type": "boolean"
+                  },
+                  "listing_lists_resource": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "dataset_id",
+                  "status",
+                  "rows",
+                  "more",
+                  "publisher_lists_resource",
+                  "listing_lists_resource"
+                ],
+                "additionalProperties": false
+              },
+              "document_sha256": {
+                "type": "string"
+              },
+              "catalog": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "catalog_date": {
+                "type": "string"
+              },
+              "dataset_id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "publisher": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "resources": {
+                "type": "integer"
+              },
+              "shared_urls": {
+                "type": "integer"
+              },
+              "listing_only_urls": {
+                "type": "integer"
+              },
+              "publisher_only_urls": {
+                "type": "integer"
+              },
+              "file": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "properties": {
+                  "annual_profile": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      },
+                      "years": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "integer"
+                        }
+                      },
+                      "groups": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "total_groups": {
+                        "type": "integer"
+                      },
+                      "observed_values": {
+                        "type": "integer"
+                      },
+                      "empty_values": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "years",
+                      "groups",
+                      "total_groups",
+                      "observed_values",
+                      "empty_values"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "request_sha256": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "candidate_basis": {
+                    "type": "string"
+                  },
+                  "publisher_candidates": {
+                    "type": [
+                      "null",
+                      "array"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "check": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "properties": {
+                      "valid": {
+                        "type": "boolean"
+                      },
+                      "level": {
+                        "type": "string"
+                      },
+                      "reasons": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "rows": {
+                        "type": "integer"
+                      },
+                      "files": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "valid",
+                      "level",
+                      "reasons",
+                      "rows",
+                      "files"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "capture": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "properties": {
+                      "sha256": {
+                        "type": "string"
+                      },
+                      "access_date": {
+                        "type": "string"
+                      },
+                      "scope": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "sha256",
+                      "access_date",
+                      "scope"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "annual": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "properties": {
+                      "series": {
+                        "type": "string"
+                      },
+                      "year": {
+                        "type": "string"
+                      },
+                      "group": {
+                        "type": "string"
+                      },
+                      "metric": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "measures": {
+                        "type": [
+                          "null",
+                          "array"
+                        ],
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "unit": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "unit"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "series",
+                      "year",
+                      "group",
+                      "measures"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "approved_for_acquisition": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "request_sha256",
+                  "state",
+                  "approved_for_acquisition"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "catalog",
+              "role",
+              "catalog_date",
+              "dataset_id",
+              "title",
+              "status",
+              "resources",
+              "shared_urls",
+              "listing_only_urls",
+              "publisher_only_urls"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "total": {
+          "type": "integer"
+        },
+        "next_offset": {
+          "type": [
+            "null",
+            "integer"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "result_sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "request",
+        "totals",
+        "rows",
+        "total",
+        "note"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "read_geopackage",
+    "description": "Read selected attributes, native WKT and evidence from a verified gpkg_layer sample. Includes raster cell centers. Use audit_resources to find layers. Publisher values are untrusted.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "index_id": {
+          "type": "string",
+          "maxLength": 160,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "dataset_id": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "resource_id": {
+          "type": "string",
+          "description": "Required if more than one readable layer belongs to the dataset.",
+          "maxLength": 160
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Up to eight exact scalar names. Defaults to all attributes.",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "omit_geometry": {
+          "type": "boolean",
+          "description": "Suppress native WKT but retain its validation status and WKB digest."
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "index_id",
+        "dataset_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string"
+        },
+        "index_id": {
+          "type": "string"
+        },
+        "info": {
+          "type": "object",
+          "properties": {
+            "dataset_id": {
+              "type": "string"
+            },
+            "resource_id": {
+              "type": "string"
+            },
+            "access_date": {
+              "type": "string"
+            },
+            "sample_sha256": {
+              "type": "string"
+            },
+            "source_sha256": {
+              "type": "string"
+            },
+            "source_bytes": {
+              "type": "integer"
+            },
+            "database_bytes": {
+              "type": "integer"
+            },
+            "layer": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "srid": {
+              "type": "integer"
+            },
+            "epsg": {
+              "type": "integer"
+            },
+            "columns": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "sample_rows": {
+              "type": "integer"
+            },
+            "stop": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "dataset_id",
+            "resource_id",
+            "access_date",
+            "sample_sha256",
+            "source_sha256",
+            "source_bytes",
+            "database_bytes",
+            "layer",
+            "kind",
+            "srid",
+            "columns",
+            "sample_rows",
+            "stop"
+          ],
+          "additionalProperties": false
+        },
+        "rows": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "values": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "pixel": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "properties": {
+                  "zoom": {
+                    "type": "integer"
+                  },
+                  "tile_x": {
+                    "type": "integer"
+                  },
+                  "tile_y": {
+                    "type": "integer"
+                  },
+                  "column": {
+                    "type": "integer"
+                  },
+                  "row": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "zoom",
+                  "tile_x",
+                  "tile_y",
+                  "column",
+                  "row"
+                ],
+                "additionalProperties": false
+              },
+              "geometry_wkt": {
+                "type": "string"
+              },
+              "wkb_sha256": {
+                "type": "string"
+              },
+              "geometry_status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "values",
+              "geometry_status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "next_offset": {
+          "type": [
+            "null",
+            "integer"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "result_sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "info",
+        "rows",
+        "note"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "join_geopackages",
+    "description": "Join verified layer samples by planar XY predicates, optionally against one saved DataStore point page. No reprojection. Project attributes explicitly.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "index_id": {
+          "type": "string",
+          "maxLength": 160,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "left_dataset_id": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "left_resource_id": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "left_columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "right_dataset_id": {
+          "type": "string",
+          "description": "Choose a second readable layer or a right_capture_id, never both.",
+          "maxLength": 160
+        },
+        "right_resource_id": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "right_columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "right_capture_id": {
+          "type": "string",
+          "description": "One saved CKAN DataStore page. Requires x_field, y_field, and a verified point_epsg.",
+          "maxLength": 160,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "x_field": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "y_field": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "point_epsg": {
+          "type": "integer",
+          "description": "Caller-declared EPSG for the two point columns, in XY order. No reprojection."
+        },
+        "predicate": {
+          "type": "string",
+          "description": "Predicate is evaluated as left relative to right, using planar XY.",
+          "enum": [
+            "intersects",
+            "contains",
+            "within",
+            "covers",
+            "covered_by",
+            "overlaps",
+            "touches",
+            "within_distance"
+          ],
+          "maxLength": 160
+        },
+        "radius_m": {
+          "type": "number",
+          "description": "Only within_distance in EPSG:25831. More than zero, at most 10000 m."
+        },
+        "skip_invalid": {
+          "type": "boolean",
+          "description": "Exclude invalid geometries explicitly and report their IDs. Default fails on invalid geometry."
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "index_id",
+        "left_dataset_id",
+        "predicate"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string"
+        },
+        "request": {
+          "type": "object",
+          "properties": {
+            "index_id": {
+              "type": "string"
+            },
+            "left_dataset_id": {
+              "type": "string"
+            },
+            "left_resource_id": {
+              "type": "string"
+            },
+            "left_columns": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "right_dataset_id": {
+              "type": "string",
+              "description": "Choose a second readable layer or a right_capture_id, never both."
+            },
+            "right_resource_id": {
+              "type": "string"
+            },
+            "right_columns": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "right_capture_id": {
+              "type": "string",
+              "description": "One saved CKAN DataStore page. Requires x_field, y_field, and a verified point_epsg."
+            },
+            "x_field": {
+              "type": "string"
+            },
+            "y_field": {
+              "type": "string"
+            },
+            "point_epsg": {
+              "type": "integer",
+              "description": "Caller-declared EPSG for the two point columns, in XY order. No reprojection."
+            },
+            "predicate": {
+              "type": "string",
+              "description": "Predicate is evaluated as left relative to right, using planar XY."
+            },
+            "radius_m": {
+              "type": "number",
+              "description": "Only within_distance in EPSG:25831. More than zero, at most 10000 m."
+            },
+            "skip_invalid": {
+              "type": "boolean",
+              "description": "Exclude invalid geometries explicitly and report their IDs. Default fails on invalid geometry."
+            },
+            "offset": {
+              "type": "integer"
+            },
+            "limit": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "index_id",
+            "left_dataset_id",
+            "predicate"
+          ],
+          "additionalProperties": false
+        },
+        "left": {
+          "type": "object",
+          "properties": {
+            "dataset_id": {
+              "type": "string"
+            },
+            "resource_id": {
+              "type": "string"
+            },
+            "access_date": {
+              "type": "string"
+            },
+            "sample_sha256": {
+              "type": "string"
+            },
+            "source_sha256": {
+              "type": "string"
+            },
+            "source_bytes": {
+              "type": "integer"
+            },
+            "database_bytes": {
+              "type": "integer"
+            },
+            "layer": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "srid": {
+              "type": "integer"
+            },
+            "epsg": {
+              "type": "integer"
+            },
+            "columns": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "sample_rows": {
+              "type": "integer"
+            },
+            "stop": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "dataset_id",
+            "resource_id",
+            "access_date",
+            "sample_sha256",
+            "source_sha256",
+            "source_bytes",
+            "database_bytes",
+            "layer",
+            "kind",
+            "srid",
+            "columns",
+            "sample_rows",
+            "stop"
+          ],
+          "additionalProperties": false
+        },
+        "right": {
+          "type": "object",
+          "properties": {
+            "dataset_id": {
+              "type": "string"
+            },
+            "resource_id": {
+              "type": "string"
+            },
+            "access_date": {
+              "type": "string"
+            },
+            "sample_sha256": {
+              "type": "string"
+            },
+            "source_sha256": {
+              "type": "string"
+            },
+            "source_bytes": {
+              "type": "integer"
+            },
+            "database_bytes": {
+              "type": "integer"
+            },
+            "layer": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "srid": {
+              "type": "integer"
+            },
+            "epsg": {
+              "type": "integer"
+            },
+            "columns": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "sample_rows": {
+              "type": "integer"
+            },
+            "stop": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "dataset_id",
+            "resource_id",
+            "access_date",
+            "sample_sha256",
+            "source_sha256",
+            "source_bytes",
+            "database_bytes",
+            "layer",
+            "kind",
+            "srid",
+            "columns",
+            "sample_rows",
+            "stop"
+          ],
+          "additionalProperties": false
+        },
+        "left_excluded_ids": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "right_excluded_ids": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "total": {
+          "type": "integer"
+        },
+        "matches": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "left_id": {
+                "type": "string"
+              },
+              "right_id": {
+                "type": "string"
+              },
+              "left_values": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "right_values": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "distance_m": {
+                "type": [
+                  "null",
+                  "number"
+                ]
+              }
+            },
+            "required": [
+              "left_id",
+              "right_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "next_offset": {
+          "type": [
+            "null",
+            "integer"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "result_sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "request",
+        "left",
+        "right",
+        "left_excluded_ids",
+        "right_excluded_ids",
+        "total",
+        "matches",
+        "note"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "answer_panel",
+    "description": "Verify and join saved annual counts across publisher datasets by series, year, exact group and measure. Report missing, empty and conflicting cells separately with byte evidence. Use audit_resources for series.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "index_id": {
+          "type": "string",
+          "maxLength": 160,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "series": {
+          "type": "string",
+          "description": "Exact reviewed series. If omitted use the only matching series, or return choices.",
+          "maxLength": 160,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,159}$"
+        },
+        "answer_language": {
+          "type": "string",
+          "enum": [
+            "en",
+            "es",
+            "ca",
+            "ru"
+          ],
+          "maxLength": 160
+        },
+        "from_year": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2100
+        },
+        "to_year": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2100
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Exact geographic or group keys, in output order.",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true
+        },
+        "measures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Exact annual count measures, in output order.",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "index_id",
+        "from_year",
+        "to_year",
+        "groups",
+        "measures"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "answer_text": {
+          "type": "string"
+        },
+        "next_action": {
+          "type": "string"
+        },
+        "series_choices": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "version": {
+          "type": "string"
+        },
+        "request": {
+          "type": "object",
+          "properties": {
+            "index_id": {
+              "type": "string"
+            },
+            "series": {
+              "type": "string",
+              "description": "Exact reviewed series. If omitted use the only matching series, or return choices."
+            },
+            "answer_language": {
+              "type": "string"
+            },
+            "from_year": {
+              "type": "integer"
+            },
+            "to_year": {
+              "type": "integer"
+            },
+            "groups": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "Exact geographic or group keys, in output order."
+            },
+            "measures": {
+              "type": [
+                "null",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "Exact annual count measures, in output order."
+            },
+            "offset": {
+              "type": "integer"
+            },
+            "limit": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "index_id",
+            "from_year",
+            "to_year",
+            "groups",
+            "measures"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "type": "string"
+        },
+        "steps": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "sources": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "catalog": {
+                "type": "string"
+              },
+              "dataset_id": {
+                "type": "string"
+              },
+              "resource_id": {
+                "type": "string"
+              },
+              "request_sha256": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "reasons": {
+                "type": [
+                  "null",
+                  "array"
+                ],
+                "items": {
+                  "type": "string"
+                }
+              },
+              "capture": {
+                "type": [
+                  "null",
+                  "object"
+                ],
+                "properties": {
+                  "sha256": {
+                    "type": "string"
+                  },
+                  "access_date": {
+                    "type": "string"
+                  },
+                  "scope": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "sha256",
+                  "access_date",
+                  "scope"
+                ],
+                "additionalProperties": false
+              },
+              "matching_records": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "catalog",
+              "dataset_id",
+              "resource_id",
+              "request_sha256",
+              "state",
+              "matching_records"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "properties": {
+            "unassessed": {
+              "type": "integer"
+            },
+            "requested": {
+              "type": "integer"
+            },
+            "observed": {
+              "type": "integer"
+            },
+            "empty": {
+              "type": "integer"
+            },
+            "missing": {
+              "type": "integer"
+            },
+            "conflicts": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "unassessed",
+            "requested",
+            "observed",
+            "empty",
+            "missing",
+            "conflicts"
+          ],
+          "additionalProperties": false
+        },
+        "issues": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "rows": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "year": {
+                "type": "integer"
+              },
+              "group": {
+                "type": "string"
+              },
+              "measure": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "value": {
+                "type": [
+                  "null",
+                  "integer"
+                ]
+              },
+              "evidence": {
+                "type": [
+                  "null",
+                  "array"
+                ],
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "integer",
+                      "description": "Zero-based index in sources."
+                    },
+                    "file_sha256": {
+                      "type": "string"
+                    },
+                    "record": {
+                      "type": "object",
+                      "properties": {
+                        "record": {
+                          "type": "integer"
+                        },
+                        "start": {
+                          "type": "integer"
+                        },
+                        "end": {
+                          "type": "integer"
+                        },
+                        "sha256": {
+                          "type": "string"
+                        },
+                        "column": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "record",
+                        "start",
+                        "end",
+                        "sha256",
+                        "column"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "file_sha256",
+                    "record",
+                    "unit",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "year",
+              "group",
+              "measure",
+              "state",
+              "value",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "next_offset": {
+          "type": [
+            "null",
+            "integer"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "result_sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "answer_text",
+        "next_action",
+        "version",
+        "request",
+        "status",
+        "steps",
+        "sources",
+        "coverage",
+        "issues",
+        "rows",
+        "note"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "execute_plan",
     "description": "Recheck a reviewed plan against current local snapshots and run its read tool only if plan_id still matches. No custom tool or arguments.",
     "inputSchema": {
@@ -52618,6 +54228,16 @@
           "type": "string",
           "description": "Station code from the selected XEMA month or D5, X4 or X8 for Barcelona weather.",
           "maxLength": 160
+        },
+        "answer_language": {
+          "type": "string",
+          "description": "Language for the summary, limitations and next steps. Independent of matching language. Omit for the original English summary.",
+          "enum": [
+            "en",
+            "es",
+            "ca",
+            "ru"
+          ]
         }
       },
       "additionalProperties": false

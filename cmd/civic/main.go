@@ -82,6 +82,11 @@ const usage = `Usage:
   civic -store DIR -online capture_archive < request.json
   civic -store DIR search_archive < request.json
   civic -store DIR inspect_sample < request.json
+  civic -store DIR audit_resources < inventory-query.json
+  civic -store DIR read_geopackage < layer-query.json
+  civic -store DIR join_geopackages < layer-join.json
+  civic -store DIR answer_panel < annual-query.json
+  civic -store DIR -online acquire_resources < download-query.json
   civic -store DIR -online acquire_source < question.json
   civic -store DIR replay_portal < lookup.json
   civic -store DIR list_gtfs_schedules < empty-object.json
@@ -149,7 +154,7 @@ const usage = `Usage:
   civic -store DIR get_weather_coverage < weather.json
   civic -store DIR get_evidence < lookup.json
 
-Offline by default. Imports, captures, build_source_package, acquire_source, index_gtfs, watch_gtfs and preparation commands can write to the store. Run civic schemas for JSON arguments.`
+Offline by default. Imports, captures, build_source_package, acquire_resources, acquire_source, index_gtfs, watch_gtfs and preparation commands can write to the store. Run civic schemas for JSON arguments.`
 
 func main() {
 	if len(os.Args) == 2 && (os.Args[1] == "-h" || os.Args[1] == "--help" || os.Args[1] == "help") {

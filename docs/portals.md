@@ -1,6 +1,6 @@
 # Public portal queries
 
-The built-in registry supports 17 public portals. Search the [combined directory](portal-directory.md) offline or use the live tools below. Use the same JSON requests with the CLI or MCP stdio. Live access requires the full distribution with `-online`. A custom `-pack FILE` limits acquisition to `prepare_dataset` and, for Barcelona, `search_portal`. Omit that flag to use the built-in portal directory and live railway tools. The universal `portals` provider reads saved inputs offline. Offline `replay_portal`, [`profile_portal` and `join_portals`](portal-joins.md) work with either configuration.
+The built-in registry supports 18 public portals. Search the [combined directory](portal-directory.md) offline or use the live tools below. Use the same JSON requests with the CLI or MCP stdio. Live access requires the full distribution with `-online`. A custom `-pack FILE` limits acquisition to `prepare_dataset` and, for Barcelona, `search_portal`. Omit that flag to use the built-in portal directory and live railway tools. The universal `portals` provider reads saved inputs offline. Offline `replay_portal`, [`profile_portal` and `join_portals`](portal-joins.md) work with either configuration.
 
 ## Start with a catalogue
 
@@ -21,6 +21,7 @@ Omit `query` to browse. For the original Barcelona CKAN search with reviewed `so
 | Portal | API | What to select |
 |---|---|---|
 | [barcelona](https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_search?rows=0) | CKAN | Package ID, then a DataStore resource or supported public file |
+| [port](https://opendata.portdebarcelona.cat/api/3/action/package_search?rows=1000&sort=name%20asc) | CKAN | Port de Barcelona package and DataStore resource. The live portal is distinct from fixed local port editions. |
 | [generalitat](https://analisi.transparenciacatalunya.cat/api/catalog/v1?domains=analisi.transparenciacatalunya.cat&only=datasets&limit=1) | Socrata | Dataset ID and machine field names |
 | [aoc](https://dadesobertes.seu-e.cat/api/3/action/package_search?rows=0) | CKAN | Package and resource, often with a municipal filter |
 | [reus](https://opendata.reus.cat/api/3/action/package_search?rows=0) | CKAN | Package and resource. Allow five seconds between publisher calls |
@@ -38,7 +39,7 @@ Omit `query` to browse. For the original Barcelona CKAN search with reviewed `so
 | [occitanie](https://data.laregion.fr/api/explore/v2.1/catalog/datasets) | Explore v2.1 | Regional data for Occitanie in France |
 | [sncf](https://ressources.data.sncf.com/api/explore/v2.1/catalog/datasets) | Explore v2.1 | French railway datasets |
 
-Source links accessed on 2026-12-23. Portal IDs are scoped to this registry. Attribute results to the publisher shown in the response and check its terms. A missing license field does not confer reuse rights.
+Source links accessed on 2026-12-23, except the Port de Barcelona [catalogue and quay example](https://opendata.portdebarcelona.cat/api/3/action/package_show?id=3670d87e-6fa0-442e-bb65-a16365de04a2), accessed on 2026-12-30. Portal IDs are scoped to this registry. Check attribution and terms at the source. CKAN organization names can be subject labels. A missing license field does not confer reuse rights.
 
 For the three registered FGC and Renfe timetable ZIPs use [`prepare_gtfs` and `read_gtfs_schedule`](gtfs-rail.md). Schedule editions have their own digest IDs and calendar-aware queries. A generic CKAN metadata status can still appear in an older catalogue scan.
 
@@ -91,6 +92,7 @@ Pass one JSON object at a time to `bin/civic -store "$store" -online query_porta
 
 ```json
 {"portal":"barcelona","dataset_id":"99ce00b1-36ab-4e06-b1bc-c60c5f7a811d","resource_id":"23076aaa-4f0e-4045-b4e5-61d5e651b5a6","filters":{"codi":"0000024AR"},"columns":["codi","nom_districte"]}
+{"portal":"port","dataset_id":"3670d87e-6fa0-442e-bb65-a16365de04a2","resource_id":"1f24c14c-ef72-4734-9584-639610d54081","columns":["CODALINEACIO","NOMALINEACIO"],"limit":3}
 ```
 
 ```json
@@ -127,7 +129,7 @@ For Idescat, `browse_portal` searches the top-level statistical families. Pass e
 
 ## Check the live integrations
 
-Build both binaries first. This opt-in test sends public example filters to all 17 portals, compares MCP structured and text responses and verifies a fresh offline CLI replay. Regular tests use no network.
+Build both binaries first. This opt-in test sends public example filters to all 18 portals, compares MCP structured and text responses and verifies a fresh offline CLI replay. Regular tests use no network.
 
 ```sh
 CIVIC_BIN="$PWD/bin" CIVIC_PORTAL_LIVE=1 go test -count=1 -v \

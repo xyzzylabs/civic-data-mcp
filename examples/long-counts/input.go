@@ -1,91 +1,6 @@
 package main
 
-import (
-	"bytes"
-	"encoding/json"
-	"strconv"
-	"unicode/utf16"
-	"unicode/utf8"
-)
-
-// encoding/json otherwise replaces invalid UTF-8 and unpaired surrogates.
-func validJSON(raw []byte) bool {
-	if !utf8.Valid(raw) || !json.Valid(raw) {
-		return false
-	}
-	// The JSON syntax check above guarantees complete escape sequences.
-	for i := 0; i < len(raw); i++ {
-		if raw[i] != '\\' {
-			continue
-		}
-		i++
-		if raw[i] != 'u' {
-			continue
-		}
-		code, _ := strconv.ParseUint(string(raw[i+1:i+5]), 16, 16)
-		i += 4
-		if !utf16.IsSurrogate(rune(code)) {
-			continue
-		}
-		if !bytes.HasPrefix(raw[i+1:], []byte(`\u`)) {
-			return false
-		}
-		next, _ := strconv.ParseUint(string(raw[i+3:i+7]), 16, 16)
-		if utf16.DecodeRune(rune(code), rune(next)) == utf8.RuneError {
-			return false
-		}
-		i += 6
-	}
-	return true
-}
-
-type reader struct{ *json.Decoder }
-type field func() bool
-
-func (d reader) take(delim json.Delim) bool {
-	t, err := d.Token()
-	return err == nil && t == delim
-}
-
-func (d reader) text(dst *string) field {
-	return func() bool {
-		t, err := d.Token()
-		s, ok := t.(string)
-		*dst = s
-		return err == nil && ok
-	}
-}
-
-// Remove each decoded key on use. All keys are required and case-sensitive.
-func (d reader) object(fields map[string]field) bool {
-	if !d.take('{') {
-		return false
-	}
-	for d.More() {
-		t, err := d.Token()
-		k, ok := t.(string)
-		if err != nil || !ok || fields[k] == nil || !fields[k]() {
-			return false
-		}
-		delete(fields, k)
-	}
-	return d.take('}') && len(fields) == 0
-}
-
-func (d reader) array(limit int, item field) field {
-	return func() bool {
-		if !d.take('[') {
-			return false
-		}
-		for d.More() {
-			if limit == 0 || !item() {
-				return false
-			}
-			limit--
-		}
-		return d.take(']')
-	}
-}
+import "github.com/xyzzylabs/civic-data-mcp/internal/strictinput"
 
 type label struct{ raw, group string }
 
@@ -97,31 +12,32 @@ type query struct {
 }
 
 func parse(raw []byte) (query, bool) {
-	if !validJSON(raw) {
+	d, ok := strictinput.NewJSON(raw)
+	if !ok {
 		return query{}, false
 	}
-	d := reader{json.NewDecoder(bytes.NewReader(raw))}
+
 	var q query
 	var schema string
-	ok := d.object(map[string]field{
-		"schema":      d.text(&schema),
-		"csv":         d.text(&q.csv),
-		"group":       d.text(&q.group),
-		"indicator":   d.text(&q.indicator),
-		"value":       d.text(&q.value),
-		"numerator":   d.text(&q.numerator),
-		"denominator": d.text(&q.denominator),
-		"ignore": d.array(32, func() bool {
+	ok = d.Object(strictinput.Fields{
+		"schema":      d.Text(&schema),
+		"csv":         d.Text(&q.csv),
+		"group":       d.Text(&q.group),
+		"indicator":   d.Text(&q.indicator),
+		"value":       d.Text(&q.value),
+		"numerator":   d.Text(&q.numerator),
+		"denominator": d.Text(&q.denominator),
+		"ignore": d.Array(32, func() bool {
 			var name string
-			if !d.text(&name)() {
+			if !d.Text(&name)() {
 				return false
 			}
 			q.ignore = append(q.ignore, name)
 			return true
 		}),
-		"labels": d.array(128, func() bool {
+		"labels": d.Array(128, func() bool {
 			var l label
-			if !d.object(map[string]field{"raw": d.text(&l.raw), "group": d.text(&l.group)}) {
+			if !d.Object(strictinput.Fields{"raw": d.Text(&l.raw), "group": d.Text(&l.group)}) {
 				return false
 			}
 			q.labels = append(q.labels, l)

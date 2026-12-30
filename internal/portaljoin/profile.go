@@ -11,6 +11,7 @@ import (
 	"github.com/xyzzylabs/civic-data-mcp/internal/catalog"
 	"github.com/xyzzylabs/civic-data-mcp/internal/core/geo"
 	"github.com/xyzzylabs/civic-data-mcp/internal/core/snapshot"
+	"github.com/xyzzylabs/civic-data-mcp/internal/fieldprofile"
 )
 
 const version = "portal-join-v1"
@@ -22,15 +23,16 @@ type Axis struct {
 	Selected   *Candidate  `json:"selected,omitempty"`
 }
 type ProfileResult struct {
-	Version      string  `json:"version"`
-	Scope        Scope   `json:"scope"`
-	Timezone     string  `json:"timezone"`
-	Fields       []Field `json:"fields"`
-	Space        Axis    `json:"space"`
-	Time         Axis    `json:"time"`
-	Municipality Axis    `json:"municipality"`
-	Note         string  `json:"note"`
-	ResultSHA256 string  `json:"result_sha256,omitempty"`
+	FieldProfile *fieldprofile.Summary `json:"field_profile,omitempty"`
+	Version      string                `json:"version"`
+	Scope        Scope                 `json:"scope"`
+	Timezone     string                `json:"timezone"`
+	Fields       []Field               `json:"fields"`
+	Space        Axis                  `json:"space"`
+	Time         Axis                  `json:"time"`
+	Municipality Axis                  `json:"municipality"`
+	Note         string                `json:"note"`
+	ResultSHA256 string                `json:"result_sha256,omitempty"`
 }
 
 func digest(v any) (string, error) {
@@ -312,6 +314,18 @@ func Profile(ctx context.Context, root string, q ProfileRequest) (ProfileResult,
 	if q.SnapshotID != "" || q.TableID != "" || len(q.TableIDs) > 0 {
 		out.Version = bulkVersion
 		out.Note = "Suggestions apply to the pinned file and projection. Complete means every file row was read. Verify the publisher scope, field meanings, CRS and units before joining."
+	}
+	if q.IncludeFieldProfile {
+		if len(q.CaptureIDs) == 0 || t.scope.Mode != "ckan_datastore" {
+			return ProfileResult{}, invalid("field profiles require saved CKAN DataStore pages")
+		}
+		summary := fieldprofile.Profile(t.rows)
+		types := map[string]string{}
+		for _, f := range t.fields {
+			types[f.Name] = f.Type
+		}
+		summary.SetDeclaredTypes(types)
+		out.FieldProfile = &summary
 	}
 	out.ResultSHA256, err = digest(out)
 	if err != nil {

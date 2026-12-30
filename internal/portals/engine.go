@@ -46,6 +46,7 @@ var providers = []Provider{
 	{"cnmc", "CNMC Data", "CKAN", "Choose a package and a specific resource."},
 	{"valencia", "Ajuntament de València", "CKAN", "Choose a package and a specific resource."},
 	{"barcelona", "Open Data BCN", "CKAN", "Choose a package and a specific resource."},
+	{"port", "Port de Barcelona", "CKAN", "Choose a package and a resource. Prefer an active DataStore."},
 	{"generalitat", "Generalitat de Catalunya", "Socrata", "Use the four-by-four dataset ID and published field names."},
 	{"aoc", "Consorci AOC", "CKAN", "Choose a package and a specific resource."},
 	{"reus", "Ajuntament de Reus", "CKAN", "Allow five seconds between requests to the publisher."},
@@ -78,6 +79,7 @@ var hosts = map[string][]string{
 	"barcelona":   {"opendata-ajuntament.barcelona.cat"},
 	"aoc":         {"dadesobertes.seu-e.cat"},
 	"reus":        {"opendata.reus.cat"},
+	"port":        {"opendata.portdebarcelona.cat"},
 	"girona":      {"terra.girona.cat", "cdn.girona.cat"},
 	"idescat":     {"api.idescat.cat"},
 	"diba":        {"dadesobertes.diba.cat", "do.diba.cat", "incendis.diba.cat", "media-do.diba.cat", "api.diba.cat", "gissrv.diba.cat", "opendata.diba.cat"},
@@ -95,7 +97,7 @@ func route(portal string) adapter {
 		return ods
 	case "generalitat":
 		return socrata
-	case "barcelona", "aoc", "reus", "girona", "renfe", "valencia", "cnmc":
+	case "barcelona", "port", "aoc", "reus", "girona", "renfe", "valencia", "cnmc":
 		return ckan
 	case "idescat":
 		return idescat

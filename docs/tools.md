@@ -5,9 +5,9 @@ The CLI and MCP server accept the same JSON arguments for each shared tool. Run 
 | Configuration | Tools | Reference |
 | --- | ---: | --- |
 | Universal, bare host | 3 | [Inventory, reading and aggregation](../schemas/universal-v1.json) |
-| Universal, all 19 providers | 91 | [Tools by provider](modules.md#add-a-provider) and [domain readers](modules.md#domain-providers) |
-| Full, default offline | 85 | [Offline schemas](../schemas/v1.json) and [smaller profiles](local-readiness.md#start-with-a-small-tool-list) |
-| Full, online | 108 | [Online schemas](../schemas/online-v1.json) and [store writes](clients.md#enable-public-requests) |
+| Universal, all 20 providers | 93 | [Tools by provider](modules.md#add-a-provider) and [domain readers](modules.md#domain-providers) |
+| Full, default offline | 89 | [Offline schemas](../schemas/v1.json) and [smaller profiles](local-readiness.md#start-with-a-small-tool-list) |
+| Full, online | 113 | [Online schemas](../schemas/online-v1.json) and [store writes](clients.md#enable-public-requests) |
 
 The two full counts use the built-in catalog and `all` profile. A custom acquisition pack narrows the online list. The universal host runs offline even when every provider is enabled. Its six extra names are `list_modules`, `read_table`, `list_catalonia_municipalities`, `get_observation_evidence`, `get_spatial_evidence` and `get_weather_evidence`.
 
@@ -39,6 +39,10 @@ Both distributions offer [resources, prompts, charts and maps](mcp-apps.md). Use
 | [`search_newspapers`](newspapers.md) | Which saved pages contain a phrase, a possible OCR variant or a former street name? |
 | [`capture_newspaper`](newspapers.md) | Can I save one OCR page from Historic Oregon Newspapers? Requires `-online` and the built-in catalog. |
 | [`capture_archive`](archives.md) | Can I save a collection page or an individual record? Requires `-online` and the built-in catalog. |
+| [`audit_resources`](resources.md) | Do the publisher and the catalogue list the same files? What did the saved samples cover? |
+| [`read_geopackage`, `join_geopackages`](resources.md#read-and-join-geopackage-samples) | Which attributes and geometries were sampled, and which pairs match? |
+| [`answer_panel`](resources.md#read-an-answer) | Which annual counts can I verify across files and what is missing? |
+| [`acquire_resources`](resources.md#approved-downloads) | Can approved publisher files fill the gaps? Requires `-online` and the built-in catalog. |
 | [`find_source`](find-source.md) | Which saved sources match my question? Is there enough evidence to choose one? |
 | [`acquire_source`](acquire-source.md) | Can I fetch missing samples, verify them and check the choice again? Requires `-online` and the built-in catalog. |
 | [`select_source`](source-selection.md) | Which source has the most recent usable coverage? How do data quality and provenance affect that choice? |

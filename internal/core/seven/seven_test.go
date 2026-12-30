@@ -69,6 +69,35 @@ func TestRead(t *testing.T) {
 	}
 }
 
+func TestDatedSample(t *testing.T) {
+	dir := t.TempDir()
+	const member = "2020_04_other.csv"
+	const expected = "2020_04_table.csv"
+	check(t, os.WriteFile(filepath.Join(dir, member), []byte("x,y\n1,2\n"), 0600))
+	check(t, os.WriteFile(filepath.Join(dir, expected), []byte("x,y\n1,2\n"), 0600))
+	f := staged(t, fixture(t, dir, member))
+	consume := func(rd io.Reader) error { _, e := io.Copy(io.Discard, rd); return e }
+	if _, e := Read(f, expected, consume); e == nil {
+		t.Fatal("unrelated name accepted for import")
+	}
+	_, e := Sample(f, expected, consume)
+	check(t, e)
+	if _, e := Sample(f, "2020_05_table.csv", consume); e == nil {
+		t.Fatal("different period accepted")
+	}
+	if _, e := Sample(staged(t, fixture(t, dir, member, expected)), expected, consume); e == nil {
+		t.Fatal("extra CSV accepted")
+	}
+	if !sameMonth(expected, `2020_04_c\314\247.csv`) {
+		t.Fatal("missing Unicode name")
+	}
+	for _, bad := range []string{"2020_04_bad/name.csv", "2020_04_name.csv\nextra.csv", "2020_04_foo.txt", `2020_04_x\057y.csv`, `2020_04_x\012y.csv`} {
+		if sameMonth(expected, bad) {
+			t.Fatal(bad)
+		}
+	}
+}
+
 func TestRejectInvalid(t *testing.T) {
 	dir := t.TempDir()
 	const name = "stations.csv"

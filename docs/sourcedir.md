@@ -31,10 +31,25 @@ Use public URLs without credentials, signed parameters or personal data. The imp
 | Socrata | Catalog results. Dataset permalinks suggest a SODA endpoint. |
 | OpenDataSoft | Explore catalog results. Dataset IDs suggest a records endpoint. |
 | DCAT | JSON data catalogs with a `dataset` array. Advertised access URLs take priority over downloads. |
+| datos.gob.es | [Official SPARQL JSON](https://datos.gob.es/en/ejemplos-sparql) from `https://datos.gob.es/virtuoso/sparql`. One dataset per row. The HTTPS catalog record is metadata, not a file or a verified API. |
 | OGC | Collections with advertised HTTPS items links. |
 | OpenAPI | GET operations in JSON paths. Includes Swagger 2.0. No external reference resolution, authentication or parameter substitution. |
 
 A document can be one page. Compare `entries` to `publisher_total` when available. Inspect the remaining pages separately. The [search tools](explore.md) also accept `directory_id`.
+
+## Find Barcelona records through datos.gob.es
+
+The [example query](../examples/datos-gob-es/barcelona.rq) requests Spanish titles for one publisher, not everything in Barcelona. Use one explicit operator GET, then search the local directory with the CLI or MCP. No publisher link is followed. Checked on 2026-12-30: 555 distinct records. The query has a 1,000-row cap; there is no guarantee of future completeness.
+
+```sh
+query=$(jq -Rs -r 'rtrimstr("\n") | @uri' examples/datos-gob-es/barcelona.rq)
+url="https://datos.gob.es/virtuoso/sparql?query=$query&format=application%2Fsparql-results%2Bjson"
+id=$(bin/civic-directory -store "$store" -online -url "$url" | jq -er .directory_id)
+jq -n --arg id "$id" '{directory_id:$id,origin:"directory",query:"carriles bici",limit:5}' |
+  bin/civic -store "$store" search
+```
+
+The projection requires `dataset` and `publisher` URIs with matching publisher codes and a nonempty `title` literal. Optional columns: `areas`, `identifier`, `modified`. Other projections, duplicate IDs, empty results and HTML are not directories. Use `discover_apis` with the directory ID to inspect a `catalogue_record`, then check availability and terms with the [publisher](https://opendata-ajuntament.barcelona.cat/data/dataset/carril-bici) separately. A failed request is not an empty catalog. Public reference links and the endpoint were checked on 2026-12-30.
 
 ## Read a change report
 

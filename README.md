@@ -13,9 +13,9 @@ Search [newspaper pages, archive records and open data together](docs/timeline.m
 | | Universal | Full |
 | --- | --- | --- |
 | Best for | Local tables and custom deployments | Built-in regional sources and public portal access |
-| Default tools | 3 for table access and module inventory | 85 offline tools |
-| Configuration | Choose from [19 providers](docs/modules.md#add-a-provider) and load regional metadata separately | Select a [tool profile](docs/local-readiness.md#start-with-a-small-tool-list) and use the built-in catalog or a custom pack |
-| Network access | Offline | Optional `-online` flag adds 23 tools to the default configuration |
+| Default tools | 3 for table access and module inventory | 89 offline tools |
+| Configuration | Choose from [20 providers](docs/modules.md#add-a-provider) and load regional metadata separately | Select a [tool profile](docs/local-readiness.md#start-with-a-small-tool-list) and use the built-in catalog or a custom pack |
+| Network access | Offline | Optional `-online` flag adds 24 tools to the default configuration |
 
 The [regional packs](docs/packs.md) contain metadata and checksums for 139 source entries across [15 municipalities](docs/catalonia.md). Starting the server does not download the data.
 
@@ -42,7 +42,7 @@ jq -n --arg exe "$PWD/bin/civic-data-mcp" --arg dir "$store" \
   '{mcpServers: {"civic-data": {command: $exe, args: ["-store", $dir, "-profile", "core"]}}}'
 ```
 
-Merge the generated entry into your client's `mcpServers` configuration. The client starts the server over stdio. The `core` profile exposes 28 read-only tools. Call `doctor` with `{}` to check the connection and inspect the store.
+Merge the generated entry into your client's `mcpServers` configuration. The client starts the server over stdio. The `core` profile exposes 40 read-only tools. Call `doctor` with `{}` to check the connection and inspect the store.
 
 [Client setup and troubleshooting](docs/clients.md) · [Local HTTP and MCP Apps](docs/mcp-apps.md) · [All profiles](docs/local-readiness.md) · [Upgrade from 0.56.0](docs/modules.md#upgrade-from-0560)
 
@@ -50,7 +50,9 @@ Merge the generated entry into your client's `mcpServers` configuration. The cli
 
 | Area | Documentation |
 | --- | --- |
-| Data discovery | [Find a source from a question](docs/find-source.md) · [Fetch missing samples](docs/acquire-source.md) · [17 public portals](docs/portals.md) · [API discovery](docs/sourcedir.md) · [Search and preview](docs/explore.md) · [Answers with sources](docs/workflows.md) |
+| Data discovery | [Find a source from a question](docs/find-source.md) · [Fetch missing samples](docs/acquire-source.md) · [18 public portals](docs/portals.md) · [API discovery](docs/sourcedir.md) · [Search and preview](docs/explore.md) · [Answers with sources](docs/workflows.md) |
+| Spatial data | [Read GeoPackage values and geometry, join layers or saved points](docs/resources.md#read-and-join-geopackage-samples) · [Check DataStore fields](docs/barcelona-availability.md#check-nontechnical-fields) |
+| Resource verification | [Compare publisher and catalogue links](docs/resources.md) · [Check annual counts and trace each value to a record](docs/resources.md#read-an-answer) |
 | Historical geography | [Compare aerial imagery](docs/orthophotos.md) · [Query cadastral buildings and courtyards](docs/cadastre.md) |
 | Visual sources | [Build a ZIP with credits](docs/source-packages.md) · Check [direct archive permissions](docs/archive-permissions.md) · [Find alternatives for excluded images](docs/source-packages.md#find-alternatives) · [Compare historical orthophotos](docs/orthophotos.md) |
 | Public archives | [Reference-only sources and ICRC](docs/archives.md#reference-only-sources) · [Find images and check rights](docs/archive-images.md) · [Trace events](docs/events.md) · [Ranked historical search](docs/timeline.md) · [Catalog search](docs/explore.md#search-data-and-archives-together) · [Catalan press archives](docs/catalan-press.md) · [Full-text search and OCR](docs/newspapers.md) · [Dates and historical names](docs/historical-search.md) · [Europeana, Filmoteca, Biblioteca de Catalunya, city exhibitions and historical newspapers](docs/archives.md) |

@@ -20,6 +20,7 @@ var ckanSites = map[string]string{
 	"renfe":     "https://data.renfe.com",
 	"cnmc":      "https://catalogodatos.cnmc.es",
 	"barcelona": "https://opendata-ajuntament.barcelona.cat/data",
+	"port":      "https://opendata.portdebarcelona.cat",
 	"aoc":       "https://dadesobertes.seu-e.cat",
 	"reus":      "https://opendata.reus.cat",
 	"girona":    "https://terra.girona.cat/opendata",

@@ -20,6 +20,7 @@ The project ships one Go module and two distributions. Each has a CLI and MCP se
 | [Portal connectors](../internal/portals/) and [table readers](../internal/tabular/) | Parse supported formats and verify saved responses. These packages include both shared parsers and provider-specific formats. |
 | [Adapters](../internal/adapters/) | Interpret source formats, identifiers and quality exceptions. The root package dispatches field rules by publisher. |
 | [Pack library](../internal/packs/), [catalog](../internal/catalog/) and [acquisition](../internal/acquire/) | Select pinned releases and searchable metadata. Only an operator may enable remote acquisition or supply a pack path. |
+| [Resource verification](resources.md) | The operator imports public metadata and pins file bytes. The optional `resources` provider reuses `payloadcheck` and `annualtable` for offline audits and joins. Only the full online host can fetch operator-approved files. |
 | [Clock diagnostics](clock-audit.md) and [roster coverage](temporal-audit.md) | Separate offline operator commands with independent CSV and JSON contracts. The server receives no file access. |
 | [Research Edition](../internal/research/) and [window reader](../internal/window/) | Prepare private panels and expose selected measurements. See the [operator scripts](../scripts/README.md) for separate workflows. |
 

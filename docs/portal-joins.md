@@ -1,5 +1,7 @@
 # Join captured portal rows
 
+For saved CKAN DataStore pages, set `include_field_profile` to true for a [summary of nontechnical fields](barcelona-availability.md#check-nontechnical-fields). To join reviewed XY columns to a GeoPackage layer, use [`join_geopackages`](resources.md#read-and-join-geopackage-samples).
+
 Use `profile_portal` to check real fields and values, then `join_portals` to find matching rows in two public queries. The same offline CLI and MCP tools accept pages from any of the [supported portals](portals.md). A new dataset can use the tools as soon as its adapter returns suitable fields. [Large files and polygon boundaries](bulk-joins.md) use the same tools with `table_id` or ordered `table_ids` instead of `capture_ids`. Catalogue entries alone have no rows. Reviewed analytical snapshots use [`join_sources`](joins.md).
 
 [Expanded samples](expanded-coverage.md) use `sample_id`. Call `plan_portal_join` for observed coverage or an executable time window with municipal containment. The optional `territory_table_ids` and `territory_code` filter also works on spatial joins of ordinary pages and whole files.

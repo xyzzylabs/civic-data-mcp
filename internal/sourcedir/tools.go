@@ -134,7 +134,7 @@ func fromCatalog(e portalcatalog.Entry) Row {
 	}
 	site := "https://" + u.Host
 	switch e.Portal {
-	case "barcelona", "girona", "aoc", "cnmc", "reus", "renfe", "valencia":
+	case "barcelona", "port", "girona", "aoc", "cnmc", "reus", "renfe", "valencia":
 		r.API = "ckan"
 		if path, _, ok := strings.Cut(u.Path, "/dataset/"); ok {
 			r.Endpoint = reference(site + path + "/api/3/action/package_show?id=" + url.QueryEscape(r.ID))

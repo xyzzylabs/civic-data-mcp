@@ -78,6 +78,7 @@ func TestPortalServiceStdio(t *testing.T) {
 		{"miteco", "gasolineras", "estaciones-terrestres", "", map[string]string{"municipality": "Barcelona"}, nil},
 		{"sepe", "paro", "paro", "", map[string]string{"municipality_code": "08019", "month": "2025-04"}, []string{"month", "municipality_code", "total"}},
 		{"barcelona", "arbrat", "99ce00b1-36ab-4e06-b1bc-c60c5f7a811d", "23076aaa-4f0e-4045-b4e5-61d5e651b5a6", map[string]string{"codi": "0000024AR"}, []string{"codi", "nom_districte"}},
+		{"port", "molls", "3670d87e-6fa0-442e-bb65-a16365de04a2", "1f24c14c-ef72-4734-9584-639610d54081", map[string]string{}, []string{"CODALINEACIO", "NOMALINEACIO"}},
 		{"generalitat", "qualitat aire", "tasf-thgu", "", map[string]string{"municipi": "Vic"}, []string{"municipi", "data", "contaminant"}},
 		{"aoc", "bicibox", "e1bcf33c-3228-4b65-af1b-f0a0d017ef84", "e0c9410e-891f-4f83-950e-efa0d3cfd527", map[string]string{"Id": "62"}, []string{"Id", "Municipi"}},
 		{"girona", "jocs", "9397f89d-ff15-4318-8d38-a87e0c1329db", "649688ba-d581-4d15-8a0b-9391a6ecca21", map[string]string{"TIPUS": "JI"}, []string{"TIPUS", "lon", "lat"}},

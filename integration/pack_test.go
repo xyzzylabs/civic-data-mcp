@@ -58,7 +58,7 @@ func TestAcquisitionStdio(t *testing.T) {
 		if tool.Annotations == nil {
 			t.Fatalf("missing MCP annotations for %s", tool.Name)
 		}
-		if a := tool.Annotations; (slices.Contains([]string{"search_source_alternatives", "search_missing_sources", "search_events_online", "search_archive_images", "capture_archive_image", "search_orthophotos", "capture_orthophoto", "capture_cadastre"}, tool.Name) || tool.Name == "acquire_source" || tool.Name == "capture_archive" || tool.Name == "capture_newspaper") && (a.OpenWorldHint == nil || !*a.OpenWorldHint || a.DestructiveHint == nil || *a.DestructiveHint) {
+		if a := tool.Annotations; (slices.Contains([]string{"search_source_alternatives", "search_missing_sources", "search_events_online", "search_archive_images", "capture_archive_image", "search_orthophotos", "capture_orthophoto", "capture_cadastre"}, tool.Name) || tool.Name == "acquire_resources" || tool.Name == "acquire_source" || tool.Name == "capture_archive" || tool.Name == "capture_newspaper") && (a.OpenWorldHint == nil || !*a.OpenWorldHint || a.DestructiveHint == nil || *a.DestructiveHint) {
 			t.Fatal("expected additive public acquisition")
 		}
 		if a := tool.Annotations; tool.Name == "search_ahcb" || tool.Name == "search_uab_press" {
@@ -71,10 +71,10 @@ func TestAcquisitionStdio(t *testing.T) {
 		}
 		hints[tool.Name] = tool.Annotations.ReadOnlyHint
 	}
-	if len(hints) != 108 {
-		t.Fatalf("got %d online tools, expected 108", len(hints))
+	if len(hints) != 113 {
+		t.Fatalf("got %d online tools, expected 113", len(hints))
 	}
-	writers := []string{"build_source_package", "search_source_alternatives", "search_missing_sources", "search_events_online", "search_archive_images", "capture_archive_image", "search_orthophotos", "capture_orthophoto", "capture_cadastre", "prepare_dataset", "capture_portal", "acquire_source", "prepare_gtfs", "capture_gtfs", "capture_archive", "capture_newspaper"}
+	writers := []string{"build_source_package", "search_source_alternatives", "search_missing_sources", "search_events_online", "search_archive_images", "capture_archive_image", "search_orthophotos", "capture_orthophoto", "capture_cadastre", "prepare_dataset", "capture_portal", "acquire_resources", "acquire_source", "prepare_gtfs", "capture_gtfs", "capture_archive", "capture_newspaper"}
 	for _, name := range writers {
 		if read, ok := hints[name]; !ok || read {
 			t.Fatalf("expected %s with readOnlyHint=false", name)
@@ -92,7 +92,7 @@ func TestAcquisitionStdio(t *testing.T) {
 		"read_gtfs_rt", "get_gtfs_history", "match_gtfs_rt", "find_source",
 		"search_ahcb", "search_uab_press", "list_archives", "search_archive", "search_history", "search_timeline", "search_newspapers", "lookup_street_names", "inspect_sample",
 		"select_source", "source_history", "semantic_catalog", "audit_equivalence",
-		"transit_isochrone", "match_indicators", "discover_apis", "find_factors",
+		"transit_isochrone", "match_indicators", "discover_apis", "audit_resources", "answer_panel", "read_geopackage", "join_geopackages", "find_factors",
 		"answer_query", "search", "pivot_table", "read_catalog_expansion",
 		"assess_join_quality", "read_catalog_matrix", "aggregate_table", "check_compatibility",
 		"doctor", "read_traffic", "read_mobility_flows", "read_mobility_gauges",
@@ -125,6 +125,7 @@ func TestAcquisitionStdio(t *testing.T) {
 		}
 		return r.StructuredContent.(object)
 	}
+	call("acquire_resources", object{"url": "https://example.org"}, true)
 	call("acquire_source", object{}, true)
 	call("acquire_source", object{"question": "CAT112 incidents in Castelldefels", "dry_run": true, "url": "https://example.org"}, true)
 	call("prepare_dataset", object{"source_key": "unknown"}, true)

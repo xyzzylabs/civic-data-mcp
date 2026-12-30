@@ -12,8 +12,8 @@ fi
 packages=()
 for name in "$@"; do
   case "$name" in
-    archives|indicators|transportnet|factors|sourcedir|explore|analytics|barcelona|catalonia|spain|discovery|native|planner|diagnostics|evidence|weather|spatial|research|portals) packages+=("./cmd/civic-$name") ;;
-    *) echo "Expected archives, indicators, transportnet, factors, sourcedir, explore, analytics, barcelona, catalonia, spain, weather, spatial, research, portals, discovery, native, planner, diagnostics or evidence" >&2; exit 2 ;;
+    resources|archives|indicators|transportnet|factors|sourcedir|explore|analytics|barcelona|catalonia|spain|discovery|native|planner|diagnostics|evidence|weather|spatial|research|portals) packages+=("./cmd/civic-$name") ;;
+    *) echo "Expected resources, archives, indicators, transportnet, factors, sourcedir, explore, analytics, barcelona, catalonia, spain, weather, spatial, research, portals, discovery, native, planner, diagnostics or evidence" >&2; exit 2 ;;
   esac
 done
 mkdir -p "$(dirname "$out")"

@@ -1,10 +1,10 @@
 package main
 
 import (
-	"encoding/csv"
 	"regexp"
 	"strconv"
-	"strings"
+
+	"github.com/xyzzylabs/civic-data-mcp/internal/strictinput"
 )
 
 var label = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$`)
@@ -58,19 +58,12 @@ func selectColumns(header []string, q query) (columns, bool) {
 }
 
 func project(q query) ([]row, bool) {
-	r := csv.NewReader(strings.NewReader(q.csv))
-	// encoding/csv silently skips blank lines. Check only record boundaries
-	// so that embedded newlines inside a quoted field remain valid.
-	read := func() ([]string, bool) {
-		rest := q.csv[r.InputOffset():]
-		if strings.HasPrefix(rest, "\n") || strings.HasPrefix(rest, "\r\n") {
-			return nil, false
-		}
-		fields, err := r.Read()
-		return fields, err == nil
+	r, ok := strictinput.NewCSV(q.csv)
+	if !ok {
+		return nil, false
 	}
-	header, ok := read()
-	if !ok || strings.HasSuffix(q.csv, "\r") {
+	header, ok := r.Read()
+	if !ok {
 		return nil, false
 	}
 	c, ok := selectColumns(header, q)
@@ -79,12 +72,12 @@ func project(q query) ([]row, bool) {
 	}
 	rows := []row{}
 	records := 0
-	for r.InputOffset() < int64(len(q.csv)) {
+	for r.More() {
 		records++
 		if records > 5000 {
 			return nil, false
 		}
-		fields, ok := read()
+		fields, ok := r.Read()
 		if !ok {
 			return nil, false
 		}

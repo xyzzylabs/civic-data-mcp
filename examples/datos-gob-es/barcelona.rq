@@ -1,0 +1,11 @@
+SELECT ?publisher ?dataset (SAMPLE(?es) AS ?title)
+WHERE {
+  VALUES ?publisher { <http://datos.gob.es/recurso/sector-publico/org/Organismo/L01080193> }
+  ?dataset a <http://www.w3.org/ns/dcat#Dataset> ;
+    <http://purl.org/dc/terms/publisher> ?publisher ;
+    <http://purl.org/dc/terms/title> ?es .
+  FILTER (LANG(?es)="es")
+}
+GROUP BY ?publisher ?dataset
+ORDER BY ?dataset
+LIMIT 1000

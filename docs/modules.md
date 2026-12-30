@@ -63,7 +63,7 @@ CGO_ENABLED=0 go build -trimpath -o "$u/modules/civic-barcelona" ./cmd/civic-bar
 echo '{}' | "$u/civic" -store "$store" -module "$u/modules/civic-barcelona" list_modules
 ```
 
-For a new installation with all three regional executables, run `bash scripts/build_universal.sh bin/regions barcelona catalonia spain`. For both distributions and all 19 providers, use `bash scripts/build_local.sh bin/0.57.0`. In that layout the universal commands and their optional providers live under `bin/0.57.0/universal/`. Building a provider leaves it disabled.
+For a new installation with all three regional executables, run `bash scripts/build_universal.sh bin/regions barcelona catalonia spain`. For both distributions and all 20 providers, use `bash scripts/build_local.sh bin/0.57.0`. In that layout the universal commands and their optional providers live under `bin/0.57.0/universal/`. Building a provider leaves it disabled.
 
 | Provider | Added operations | Data |
 |---|---:|---|
@@ -83,11 +83,12 @@ For a new installation with all three regional executables, run `bash scripts/bu
 | [Analytics](analytics.md) | 4 | `analyze_table`, `pivot_table`, `compare_groups`, `analyze_series` |
 | [Archives](archives.md) | 12 | [`list_archive_permissions`, `check_archive_permission`](archive-permissions.md), [`find_missing_sources`, `find_source_alternatives`, `read_source_package`](source-packages.md), [`read_archive_image`](archive-images.md), `list_archives`, `search_archive`, [`search_history`, `lookup_street_names`](historical-search.md), [`search_newspapers`](newspapers.md), [`search_timeline`](timeline.md) |
 | [Indicators](semantics.md) | 9 | `semantic_catalog`, [`inspect_sample`](inspect-sample.md), `audit_equivalence`, [`find_source`](find-source.md), [`select_source`](source-selection.md), [`source_history`](source-history.md), `list_indicators`, `match_indicators`, `compare_territories` |
+| [Resources](resources.md) | 4 | `audit_resources`, `answer_panel`, `read_geopackage`, `join_geopackages` |
 | [Source directories](sourcedir.md) | 2 | `list_directories`, `discover_apis` |
 | [Transit network](transportnet.md) | 3 | `route_transit`, `transit_isochrone`, `analyze_accessibility` |
 | [Factors](factors.md) | 1 | `find_factors` |
 
-The bare host exposes three tools. The 0.35 planner enables two additional host operations, [`execute_plan` and `answer_query`](workflows.md). With the five providers from the former Extended the host exposes 14 tools. With every provider it exposes 91, including every name in the [full offline registry](tools.md). The six additional tools are `list_modules`, `read_table`, `list_catalonia_municipalities`, `get_observation_evidence`, `get_spatial_evidence` and `get_weather_evidence`.
+The bare host exposes three tools. The 0.35 planner enables two additional host operations, [`execute_plan` and `answer_query`](workflows.md). With the five providers from the former Extended the host exposes 14 tools. With every provider it exposes 93, including every name in the [full offline registry](tools.md). The six additional tools are `list_modules`, `read_table`, `list_catalonia_municipalities`, `get_observation_evidence`, `get_spatial_evidence` and `get_weather_evidence`.
 
 ## Select regional metadata
 
@@ -175,7 +176,7 @@ Rebuild in a fresh directory and regenerate [module locks](#pin-an-installation)
 
 ## Upgrade from 0.42.0
 
-Rebuild the host and providers in a fresh directory, review the executables and regenerate [module locks](#pin-an-installation). The [indicators provider](semantics.md) adds [`find_source`](find-source.md) for discovering candidates from a question and comparing the saved evidence with `select_source`. Loading this provider alone gives the universal host 11 tools. The full distribution includes `find_source` in every profile. Both builds offer the [`choose_source` prompt](mcp-apps.md#resources-and-prompts) when the tool is enabled.
+Rebuild the host and providers in a fresh directory, review the executables and regenerate [module locks](#pin-an-installation). The [indicators provider](semantics.md) adds [`find_source`](find-source.md) for discovering candidates from a question and comparing the saved evidence with `select_source`. Loading this provider alone now gives the universal host 12 tools. The full distribution includes `find_source` in every profile. Both builds offer the [`choose_source` prompt](mcp-apps.md#resources-and-prompts) when the tool is enabled.
 
 ## Upgrade from 0.41.0
 
@@ -325,7 +326,7 @@ The host accepts 24 providers, 64 tools per provider and 128 external tools comb
 
 ## Verification
 
-Run `go test -count=1 ./internal/module ./internal/core/tables` and `go test -count=1 -run '^TestUniversal' ./integration`. The tests check dependencies and embedded data, all 29 moved contracts, single and combined providers, altered locks, failed lookups, private table rejection and CLI versus MCP output. Set `CIVIC_UNIVERSAL_BIN` to a prebuilt directory with both hosts and all 19 providers, or let the tests build them.
+Run `go test -count=1 ./internal/module ./internal/core/tables` and `go test -count=1 -run '^TestUniversal' ./integration`. The tests check dependencies and embedded data, all 29 moved contracts, single and combined providers, altered locks, failed lookups, private table rejection and CLI versus MCP output. Set `CIVIC_UNIVERSAL_BIN` to a prebuilt directory with both hosts and all 20 providers, or let the tests build them.
 
 The optional [domain replay](../integration/domains_real_test.go) uses `CIVIC_UNIVERSAL_AUDIT` for the private audit root, its sibling `bin/0.32.0` for the comparison CLI and `CIVIC_DOMAIN_STORE` for the April observation cache. The older regional tests use `bin/0.31.0`. Set `CIVIC_DOMAIN_APRIL` to a separate April 2024 development directory with a `dataset.json` receipt and `research-store/` to check the panel reader. No test needs an experiment package for this check.
 

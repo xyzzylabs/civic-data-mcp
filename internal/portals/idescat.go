@@ -19,7 +19,9 @@ const idescatBase = "https://api.idescat.cat/taules/v2"
 
 var (
 	idescatPath = regexp.MustCompile(`^[a-z][a-z0-9_]{0,31}(/[0-9]{1,12}(/[0-9]{1,12}(/[a-z][a-z0-9_]{0,31})?)?)?$`)
-	idescatName = regexp.MustCompile(`^[A-Z][A-Z0-9_]{0,63}$`)
+	// Idescat publishes the comtec technology level as lowercase "nivtec".
+	// Keep other lowercase parameters and generated row fields out of filters.
+	idescatName = regexp.MustCompile(`^([A-Z][A-Z0-9_]{0,63}|nivtec)$`)
 	idescatCode = regexp.MustCompile(`^[A-Za-z0-9_.:+-]{1,128}$`)
 )
 

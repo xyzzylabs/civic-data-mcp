@@ -9,6 +9,12 @@ Run the linked guides from the repository root. Keep downloaded data and generat
 - [Portal queries](portal-join/) demonstrate [capture and offline joins](../docs/portal-joins.md) using Barcelona data. The capture script accesses public portals.
 - [Address, street and district requests](bulk-join/) accompany the [polygon join guide](../docs/bulk-joins.md).
 
+## Resource checks
+
+- [Compare catalogues and trace annual counts](../docs/resources.md) through the shared CLI and MCP tools.
+- [Inspect a prefix](payload-kind/README.md), [record inventory links](resource-inventory/README.md) and [compare request identities](request-identity/README.md).
+- [Project counts](annual-counts/README.md), [read notes](annual-notes/README.md), [locate records](annual-locators/README.md) and [assemble a long panel](annual-panel/README.md). The [shared reader](../internal/annualtable/README.md) preserves the separate contracts.
+
 ## Regional catalogues
 
 - For Catalonia, see the [Vic join](vic-join.json) in the [municipal guide](../docs/catalonia.md) and the [city coverage script](power-coverage.sh) and [regional grid example](power-region/) in the [POWER guide](../docs/power.md).

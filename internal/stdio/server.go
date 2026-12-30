@@ -25,7 +25,7 @@ func toolAnnotations(name string) *mcp.ToolAnnotations {
 	case "build_source_package":
 		local, destructive := false, false
 		return &mcp.ToolAnnotations{ReadOnlyHint: false, OpenWorldHint: &local, DestructiveHint: &destructive, IdempotentHint: true}
-	case "search_source_alternatives", "search_missing_sources", "search_events_online", "search_archive_images", "capture_archive_image", "search_orthophotos", "capture_orthophoto", "capture_cadastre", "acquire_source", "capture_archive", "capture_newspaper":
+	case "search_source_alternatives", "search_missing_sources", "search_events_online", "search_archive_images", "capture_archive_image", "search_orthophotos", "capture_orthophoto", "capture_cadastre", "acquire_resources", "acquire_source", "capture_archive", "capture_newspaper":
 		// Acquisition can fetch public data and add verified pages even
 		// though a preview or a cache hit leaves the store unchanged.
 		online, destructive := true, false

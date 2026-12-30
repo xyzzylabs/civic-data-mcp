@@ -26,7 +26,7 @@ OPERATOR_SCHEMAS = {
     "civic-source-handoff/v1", "archive-permissions/v1", "civic-source-package/v1", "research-partitions/v1", "research-freeze/v1", "research-quality/v1",
     "measurement-rehearsal/v1", "measurement-lock/v1", "measurement-result/v1",
     "measurement-verification/v1", "civic-rehearsal/v1", "civic-reconciliation/v1",
-    "window/v1",
+    "window/v1", "bcn-availability/v1", "bcn-availability/v2", "gpkg-sample/v1", "bcn-field-audit/v1", "layer-pages/v1", "geopackage-rows/v1", "geopackage-join/v1",
 }
 
 
@@ -40,6 +40,9 @@ def operator_document(data):
         return False
     fields = {"case_id", "archive", "document_sha256", "status"}
     return (data.get("schema") in OPERATOR_SCHEMAS
+            or (data.get("schema") == "resource-index/v1" and isinstance(data.get("catalogs"), list)
+                and any(isinstance(c, dict) and c.get("id") in ("spatial-samples", "geopackage-layers")
+                        for c in data["catalogs"]))
             or fields <= data.keys()
             or "permission_id" in data
             or (isinstance(data.get("record"), dict) and fields <= data["record"].keys())

@@ -31,13 +31,14 @@ type Input struct {
 	Columns           []string `json:"columns,omitempty" jsonschema:"Optional values to include in match rows. Up to eight captured fields."`
 }
 type ProfileRequest struct {
-	SnapshotID string   `json:"snapshot_id,omitempty" jsonschema:"Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."`
-	FullCube   bool     `json:"full_cube,omitempty" jsonschema:"Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."`
-	SampleID   string   `json:"sample_id,omitempty" jsonschema:"Local sample ID from civic-expand or history ID from civic-history. Use alone instead of table or capture IDs."`
-	TableIDs   []string `json:"table_ids,omitempty" jsonschema:"Two to sixteen ordered, disjoint files of one dataset with matching projections."`
-	TableID    string   `json:"table_id,omitempty" jsonschema:"Local whole-file import ID. Use instead of capture_ids."`
-	CaptureIDs []string `json:"capture_ids,omitempty" jsonschema:"One to sixteen saved pages in their original query order."`
-	Timezone   string   `json:"timezone,omitempty"`
+	IncludeFieldProfile bool     `json:"include_field_profile,omitempty" jsonschema:"Profile nontechnical columns of captured CKAN DataStore pages, without returning sample values."`
+	SnapshotID          string   `json:"snapshot_id,omitempty" jsonschema:"Verified CSV, flat JSON or GeoJSON operator pack snapshot. Use alone instead of capture, table or sample IDs."`
+	FullCube            bool     `json:"full_cube,omitempty" jsonschema:"Use the complete filtered JSON-stat cube from a single verified Idescat capture. Preserves its projection."`
+	SampleID            string   `json:"sample_id,omitempty" jsonschema:"Local sample ID from civic-expand or history ID from civic-history. Use alone instead of table or capture IDs."`
+	TableIDs            []string `json:"table_ids,omitempty" jsonschema:"Two to sixteen ordered, disjoint files of one dataset with matching projections."`
+	TableID             string   `json:"table_id,omitempty" jsonschema:"Local whole-file import ID. Use instead of capture_ids."`
+	CaptureIDs          []string `json:"capture_ids,omitempty" jsonschema:"One to sixteen saved pages in their original query order."`
+	Timezone            string   `json:"timezone,omitempty"`
 }
 type PageInfo struct {
 	CaptureID string           `json:"capture_id"`

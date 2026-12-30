@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | Test a client without downloading city data | [Generate a client entry](../README.md#connect-a-client) | [Check the connection with `doctor`](clients.md#try-the-full-server) |
 | Use my own CSV or Parquet | [Build the standalone host](modules.md#build-a-host-with-no-regional-code) | [Import, read and sum a tiny CSV](modules.md#import-and-verify-a-local-table) |
+| Verify a listing or an annual series | [Build a local resource index](resources.md) | [Read the evidence for each value](resources.md#read-an-answer) |
 | Enable just one city | [Load the Vic pack](clients.md#select-one-city) | [Inspect local releases](catalonia.md#select-and-install) |
 | Ask a question about an address | [Prepare the Barcelona inputs](packs.md#from-place-to-hourly-observations) | [Understand a join](joins.md) |
 | Compare Barcelona across years | [Check real aerial coverage](orthophotos.md) | [Read building footprints and construction dates](cadastre.md) |
@@ -44,7 +45,7 @@ Unless a guide specifies the universal host, `bin/civic` and `bin/civic-data-mcp
 | Analyze access | [Transit routes, isochrones and destinations](transportnet.md) |
 | Interpret results | [Statistics, trends and gaps](analytics.md), [maps and charts](mcp-apps.md), [export rows](workflows.md#export-rows-locally) |
 | Find data | [Dataset search](search.md), [query planning](planner.md), [review and execute a plan](workflows.md), [reading imported sources](sources.md) |
-| Capture portal data | [Portal queries](portals.md), [combined directory](portal-directory.md), [availability and compatibility](portal-catalog.md) |
+| Capture portal data | [Portal queries](portals.md), [combined directory](portal-directory.md), [availability and compatibility](portal-catalog.md), [map services and GeoPackage checks](barcelona-availability.md) |
 | Check coverage | [Sample expansion](expanded-coverage.md), [historical pages](historical-coverage.md), [catalog expansion](catalog-expansion.md) |
 | Join and assess | [Captured pages](portal-joins.md), [table analytics](table-analytics.md), [join quality](join-quality.md) |
 | Work with larger tables | [Polygon intersections](bulk-joins.md), [Parquet and streaming joins](scaling.md), [two-sided streaming](disk-joins.md) |

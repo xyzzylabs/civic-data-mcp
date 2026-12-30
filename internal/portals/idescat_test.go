@@ -83,6 +83,27 @@ func TestIdescatDimensionsAndCells(t *testing.T) {
 	}
 }
 
+func TestIdescatTechnologyLevel(t *testing.T) {
+	// comtec/22177/22 uses this exact spelling. Do not normalize its field name.
+	cells := strings.ReplaceAll(idescatCells, "TYPE", "nivtec")
+	q := Request{DatasetID: "a/11/22/mun", Limit: 2, ResourceID: "nivtec"}
+	meta := strings.Replace(cells, "/data?MUN=001", "", 1)
+	out, err := idescat(t.Context(), "describe", q, idescatFixture(t, "/a/11/22/mun", meta))
+	if err != nil || len(out.Rows) != 2 || out.Rows[0]["code"] != "M" {
+		t.Fatal(out, err)
+	}
+	q.ResourceID = ""
+	q.Columns = []string{"nivtec", "value"}
+	out, err = idescat(t.Context(), "query", q, idescatFixture(t, "/a/11/22/mun/data", cells))
+	if err != nil || len(out.Rows) != 2 || out.Rows[1]["nivtec"] != "F" {
+		t.Fatal(out, err)
+	}
+	q.Filters = map[string]string{"nivtec": "M"}
+	if _, err := idescat(t.Context(), "query", q, idescatFixture(t, "/a/11/22/mun/data?nivtec=M", cells)); err == nil {
+		t.Fatal("accepted ignored technology filter")
+	}
+}
+
 func TestIdescatRejectInputBeforeFetch(t *testing.T) {
 	never := func(context.Context, string) ([]byte, error) { t.Fatal("unexpected request"); return nil, nil }
 	for _, id := range []string{"a", "a/11", "a/mun", "a/11/22/mun/data", "a/../22/mun", "https://example.org", "a/11/22/mun?x=3", "a/11/22//mun", "a/11/22/mun#frag"} {
@@ -90,7 +111,7 @@ func TestIdescatRejectInputBeforeFetch(t *testing.T) {
 			t.Fatal(id)
 		}
 	}
-	for _, filters := range []map[string]string{{"_LAST_": "1"}, {"lang": "en"}, {"MUN": "001,002"}, {"YEAR": "2025&x=3"}, {"SEX": ""}} {
+	for _, filters := range []map[string]string{{"_LAST_": "1"}, {"lang": "en"}, {"value": "0"}, {"nivtec_label": "X"}, {"MUN": "001,002"}, {"YEAR": "2025&x=3"}, {"SEX": ""}} {
 		if _, err := idescat(t.Context(), "query", Request{DatasetID: "a/11/22/mun", Filters: filters}, never); err == nil {
 			t.Fatal(filters)
 		}

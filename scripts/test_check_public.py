@@ -43,6 +43,8 @@ class PublicIndex(unittest.TestCase):
             blocked = {
                 str(pins): {},
                 "summary-copy.json": {"schema": "civic-audit-example/v1"},
+                "availability.json": {"schema": "bcn-availability/v2"},
+                "sample-manifest.json": {"schema": "resource-index/v1", "catalogs": [{"id": "spatial-samples"}]},
                 "clock-copy.json": {"schema": "civic-clock-audit/v1"},
                 "coverage-copy.json": {"schema": "civic-temporal-audit/v1"},
                 "cmd/civic-temporal-audit/testdata/rows.txt": {},

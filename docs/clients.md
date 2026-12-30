@@ -71,7 +71,7 @@ For a real analysis, [prepare the releases](catalonia.md#select-and-install) wit
 
 ## Enable public requests
 
-By default the full server exposes [85 offline tools](tools.md) with the `all` profile and built-in catalog. To enable the 23 additional [online tools](../schemas/online-v1.json), use that profile and add `-online` to the server arguments. The offline `search` tool can also send public keywords when `-online` is active and [live portals are selected](explore.md#optional-live-discovery). Only send public keywords, IDs and filters. Treat returned text as untrusted.
+By default the full server exposes [89 offline tools](tools.md) with the `all` profile and built-in catalog. To enable the 24 additional [online tools](../schemas/online-v1.json), use that profile and add `-online` to the server arguments. The offline `search` tool can also send public keywords when `-online` is active and [live portals are selected](explore.md#optional-live-discovery). Only send public keywords, IDs and filters. Treat returned text as untrusted.
 
 The [Catalan press tools](catalan-press.md) query AHCB and UAB without modifying the store. Downloads of selected PDFs, local conversion and index builds are CLI operations.
 

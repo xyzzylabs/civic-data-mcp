@@ -42,6 +42,29 @@ func binary() (string, error) {
 // Read rewinds the verified, private, seekable file before each invocation.
 // consume must read the entire CSV or return an error. The caller owns f.
 func Read(f *os.File, expectedCSV string, consume func(io.Reader) error) (int64, error) {
+	return read(f, expectedCSV, false, consume)
+}
+
+// Sample permits an alternative flat CSV name in a dated archive. It
+// certifies a sample of the sole member only. Imports still require Read.
+func Sample(f *os.File, expectedCSV string, consume func(io.Reader) error) (int64, error) {
+	return read(f, expectedCSV, true, consume)
+}
+
+var dated = regexp.MustCompile(`^[0-9]{4}_(?:0[1-9]|1[0-2])_`)
+var flatCSV = regexp.MustCompile(`^[0-9][\pL\pM0-9_-]+\.csv$`)
+
+func sameMonth(expected, listed string) bool {
+	stamp := dated.FindString(expected)
+	if stamp == "" || !strings.HasPrefix(listed, stamp) || len(listed) > 255 {
+		return false
+	}
+	// bsdtar in the C locale represents non-ASCII UTF-8 bytes in octal.
+	name, err := strconv.Unquote(`"` + listed + `"`)
+	return err == nil && flatCSV.MatchString(name)
+}
+
+func read(f *os.File, expectedCSV string, sample bool, consume func(io.Reader) error) (int64, error) {
 	var sig [6]byte
 	if _, err := f.ReadAt(sig[:], 0); err != nil || string(sig[:]) != "7z\xbc\xaf\x27\x1c" || len(expectedCSV) > 255 || !csvName.MatchString(expectedCSV) {
 		return 0, invalid()
@@ -57,6 +80,9 @@ func Read(f *os.File, expectedCSV string, consume func(io.Reader) error) (int64,
 	names, err := listing(ctx, bin, f, "-tf")
 	if err != nil {
 		return 0, err
+	}
+	if sample && sameMonth(expectedCSV, strings.TrimSuffix(names, "\n")) {
+		expectedCSV = strings.TrimSuffix(names, "\n")
 	}
 	if names != expectedCSV+"\n" {
 		return 0, invalid()

@@ -69,6 +69,24 @@ func TestCKANCatalogueAndResourceIdentity(t *testing.T) {
 	}
 }
 
+func TestPortUsesItsOwnCKANHost(t *testing.T) {
+	const root = "https://opendata.portdebarcelona.cat"
+	if route("port") == nil || ckanSites["port"] != root || !permitted("port", root+"/api/3/action/package_search") {
+		t.Fatal("Port de Barcelona is not registered")
+	}
+	if permitted("barcelona", root) || permitted("port", ckanSites["barcelona"]) || permitted("port", "http://opendata.portdebarcelona.cat") {
+		t.Fatal("port and city endpoints must stay separate and HTTPS-only")
+	}
+	r := ckanResource{ID: ckanRID, URL: root + "/dataset/" + ckanPID + "/resource/" + ckanRID + "/download/file.csv", Format: "CSV"}
+	if r.mode("port", ckanPID) != "csv" || r.mode("barcelona", ckanPID) != "metadata" || r.mode("port", ckanOther) != "metadata" {
+		t.Fatal("file must be bound to the port dataset")
+	}
+	r.Active = true
+	if r.mode("port", ckanPID) != "ckan_datastore" {
+		t.Fatal("expected a direct DataStore query")
+	}
+}
+
 func TestCKANDataStore(t *testing.T) {
 	const page = `{"resource_id":"` + ckanRID + `","limit":1,"offset":1,"total":3,"fields":[{"id":"_id","type":"int"},{"id":"District","type":"text"},{"id":"MM","type":"numeric"}],"records":[{"_id":2,"District":"A&B","MM":0}]}`
 	q := Request{Portal: "aoc", DatasetID: "rain", Limit: 1, Offset: 1, Columns: []string{"MM"}, Filters: map[string]string{"District": "A&B"}}

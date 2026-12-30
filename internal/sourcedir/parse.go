@@ -272,6 +272,13 @@ func parseDirectory(source string, b []byte, withDocs bool) (directory, error) {
 	}
 	var rows []any
 	switch {
+	case isDatosIndex(portal, u.Path):
+		d.family = "datos_gob_es_sparql"
+		var ok bool
+		rows, ok = datosDatasetBindings(root)
+		if !ok {
+			return d, malformed()
+		}
 	case str(root["openapi"]) != "" || str(root["swagger"]) != "":
 		d.family = "openapi"
 		paths := obj(root["paths"])
@@ -354,6 +361,12 @@ func parseDirectory(source string, b []byte, withDocs bool) (directory, error) {
 		link := ""
 		n := 0
 		switch d.family {
+		case "datos_gob_es_sparql":
+			// The dataset URI is a catalogue record, never the download URL.
+			link = field(obj(m["dataset"]), "value")
+			id = strings.TrimPrefix(link, datosDatasetPrefix)
+			title = field(obj(m["title"]), "value")
+			route = "catalogue_record"
 		case "ckan":
 			n = len(items(m["resources"]))
 			if site, ok := strings.CutSuffix(path, "/api/3/action/package_search"); ok && id != "" {

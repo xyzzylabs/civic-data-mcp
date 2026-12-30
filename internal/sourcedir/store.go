@@ -3,6 +3,7 @@ package sourcedir
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -70,7 +71,11 @@ func Install(ctx context.Context, store, path, source, date, pin string, online 
 		if e != nil {
 			return zero, invalid("invalid metadata URL")
 		}
-		req.Header.Set("Accept", "application/json, application/ld+json, application/geo+json")
+		if isDatosIndex(req.URL.Host, req.URL.Path) {
+			req.Header.Set("Accept", "application/sparql-results+json")
+		} else {
+			req.Header.Set("Accept", "application/json, application/ld+json, application/geo+json")
+		}
 		client := publichttp.NewClient()
 		defer client.CloseIdleConnections()
 		res, e := client.Do(req)
@@ -78,8 +83,11 @@ func Install(ctx context.Context, store, path, source, date, pin string, online 
 			return zero, fail("fetch_failed", "metadata request failed")
 		}
 		defer res.Body.Close()
-		if res.StatusCode != http.StatusOK || res.ContentLength > maxDocument {
-			return zero, fail("fetch_failed", "expected HTTP 200 and at most 16 MiB")
+		if res.StatusCode != http.StatusOK {
+			return zero, fail("fetch_failed", fmt.Sprintf("metadata request returned HTTP %d; expected HTTP 200", res.StatusCode))
+		}
+		if res.ContentLength > maxDocument {
+			return zero, fail("fetch_failed", "metadata document exceeds 16 MiB")
 		}
 		raw, err = limited(res.Body, maxDocument)
 		date = time.Now().UTC().Format(time.DateOnly)

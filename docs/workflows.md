@@ -4,7 +4,18 @@ Use [`find_source`](find-source.md) to discover candidates from a question and c
 
 ## Get an answer
 
-Use `answer_query` with the fields of `plan_query`. The two tools understand the same [topics and constraints](planner.md). The server uses deterministic matching and English summaries. It runs no language model and sends no questions to a network service.
+Use `answer_query` with the fields of `plan_query`. The two tools understand the same [topics and constraints](planner.md). The server uses deterministic matching and local templates. It runs no language model and sends no questions to a network service.
+
+For a localized summary, set `answer_language` to `en`, `es`, `ca` or `ru`. The separate `language` field controls which source aliases the planner matches. This request uses Spanish matching and asks for a Catalan response. The planner needs an installed edition for the city to recognize its local aliases.
+
+```json
+{"question":"centros educativos en Sabadell","year":"2026","language":"es","answer_language":"ca"}
+```
+
+With the selected edition installed, the summary reports matching rows and the Markdown table shows the page size. Without the edition, check the suggested next steps and `plan.issues` for the precise reason and any available choices.
+
+- Explicit `answer_language` flags synthetic sources in the plan and adds reader-specific qualifications where applicable. A blocked request gets up to three distinct suggestions based on recognized issue codes. Original plan details, warnings, source labels, errors and reader records keep their original language.
+- Omit `answer_language` for the original English presentation. Changing only this setting leaves the plan ID, result digest and evidence ID unchanged for the same local inputs. Pass it only to `answer_query`. Leave it out of `plan_query` and the request inside `execute_plan`.
 
 A completed response includes the underlying tool name, first result page, digest, an evidence ID when available, and both plain text and Markdown. Inspect `plan.sources` for dataset and snapshot IDs. Public editions also carry the input URL, access date and SHA-256 when recorded. `warnings` includes assumptions from the plan and interpretation rules from the reader. A shared reporting hour alone says nothing about the values measured or the completeness of sensor coverage.
 

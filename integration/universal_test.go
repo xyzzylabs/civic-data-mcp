@@ -44,6 +44,7 @@ func TestUniversalDependencies(t *testing.T) {
 var providerTools = map[string][]string{
 	"archives":     {"list_archives", "search_archive", "search_history", "search_timeline", "read_archive_image", "list_archive_permissions", "check_archive_permission", "find_source_alternatives", "find_missing_sources", "read_source_package", "search_newspapers", "lookup_street_names"},
 	"indicators":   {"inspect_sample", "semantic_catalog", "audit_equivalence", "find_source", "select_source", "source_history", "list_indicators", "match_indicators", "compare_territories"},
+	"resources":    {"audit_resources", "read_geopackage", "join_geopackages", "answer_panel"},
 	"sourcedir":    {"discover_apis", "list_directories"},
 	"transportnet": {"route_transit", "transit_isochrone", "analyze_accessibility"},
 	"factors":      {"find_factors"},
@@ -317,7 +318,7 @@ func TestUniversalStdio(t *testing.T) {
 		}
 		s.call(t, "list_modules", object{})
 	})
-	for _, modules := range [][]string{{"barcelona"}, {"catalonia"}, {"spain"}, {"weather"}, {"spatial"}, {"research"}, {"portals"}, {"discovery"}, {"native"}, {"evidence"}, {"planner"}, {"diagnostics"}, {"explore"}, {"analytics"}, {"transportnet"}, {"sourcedir"}, {"indicators"}, {"archives"}, {"factors"}, {"spain", "barcelona", "catalonia"}} {
+	for _, modules := range [][]string{{"barcelona"}, {"catalonia"}, {"spain"}, {"weather"}, {"spatial"}, {"research"}, {"portals"}, {"discovery"}, {"native"}, {"evidence"}, {"planner"}, {"diagnostics"}, {"explore"}, {"analytics"}, {"transportnet"}, {"resources"}, {"sourcedir"}, {"indicators"}, {"archives"}, {"factors"}, {"spain", "barcelona", "catalonia"}} {
 		t.Run(strings.Join(modules, "+"), func(t *testing.T) {
 			s := openUniversal(t, bin, store, modules)
 			if slices.Contains(modules, "indicators") {
@@ -489,7 +490,7 @@ func TestUniversalRealStdio(t *testing.T) {
 // exposing an online tool or giving the MCP client a writable path.
 func TestUniversalLockedDistribution(t *testing.T) {
 	bin, store := universalBin(t), t.TempDir()
-	names := []string{"barcelona", "catalonia", "spain", "discovery", "native", "evidence", "planner", "diagnostics", "spatial", "weather", "portals", "research", "explore", "analytics", "indicators", "transportnet", "sourcedir", "archives", "factors"}
+	names := []string{"barcelona", "catalonia", "spain", "discovery", "native", "evidence", "planner", "diagnostics", "spatial", "weather", "portals", "research", "explore", "analytics", "indicators", "transportnet", "sourcedir", "archives", "factors", "resources"}
 	var args []string
 	for _, name := range names {
 		args = append(args, "-module", filepath.Join(bin, "modules", "civic-"+name))

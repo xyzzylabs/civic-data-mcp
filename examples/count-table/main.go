@@ -2,12 +2,12 @@
 package main
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
 	"os"
-	"unicode/utf8"
+
+	"github.com/xyzzylabs/civic-data-mcp/internal/strictinput"
 )
 
 const maxInput = 1 << 20
@@ -22,59 +22,28 @@ type result struct {
 	Rows   []row  `json:"rows"`
 }
 
-type decoder struct{ *json.Decoder }
-
-func (d decoder) take(want any) bool {
-	t, err := d.Token()
-	return err == nil && t == want
-}
-
-func (d decoder) text(dst *string) func() bool {
-	return func() bool {
-		t, err := d.Token()
-		s, ok := t.(string)
-		*dst = s
-		return err == nil && ok
-	}
-}
-
-// Consume each required key exactly once, with case-sensitive spelling.
-func (d decoder) object(fields map[string]func() bool) bool {
-	if !d.take(json.Delim('{')) {
-		return false
-	}
-	for d.More() {
-		t, err := d.Token()
-		key, ok := t.(string)
-		if err != nil || !ok || fields[key] == nil || !fields[key]() {
-			return false
-		}
-		delete(fields, key)
-	}
-	return d.take(json.Delim('}')) && len(fields) == 0
-}
-
 func readQuery(in io.Reader) (query, bool) {
 	raw, err := io.ReadAll(io.LimitReader(in, maxInput+1))
-	if err != nil || len(raw) > maxInput || !utf8.Valid(raw) || !json.Valid(raw) {
+	if err != nil || len(raw) > maxInput {
+		return query{}, false
+	}
+	d, ok := strictinput.NewJSON(raw)
+	if !ok {
 		return query{}, false
 	}
 	var q query
-	d := decoder{json.NewDecoder(bytes.NewReader(raw))}
-	ok := d.object(map[string]func() bool{
-		"schema":      func() bool { return d.take("count_table/v1") },
-		"csv":         d.text(&q.csv),
-		"group":       d.text(&q.group),
-		"numerator":   d.text(&q.numerator),
-		"denominator": d.text(&q.denominator),
+	var schema string
+	ok = d.Object(strictinput.Fields{
+		"schema":      d.Text(&schema),
+		"csv":         d.Text(&q.csv),
+		"group":       d.Text(&q.group),
+		"numerator":   d.Text(&q.numerator),
+		"denominator": d.Text(&q.denominator),
 		"filter": func() bool {
-			return d.object(map[string]func() bool{
-				"column": d.text(&q.filterColumn),
-				"value":  d.text(&q.filterValue),
-			})
+			return d.Object(strictinput.Fields{"column": d.Text(&q.filterColumn), "value": d.Text(&q.filterValue)})
 		},
 	})
-	return q, ok
+	return q, ok && schema == "count_table/v1"
 }
 
 func run(args []string, in io.Reader, out, stderr io.Writer) int {

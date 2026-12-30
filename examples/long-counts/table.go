@@ -1,11 +1,12 @@
 package main
 
 import (
-	"encoding/csv"
 	"regexp"
 	"strconv"
 	"strings"
 	"unicode"
+
+	"github.com/xyzzylabs/civic-data-mcp/internal/strictinput"
 )
 
 type result struct {
@@ -48,21 +49,13 @@ func count(s string) (int, bool) {
 	return n, err == nil && n >= 0 && n <= 1_000_000 && strconv.Itoa(n) == s
 }
 
-// Check record boundaries before encoding/csv can skip a blank line.
-// Newlines inside quoted fields are part of the same record.
-func readRecord(r *csv.Reader, text string) ([]string, bool) {
-	rest := text[r.InputOffset():]
-	if strings.HasPrefix(rest, "\n") || strings.HasPrefix(rest, "\r\n") {
-		return nil, false
-	}
-	fields, err := r.Read()
-	return fields, err == nil
-}
-
 func project(q query) (result, bool) {
-	r := csv.NewReader(strings.NewReader(q.csv))
-	header, ok := readRecord(r, q.csv)
-	if !ok || len(header) > 64 || strings.HasSuffix(q.csv, "\r") {
+	r, ok := strictinput.NewCSV(q.csv)
+	if !ok {
+		return result{}, false
+	}
+	header, ok := r.Read()
+	if !ok || len(header) > 64 {
 		return result{}, false
 	}
 	columns, ok := indexNames(header)
@@ -90,11 +83,11 @@ func project(q query) (result, bool) {
 		out.Rows[i].Group = l.group
 	}
 
-	for record := 1; r.InputOffset() < int64(len(q.csv)); record++ {
+	for record := 1; r.More(); record++ {
 		if record > 5000 {
 			return result{}, false
 		}
-		fields, ok := readRecord(r, q.csv)
+		fields, ok := r.Read()
 		if !ok {
 			return result{}, false
 		}

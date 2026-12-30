@@ -31,9 +31,10 @@ These resources describe the running server. Reading them does not run queries o
 
 The `explore_tools` prompt asks the client to summarize available workflows. When `doctor` is enabled, `inspect_store` asks the client to report availability and gaps. Fetching a prompt returns a user message. The client decides whether to act on it.
 
-Two prompts accept a single nonempty `question`. Each appears only when its tool is enabled.
+Three prompts accept a single nonempty `question`. Each appears only when its tool is enabled.
 
 - `choose_source` accepts up to 240 characters. It asks the client to run [`find_source`](find-source.md) and explain the choice or the reason a source could not be selected.
+- `compare_annual_counts` accepts up to 240 characters. It guides the client through [resource discovery, annual counts and evidence](resources.md) without any downloads.
 - `plan_local` accepts up to 160 characters. It asks the client to use [`plan_query`](planner.md) to prepare a plan without executing it.
 
 ## Interactive results
